@@ -11,6 +11,8 @@
 {$SITE_ADDRESS} {
 	encode zstd gzip
 
+	# The app adds the Content-Security-Policy (with a per-request nonce) and the
+	# Permissions-Policy itself; these repeat its other headers with the same values.
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		X-Content-Type-Options "nosniff"

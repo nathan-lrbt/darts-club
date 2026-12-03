@@ -42,6 +42,7 @@ beforeEach(() => {
   state.claims = null;
   state.refresh = [];
   state.signOut.mockClear();
+  state.adapter = null as unknown as Adapter;
 });
 afterEach(() => vi.unstubAllEnvs());
 
@@ -82,10 +83,32 @@ describe('proxy', () => {
     expect(res.headers.get('location')).toBeNull();
     expect(Number(res.cookies.get(IDLE_COOKIE)?.value)).toBeGreaterThan(Date.now() - 1000);
   });
-  it('leaves the bar display and the health check alone', () => {
+  it('adds the security headers to every response, redirects included', async () => {
+    const redirect = await proxy(request('/settings'));
+    expect(redirect.headers.get('location')).toContain('/login');
+    expect(redirect.headers.get('content-security-policy')).toContain("frame-ancestors 'none'");
+    expect(redirect.headers.get('x-frame-options')).toBe('DENY');
+    state.claims = { sub: 'u1' };
+    const page = await proxy(request('/scan', { [IDLE_COOKIE]: String(Date.now()) }));
+    expect(page.headers.get('location')).toBeNull();
+    expect(page.headers.get('permissions-policy')).toMatch(/^camera=\(self\)/);
+    // Next.js reads the nonce from the forwarded request header.
+    const forwarded = page.headers.get('x-middleware-request-content-security-policy');
+    expect(forwarded).toBe(page.headers.get('content-security-policy'));
+  });
+  it('leaves sessions alone on the bar display and the health check', async () => {
+    for (const path of ['/display/checkin', '/api/health']) {
+      const res = await proxy(request(path));
+      expect(res.headers.get('location')).toBeNull();
+      expect(res.headers.get('content-security-policy')).toContain("'nonce-");
+    }
+    expect(state.adapter).toBeNull();
+  });
+  it('runs on every page but static files', () => {
     const re = new RegExp(`^${config.matcher[0]}$`);
-    expect(re.test('/display/checkin')).toBe(false);
-    expect(re.test('/api/health')).toBe(false);
+    expect(re.test('/display/checkin')).toBe(true);
+    expect(re.test('/api/health')).toBe(true);
     expect(re.test('/settings')).toBe(true);
+    expect(re.test('/_next/static/chunks/a.js')).toBe(false);
   });
 });
