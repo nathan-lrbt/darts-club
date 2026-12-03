@@ -136,24 +136,24 @@ Once the tasks above are done:
 
 ## 8. Loyalty progression (spec: loyalty-progression)
 
-- [ ] 8.1 Migration: `levels` (position, threshold, active), `objectives`, `player_metrics`, `objective_completions`, `objective_claims`, `player_levels`; verify the schema and constraints with pgTAP (threshold ≤ active objectives)
+- [x] 8.1 Migration: `levels` (position, threshold, active), `objectives`, `player_metrics`, `objective_completions`, `objective_claims`, `player_levels`; verify the schema and constraints with pgTAP (threshold ≤ active objectives)
 - [ ] 8.2 Add triggers keeping `player_metrics` up to date from visits, games, training, tournaments and referrals; verify with pgTAP that each metric increments
-- [ ] 8.3 Add `evaluate_objectives(player)` with level unlock and locked-level catch-up; verify with pgTAP (automatic completion, level up, catch-up)
-- [ ] 8.4 Add the RPCs `claim_self_declared`, `request_witness`, `witness_lookup`, `witness_confirm`, `staff_validate`, `staff_increment`, `staff_override` and `revoke_completion`; verify each rule with pgTAP
+- [x] 8.3 Add `evaluate_objectives(player)` with level unlock and locked-level catch-up; verify with pgTAP (automatic completion, level up, catch-up)
+- [x] 8.4 Add the RPCs `claim_self_declared`, `request_witness`, `witness_lookup`, `witness_confirm`, `staff_validate`, `staff_increment`, `staff_override` and `revoke_completion`; verify each rule with pgTAP
 - [ ] 8.5 Add admin structure RPCs (add, rename, reorder, remove with a target level, threshold changes, objective activation) and the batched `reevaluate_all_players()` job; verify with pgTAP (add a 6th level unlocks for eligible players, a lowered threshold unlocks, removal moves players, invalid threshold refused)
-- [ ] 8.6 Seed the 5 default levels and 50 objectives in French and English, with modes from the spec catalog; verify with a seed test (10 active objectives per level)
+- [x] 8.6 Seed the 5 default levels and 50 objectives in French and English, with modes from the spec catalog; verify with a seed test (10 active objectives per level)
 - [ ] 8.7 Implement referrals: a referral code at sign-up, credited on the friend's first visit; verify with pgTAP
-- [ ] 8.8 Mobile: Loyalty tab (dynamic levels, progress bars, locked state, claim and witness actions), home overview with a dynamic total and next objective, celebrations; verify with RNTL tests on seeded data
+- [x] 8.8 Mobile: Loyalty tab (dynamic levels, progress bars, locked state, claim and witness actions), home overview with a dynamic total and next objective, celebrations; verify with RNTL tests on seeded data
 - [ ] 8.9 Admin: level and objective editor (add, remove with target choice, reorder, threshold, count, French/English texts, badge upload, mode and metric); verify with Playwright
 - [ ] 8.10 Add the nightly suspicious-activity flagging into `review_items`; verify with pgTAP on fixture data
 
 ## 9. Rewards (spec: loyalty-rewards)
 
-- [ ] 9.1 Migration: `rewards`, `reward_triggers`, `player_rewards`; seed the default level rewards; verify with pgTAP that a level unlock grants the right rewards and that a trigger change only affects later unlocks
+- [x] 9.1 Migration: `rewards`, `reward_triggers`, `player_rewards`; seed the default level rewards; verify with pgTAP that a level unlock grants the right rewards and that a trigger change only affects later unlocks
 - [ ] 9.2 Add `redeem_reward` (staff or staff device with PIN, single use, age rules, expiry) and `grant_reward`; verify with pgTAP (17-year-old with distilled refused, 16-year-old with fermented accepted, double redemption, expired, granted reward cannot be deleted)
 - [ ] 9.3 Add the daily expiry job with 7-day reminders and an extension for players under age; verify with pgTAP
 - [ ] 9.4 Admin: reward catalog editor and trigger management (attach/detach per level, objective or challenge); verify with Playwright
-- [ ] 9.5 Mobile: wallet (available, redeemed, expired; "available from <date>") and badges/status on the profile; verify with RNTL tests
+- [x] 9.5 Mobile: wallet (available, redeemed, expired; "available from <date>") and badges/status on the profile; verify with RNTL tests
 
 ## 10. Bookings (spec: bookings)
 

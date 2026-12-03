@@ -45,7 +45,7 @@
     "rateLimited": "Too many attempts. Try again in a minute.",
     "error": "Something went wrong. Check your connection.",
     "unknown": "This code isn't recognized.",
-    "player": "Player code recognized. Witness validation is coming soon."
+    "player": "Player code recognized."
   },
   "resource": {
     "notFound": "This lane or table code is unknown.",
@@ -124,6 +124,88 @@
       "generic": "Something went wrong. Check your connection.",
       "confirmCodeExpired": "Incorrect or expired code. Ask for a new one, or sign in if your address is already confirmed."
     }
+  },
+  "loyalty": {
+    "level": "Level {{number}} – {{name}}",
+    "levelShort": "Level {{number}}",
+    "overall": "{{completed}}/{{total}} objectives",
+    "levelProgress": "{{completed}}/{{total}} · {{threshold}} to unlock the next level",
+    "locked": "Locked",
+    "lockedHint": "Finish the previous level to unlock these objectives. Your counters keep running.",
+    "completed": "Done",
+    "progress": "{{progress}}/{{target}}",
+    "mode": {
+      "automatic": "Validated automatically",
+      "self_declared": "Declare it yourself",
+      "witnessed": "Validated by another player",
+      "staff": "Validated by staff"
+    },
+    "claim": "I did it",
+    "claimsLeft_one": "{{count}} more claim possible today.",
+    "claimsLeft_other": "{{count}} more claims possible today.",
+    "askWitness": "Ask a witness",
+    "witnessPending": "Show your QR code to a player at the club. Request valid until {{time}}.",
+    "showQr": "Show my QR code",
+    "revoked": "Cancelled by the club: {{reason}}",
+    "claimed": "Objective done, well played!",
+    "counted": "Noted: {{progress}}/{{target}}.",
+    "next": "Next objective",
+    "allDone": "Every objective in this level is done.",
+    "levelUp": {
+      "title": "New level!",
+      "body": "You reached {{level}}.",
+      "close": "Continue"
+    },
+    "errors": {
+      "daily_limit": "Daily limit reached. Come back tomorrow!",
+      "level_locked": "This level is not unlocked yet.",
+      "already_completed": "This objective is already done.",
+      "revoked": "The club cancelled this objective. Please ask at the bar.",
+      "not_checked_in": "Check in at the club first by scanning the bar screen.",
+      "rate_limited": "Too many requests. Try again later.",
+      "generic": "Something went wrong. Check your connection."
+    }
+  },
+  "witness": {
+    "title": "Confirm as a witness",
+    "intro": "Requests from {{name}}:",
+    "someone": "this player",
+    "none": "This player has no pending request.",
+    "confirm": "I confirm",
+    "confirmed": "Thanks! The objective is validated.",
+    "done": "Done",
+    "errors": {
+      "own_claim": "You cannot validate your own objectives.",
+      "not_checked_in": "Check in at the club first to validate.",
+      "claimant_not_checked_in": "This player must be checked in at the club today.",
+      "witness_limit": "You reached the limit of 5 validations today.",
+      "expired": "This request expired. The player needs to make a new one.",
+      "already_confirmed": "This request is already validated.",
+      "invalid": "This QR code is not valid. Ask the player to refresh it.",
+      "generic": "Could not validate. Check your connection."
+    }
+  },
+  "home": {
+    "progressTitle": "My progress",
+    "loadError": "Could not load your progress."
+  },
+  "wallet": {
+    "title": "My rewards",
+    "open": "My rewards",
+    "available": "Available",
+    "redeemed": "Used",
+    "expired": "Expired",
+    "empty": "No rewards yet. Complete objectives to earn some!",
+    "noneHere": "None.",
+    "validUntil": "Valid until {{date}}",
+    "availableFrom": "Available from {{date}}",
+    "redeemedOn": "Used on {{date}}",
+    "expiredOn": "Expired on {{date}}",
+    "alcohol": "Alcoholic drink: you may be asked for ID.",
+    "howTo": "To use a reward, show your QR code at the bar.",
+    "badges": "My badges",
+    "noBadges": "No badges yet.",
+    "loadError": "Could not load your rewards."
   },
   "backoffice": {
     "title": "Back-office",
