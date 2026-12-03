@@ -54,7 +54,7 @@ Once the tasks above are done:
   - environments `staging` and `production`, with a required reviewer on production
 
   Verify that a push of a test secret is blocked and a direct push to `main` is refused.
-- [ ] 1.12 Set up `packages/shared/logging` (JSON logger, request IDs, redaction of the key denylist and email/JWT/URL-query patterns); verify with Vitest that every sensitive field and pattern is redacted
+- [x] 1.12 Set up `packages/shared/logging` (JSON logger, request IDs, redaction of the key denylist and email/JWT/URL-query patterns); verify with Vitest that every sensitive field and pattern is redacted
 - [ ] 1.13 Create the Sentry organization in the EU region with projects for mobile, admin and functions. Configure `sendDefaultPii: false`, IP storage off, `beforeSend`/`beforeBreadcrumb` redaction, release/environment tags, 10% tracing, EAS source-map upload, and alert rules (new issue, error spike); verify with a test error per app that it arrives without personal data
 - [ ] 1.14 Write `README.md`: local setup, environments, required secrets (names only), release commands, coverage and security rules for contributors; verify that a clean clone can follow it to a running local stack
 
