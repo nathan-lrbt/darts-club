@@ -20,7 +20,7 @@ for (const route of routes) {
     expect(headers['x-content-type-options']).toBe('nosniff');
     expect(headers['x-frame-options']).toBe('DENY');
     expect(headers['permissions-policy']).toContain(
-      route === '/scan' ? 'camera=(self)' : 'camera=()',
+      route.startsWith('/display') || route.startsWith('/api') ? 'camera=()' : 'camera=(self)',
     );
   });
 }

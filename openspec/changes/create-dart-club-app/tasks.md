@@ -109,7 +109,7 @@ Once the tasks above are done:
   - server-action allowlist with an internal HMAC header checked in SQL
 
   Verify with pgTAP and Playwright: a revoked device is rejected, an admin route is unavailable on a device, and a forged acting-staff id is rejected.
-- [ ] 4.10 Admin staff-device UI: lock screen (pick name, enter PIN), 60-second idle lock that hides data, PIN confirmation on every write; verify with Playwright (redeem on device attributed to the right staff member, idle lock)
+- [ ] 4.10 Admin staff-device UI: lock screen (pick name, enter PIN), 60-second idle lock that hides data, PIN confirmation on every write, and the scan screen and player card (15.2) on devices; verify with Playwright (redeem on device attributed to the right staff member, idle lock)
 - [ ] 4.11 Wire the security alerts (PIN or device lockouts, revoked device used, 5 failed staff sign-ins in 15 minutes, factor reset, chain failure) to the outbox for admins and `OWNER_ALERT_EMAIL`, plus the nightly external anchor of the head hash; verify with pgTAP that each event enqueues an alert
 - [x] 4.12 Add the security headers (CSP with nonces, HSTS, frame-ancestors, Referrer-Policy, Permissions-Policy camera on scan pages); verify with a test asserting the headers on key routes
 
@@ -162,7 +162,7 @@ Once the tasks above are done:
 - [ ] 10.1 Migration: `bookings` and `resource_blocks` with `tstzrange` and a GiST exclusion constraint, `available_slots()`, and the booking RPCs (rate-limited); verify with pgTAP (concurrent overlap, horizon, notice, limit, late cancellation, atomic modify)
 - [ ] 10.2 Add the no-show job and restriction logic; verify with pgTAP
 - [ ] 10.3 Mobile: Book tab and My bookings; verify with RNTL tests including the race message with alternatives
-- [ ] 10.4 Admin: staff calendar (also in staff-device mode) with blocks and Realtime; verify with Playwright (phone booking, block with overlap cancellation)
+- [ ] 10.4 Admin: staff calendar (also in staff-device mode) with blocks and Realtime, and today's bookings on the player card (15.2); verify with Playwright (phone booking, block with overlap cancellation)
 
 ## 11. Training (spec: training)
 
@@ -195,7 +195,7 @@ Once the tasks above are done:
 ## 15. Admin console (spec: admin-console)
 
 - [x] 15.1 Admin: role-based navigation (personal `aal2` sessions only for admin pages); verify with Playwright that a player is refused and staff cannot open the settings
-- [ ] 15.2 Admin: scan-first screen and player card (personal and staff-device modes); verify with Playwright using an injected token, and manually on a phone
+- [ ] 15.2 Admin: scan-first screen and player card in personal mode (the back-office opens on it; check-in, redeem, staff validation and counters from the card); verify with Playwright using an injected token, and manually on a phone. The staff-device mode of the card comes with 4.10, and today's bookings on the card with 10.4
 - [ ] 15.3 Admin: member search and detail, role management, factor reset, suspension, birthdate correction, restriction lift, device list; verify with Playwright
 - [ ] 15.4 Admin: review queue with actions; verify with pgTAP for the cascade and Playwright for the UI
 - [ ] 15.5 Admin: statistics dashboard with CSV export; verify the figures against fixture data

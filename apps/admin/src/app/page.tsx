@@ -1,10 +1,6 @@
-import { BackOfficePage } from '@/components/BackOfficePage';
-import { bo } from '@/lib/text';
+import { redirect } from 'next/navigation';
 
+/** The back-office opens on the scan screen (admin-console "Scan-first player screen"). */
 export default function HomePage() {
-  return (
-    <BackOfficePage adminOnly={false} title={bo.nav.home}>
-      <p className="text-cream/80">{bo.home.comingSoon}</p>
-    </BackOfficePage>
-  );
+  redirect('/scan');
 }
