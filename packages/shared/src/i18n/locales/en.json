@@ -1,0 +1,20 @@
+{
+  "app": {
+    "name": "1205 DART CLUB",
+    "tagline": "PLAY. PROGRESS. COMPETE."
+  },
+  "tabs": {
+    "home": "Home",
+    "book": "Book",
+    "loyalty": "Loyalty",
+    "training": "Training",
+    "account": "My account"
+  },
+  "common": {
+    "loading": "Loading…",
+    "error": "Something went wrong. Please try again shortly.",
+    "save": "Save",
+    "cancel": "Cancel",
+    "confirm": "Confirm"
+  }
+}

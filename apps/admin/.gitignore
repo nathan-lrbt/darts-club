@@ -1,0 +1,3 @@
+# Most rules live in the root .gitignore.
+next-env.d.ts
+*.tsbuildinfo
