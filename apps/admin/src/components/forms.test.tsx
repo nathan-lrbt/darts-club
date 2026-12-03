@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { bo } from '@/lib/text';
-import { ChallengeForm, EnrollForm, LoginForm } from './forms';
+import { ChallengeForm, EnrollForm, LoginForm, ReauthForm } from './forms';
 
 describe('LoginForm', () => {
   it('sends the fields to the action and shows its error', async () => {
@@ -58,5 +58,28 @@ describe('EnrollForm', () => {
     await waitFor(() => expect(screen.getByText('SECRET')).toBeDefined());
     expect(container.querySelector('img')?.getAttribute('src')).toBe('data:image/svg+xml;q');
     expect((container.querySelector('input[name=factorId]') as HTMLInputElement).value).toBe('f1');
+  });
+});
+
+describe('ReauthForm', () => {
+  it('sends the password, factor, code and return path', async () => {
+    const action = vi.fn(async (_p: unknown, f: FormData) => ({
+      error: [f.get('password'), f.get('factorId'), f.get('code'), f.get('next')].join('|'),
+    }));
+    render(<ReauthForm action={action} factors={[{ id: 'f1', name: 'Phone' }]} next="/security" />);
+    fireEvent.change(screen.getByLabelText(bo.signIn.password), { target: { value: 'pw' } });
+    fireEvent.change(screen.getByLabelText(bo.mfa.code), { target: { value: '123456' } });
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: bo.reauth.submit })));
+    expect((await screen.findByRole('alert')).textContent).toBe('pw|f1|123456|/security');
+  });
+});
+
+describe('EnrollForm labels', () => {
+  it('can be worded for a backup app', () => {
+    render(
+      <EnrollForm begin={vi.fn()} action={vi.fn()} intro="Backup intro" startLabel="Add backup" />,
+    );
+    expect(screen.getByText('Backup intro')).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Add backup' })).toBeDefined();
   });
 });

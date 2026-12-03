@@ -264,3 +264,33 @@ Deno.test('clientIp prefers the Cloudflare header, then the first forwarded addr
   assertEquals(clientIp(req({ 'x-forwarded-for': ' ' })), null);
   assertEquals(clientIp(req({})), null);
 });
+
+Deno.test('reauth: sends a code even for a verified session', async () => {
+  const { deps, calls, emails } = fakeDeps(
+    {},
+    {
+      device_code_issue: {
+        ok: true,
+        status: 'code_sent',
+        code: '123456',
+        email: 'p@x.test',
+        language: 'en',
+      },
+    },
+  );
+  const res = await call(deps, post({ action: 'reauth', captchaToken: 'captcha-ok' }));
+  assertEquals(res.body, { status: 'code_sent' });
+  assertEquals(calls.find((c) => c.fn === 'device_code_issue')?.args.p_reauth, true);
+  assertEquals(emails.length, 1);
+  const plain = fakeDeps({}, { device_code_issue: { ok: true, status: 'verified' } });
+  await call(plain.deps, post({ action: 'request', captchaToken: 'captcha-ok' }));
+  assertEquals(plain.calls.find((c) => c.fn === 'device_code_issue')?.args.p_reauth, false);
+});
+
+Deno.test('reauth: refused without CAPTCHA, and authenticator users use their app', async () => {
+  const { deps } = fakeDeps();
+  assertEquals((await call(deps, post({ action: 'reauth' }))).status, 403);
+  const totp = fakeDeps({ getClaims: async () => ({ ...claims, aal: 'aal2' }) });
+  const res = await call(totp.deps, post({ action: 'reauth', captchaToken: 'captcha-ok' }));
+  assertEquals([res.status, res.body], [409, { error: 'use_authenticator' }]);
+});

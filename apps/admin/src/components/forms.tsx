@@ -46,6 +46,40 @@ export function LoginForm({ action, idle }: { action: Action; idle: boolean }) {
   );
 }
 
+function FactorField({ factors }: { factors: { id: string; name: string }[] }) {
+  return factors.length > 1 ? (
+    <label className="flex flex-col gap-1 text-sm">
+      {bo.mfa.factor}
+      <select name="factorId" className={input}>
+        {factors.map((f) => (
+          <option key={f.id} value={f.id}>
+            {f.name}
+          </option>
+        ))}
+      </select>
+    </label>
+  ) : (
+    <input type="hidden" name="factorId" value={factors[0]?.id ?? ''} />
+  );
+}
+
+function CodeField() {
+  return (
+    <label className="flex flex-col gap-1 text-sm">
+      {bo.mfa.code}
+      <input
+        name="code"
+        inputMode="numeric"
+        autoComplete="one-time-code"
+        pattern="\d{6}"
+        maxLength={6}
+        required
+        className={`${input} tracking-[0.4em]`}
+      />
+    </label>
+  );
+}
+
 function CodeForm({
   action,
   factors,
@@ -56,32 +90,8 @@ function CodeForm({
   const [state, formAction, pending] = useActionState(action, undefined);
   return (
     <form action={formAction} className="flex w-full max-w-sm flex-col gap-4">
-      {factors.length > 1 ? (
-        <label className="flex flex-col gap-1 text-sm">
-          {bo.mfa.factor}
-          <select name="factorId" className={input}>
-            {factors.map((f) => (
-              <option key={f.id} value={f.id}>
-                {f.name}
-              </option>
-            ))}
-          </select>
-        </label>
-      ) : (
-        <input type="hidden" name="factorId" value={factors[0]?.id ?? ''} />
-      )}
-      <label className="flex flex-col gap-1 text-sm">
-        {bo.mfa.code}
-        <input
-          name="code"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          pattern="\d{6}"
-          maxLength={6}
-          required
-          className={`${input} tracking-[0.4em]`}
-        />
-      </label>
+      <FactorField factors={factors} />
+      <CodeField />
       <ErrorText state={state} />
       <button type="submit" disabled={pending} className={button}>
         {bo.mfa.verify}
@@ -108,9 +118,13 @@ export function ChallengeForm({
 export function EnrollForm({
   begin,
   action,
+  intro = bo.mfa.enrollIntro,
+  startLabel = bo.mfa.enrollStart,
 }: {
   begin: () => Promise<Enrollment | { error: string }>;
   action: Action;
+  intro?: string;
+  startLabel?: string;
 }) {
   const [enrollment, setEnrollment] = useState<Enrollment | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -129,14 +143,14 @@ export function EnrollForm({
   if (!enrollment) {
     return (
       <div className="flex max-w-sm flex-col items-center gap-4 text-center">
-        <p className="text-sm">{bo.mfa.enrollIntro}</p>
+        <p className="text-sm">{intro}</p>
         {error && (
           <p role="alert" className="text-sm text-[#e57368]">
             {error}
           </p>
         )}
         <button type="button" onClick={start} disabled={pending} className={button}>
-          {bo.mfa.enrollStart}
+          {startLabel}
         </button>
       </div>
     );
@@ -157,5 +171,39 @@ export function EnrollForm({
       </p>
       <CodeForm action={action} factors={[{ id: enrollment.factorId, name: '' }]} />
     </div>
+  );
+}
+
+export function ReauthForm({
+  action,
+  factors,
+  next,
+}: {
+  action: Action;
+  factors: { id: string; name: string }[];
+  next: string;
+}) {
+  const [state, formAction, pending] = useActionState(action, undefined);
+  return (
+    <form action={formAction} className="flex w-full max-w-sm flex-col gap-4">
+      <p className="text-center text-sm">{bo.reauth.intro}</p>
+      <input type="hidden" name="next" value={next} />
+      <label className="flex flex-col gap-1 text-sm">
+        {bo.signIn.password}
+        <input
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          required
+          className={input}
+        />
+      </label>
+      <FactorField factors={factors} />
+      <CodeField />
+      <ErrorText state={state} />
+      <button type="submit" disabled={pending} className={button}>
+        {bo.reauth.submit}
+      </button>
+    </form>
   );
 }

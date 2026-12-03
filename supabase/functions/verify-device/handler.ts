@@ -5,6 +5,8 @@
  * POST { action: 'trust', token?, label? }  -> trusted-device fast path; a session
  *                                              opened with an email code also passes
  * POST { action: 'request', captchaToken }   -> emails a 6-digit code
+ * POST { action: 'reauth', captchaToken }    -> emails a code even if the session is
+ *                                              verified (re-authentication, task 4.6)
  * POST { action: 'verify', code, label? }    -> checks it, returns a trust token
  *
  * The user and session come only from the verified JWT. Codes, attempts and trust
@@ -92,8 +94,13 @@ export function createHandler(deps: Deps): (req: Request) => Promise<Response> {
       const body = await readBody(req);
       if (!body) return json(400, { error: 'bad_request' });
 
-      // An authenticator (aal2) already satisfies the second step.
-      if (claims.aal === 'aal2') return json(200, { status: 'verified' });
+      // An authenticator (aal2) already satisfies the second step; re-authentication
+      // then uses the authenticator too, never an email code.
+      if (claims.aal === 'aal2') {
+        return body.action === 'reauth'
+          ? json(409, { error: 'use_authenticator' })
+          : json(200, { status: 'verified' });
+      }
 
       const ip = clientIp(req);
       if (ip && !(await limit(`verify-device:ip:${await deps.hashIp(ip)}`, IP_LIMIT))) {
@@ -119,11 +126,15 @@ export function createHandler(deps: Deps): (req: Request) => Promise<Response> {
           const trusted = await deps.rpc('device_trust_check', { ...ids, p_token: token });
           return json(200, { status: trusted === true ? 'verified' : 'untrusted' });
         }
-        case 'request': {
+        case 'request':
+        case 'reauth': {
           if (!(await deps.verifyCaptcha(str(body.captchaToken, 4096), ip))) {
             return json(403, { error: 'captcha_failed' });
           }
-          const issued = (await deps.rpc('device_code_issue', ids)) as {
+          const issued = (await deps.rpc('device_code_issue', {
+            ...ids,
+            p_reauth: body.action === 'reauth',
+          })) as {
             ok: boolean;
             status?: string;
             error?: string;

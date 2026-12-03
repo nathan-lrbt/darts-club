@@ -18,6 +18,12 @@ vi.mock('@/lib/auth/actions', () => ({
   beginEnrollment: vi.fn(),
   verifyCode: vi.fn(),
 }));
+vi.mock('@/lib/auth/security-actions', () => ({
+  reauthenticate: vi.fn(),
+  beginBackupEnrollment: vi.fn(),
+  removeFactor: vi.fn(),
+  verifyBackupCode: vi.fn(),
+}));
 vi.mock('@/lib/auth/access', async () => {
   const { pathFor } = await import('@/lib/auth/rules');
   const get = async () => state.access;
@@ -25,7 +31,9 @@ vi.mock('@/lib/auth/access', async () => {
     s.includes(String(state.access.status))
       ? state.access
       : redirectMock(pathFor(state.access as never));
+  const actual = await vi.importActual<typeof import('@/lib/auth/access')>('@/lib/auth/access');
   return {
+    myFactors: actual.myFactors,
     getAccess: get,
     requireStep: step,
     requireStaff: () => step(['ready']),
@@ -39,6 +47,8 @@ vi.mock('@/lib/auth/access', async () => {
 const { LoginGate, default: LoginPage } = await import('./login/page');
 const { MfaStep, default: MfaPage } = await import('./mfa/page');
 const { NoAccess, default: NoAccessPage } = await import('./no-access/page');
+const { ReauthStep, default: ReauthPage } = await import('./reauth/page');
+const { Panel: SecurityContent } = await import('./security/page');
 const { BackOfficePage, Guarded } = await import('@/components/BackOfficePage');
 const { default: HomePage } = await import('./page');
 const sections = await Promise.all(
@@ -64,6 +74,7 @@ describe('sign-in pages', () => {
       [() => LoginPage({ searchParams: Promise.resolve({}) } as never), bo.signIn.title],
       [MfaPage, bo.mfa.challengeTitle],
       [NoAccessPage, bo.noAccess.title],
+      [() => ReauthPage({ searchParams: Promise.resolve({}) } as never), bo.reauth.title],
     ] as const) {
       expect((Page as () => ReactElement<{ title: string }>)().props.title).toBe(title);
     }
@@ -117,10 +128,36 @@ describe('sign-in pages', () => {
   });
 });
 
+describe('re-authentication page', () => {
+  it('shows the form with a safe return path', async () => {
+    state.access = ready('staff');
+    const { container } = render(
+      await ReauthStep({ searchParams: Promise.resolve({ next: '//evil.test' }) }),
+    );
+    expect(screen.getByText(bo.reauth.intro)).toBeDefined();
+    expect((container.querySelector('input[name=next]') as HTMLInputElement).value).toBe('/');
+  });
+  it('is for signed-in staff only', async () => {
+    state.access = { status: 'signedOut' };
+    expect(await redirected(ReauthStep({ searchParams: Promise.resolve({}) }))).toBe('/login');
+  });
+});
+
+describe('account security page', () => {
+  it('passes the outcome of the last change to the panel', async () => {
+    const el = (await SecurityContent({
+      searchParams: Promise.resolve({ done: 'removed' }),
+    })) as ReactElement<{ done?: string }>;
+    expect(el.props.done).toBe('removed');
+  });
+});
+
 describe('back-office pages', () => {
   it('section pages and home render', () => {
     for (const Page of [HomePage, ...sections]) {
-      const page = Page() as ReactElement<{ title: string }>;
+      const page = (Page as (p: unknown) => ReactElement<{ title: string }>)({
+        searchParams: Promise.resolve({}),
+      });
       expect(page.props.title).toBeTruthy();
     }
   });
