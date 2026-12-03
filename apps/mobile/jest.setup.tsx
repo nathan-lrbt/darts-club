@@ -10,11 +10,17 @@ jest.mock('expo-secure-store', () => {
   const store = new Map<string, string>();
   return {
     __store: store,
+    getItem: jest.fn((k: string) => store.get(k) ?? null),
     getItemAsync: jest.fn(async (k: string) => store.get(k) ?? null),
     setItemAsync: jest.fn(async (k: string, v: string) => void store.set(k, v)),
     deleteItemAsync: jest.fn(async (k: string) => void store.delete(k)),
   };
 });
+
+// The device's preferred languages (French Switzerland unless a test changes it).
+jest.mock('expo-localization', () => ({
+  getLocales: jest.fn(() => [{ languageTag: 'fr-CH' }]),
+}));
 
 // QR rendering needs native SVG; tests check the encoded value instead.
 jest.mock('react-native-qrcode-svg', () => {

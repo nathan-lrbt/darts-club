@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { FormMessage, FormScreen, PrimaryButton, TextField, TextLink } from '@/components/form';
+import { LanguageSwitch } from '@/components/LanguageSwitch';
 import { signIn } from '@/lib/auth';
 import { authErrorMessage, type ErrorMessage } from '@/lib/authErrors';
 import { t } from '@/lib/i18n';
@@ -42,7 +43,6 @@ export default function SignInScreen() {
         onChangeText={setEmail}
         error={errors.email}
         keyboardType="email-address"
-        autoCapitalize="none"
         autoComplete="email"
         textContentType="username"
       />
@@ -62,6 +62,7 @@ export default function SignInScreen() {
         onPress={() => router.push('/forgot-password')}
       />
       <TextLink label={t('auth.actions.toSignUp')} onPress={() => router.push('/sign-up')} />
+      <LanguageSwitch />
     </FormScreen>
   );
 }

@@ -274,5 +274,8 @@
       "added": "Backup app added.",
       "removed": "App removed."
     }
+  },
+  "language": {
+    "label": "Language"
   }
 }

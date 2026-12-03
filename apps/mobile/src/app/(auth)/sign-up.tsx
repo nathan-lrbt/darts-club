@@ -75,7 +75,6 @@ export default function SignUpScreen() {
         onChangeText={set('email')}
         error={errors.email}
         keyboardType="email-address"
-        autoCapitalize="none"
         autoComplete="email"
       />
       <TextField

@@ -2,7 +2,9 @@ import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
 import { colors } from '@dartclub/shared/theme';
+import { languageScreenLayout } from '@/components/LanguageSwitch';
 import { t } from '@/lib/i18n';
+import { useLanguage } from '@/lib/language';
 
 type IconName = ComponentProps<typeof FontAwesome>['name'];
 
@@ -15,8 +17,10 @@ const TABS: { name: string; titleKey: string; icon: IconName }[] = [
 ];
 
 export default function TabLayout() {
+  useLanguage(); // tab titles
   return (
     <Tabs
+      screenLayout={languageScreenLayout}
       screenOptions={{
         tabBarActiveTintColor: colors.gold,
         tabBarInactiveTintColor: colors.cream,

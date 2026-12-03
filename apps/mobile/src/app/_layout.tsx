@@ -1,9 +1,12 @@
+import type React from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { colors, spacing } from '@dartclub/shared/theme';
 import { PrimaryButton } from '@/components/form';
+import { languageScreenLayout } from '@/components/LanguageSwitch';
 import { t } from '@/lib/i18n';
+import { applyInitialLanguage, useLanguage } from '@/lib/language';
 import { Sentry } from '@/lib/sentry';
 import { AuthProvider, useAuth } from '@/lib/session';
 
@@ -11,8 +14,15 @@ import { AuthProvider, useAuth } from '@/lib/session';
  * Only the screens of the current auth status exist: signed-out users cannot open app
  * screens, even from a link (the server refuses their calls anyway).
  */
+applyInitialLanguage();
+
+/** Group routes keep their navigator (and its state); their own layouts re-render. */
+const rootScreenLayout = (props: { route: { name: string }; children: React.ReactNode }) =>
+  props.route.name.startsWith('(') ? <>{props.children}</> : languageScreenLayout(props);
+
 export function RootNavigator() {
   const { status, refresh } = useAuth();
+  useLanguage(); // screen titles below
 
   if (status === 'loading') {
     return (
@@ -32,6 +42,7 @@ export function RootNavigator() {
   return (
     <Stack
       screenOptions={{ headerStyle: { backgroundColor: colors.ink }, headerTintColor: colors.gold }}
+      screenLayout={rootScreenLayout}
     >
       <Stack.Protected guard={status === 'signedOut'}>
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />
