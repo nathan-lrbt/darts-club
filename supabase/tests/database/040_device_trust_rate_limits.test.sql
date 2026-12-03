@@ -1,5 +1,10 @@
 -- Device trust, email codes and rate limits (task 4.1).
 begin;
+-- Run as postgres, as on the local stack (on a hosted project the CLI connects as a
+-- temporary login role); pgTAP is created inside the transaction if missing.
+set local role postgres;
+create extension if not exists pgtap with schema extensions;
+set local search_path = public, extensions;
 select plan(25);
 
 create schema tests;
@@ -14,7 +19,7 @@ end $$;
 create function tests.login(uid uuid, p_verified boolean default true) returns uuid language plpgsql as $$
 declare sid uuid := gen_random_uuid();
 begin
-  reset role;
+  set local role postgres;
   insert into auth.sessions (id, user_id, aal) values (sid, uid, 'aal1');
   if p_verified then
     insert into public.verified_sessions (session_id, user_id, method) values (sid, uid, 'email_code');
@@ -25,7 +30,7 @@ begin
   return sid;
 end $$;
 create function tests.logout() returns void language plpgsql as $$
-begin reset role; perform set_config('request.jwt.claims', '', true); end $$;
+begin set local role postgres; perform set_config('request.jwt.claims', '', true); end $$;
 grant usage on schema tests to anon, authenticated;
 grant execute on all functions in schema tests to anon, authenticated;
 

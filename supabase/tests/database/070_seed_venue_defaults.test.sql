@@ -1,5 +1,10 @@
 -- Default venue data (task 5.2).
 begin;
+-- Run as postgres, as on the local stack (on a hosted project the CLI connects as a
+-- temporary login role); pgTAP is created inside the transaction if missing.
+set local role postgres;
+create extension if not exists pgtap with schema extensions;
+set local search_path = public, extensions;
 select plan(7);
 
 select results_eq($$ select count(*)::int from public.resources where type = 'electronic_lane' and min_capacity = 2 and max_capacity = 8 $$,

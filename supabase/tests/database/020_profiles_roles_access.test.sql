@@ -1,5 +1,10 @@
 -- Profiles, roles, auth hooks, access helpers and profile RLS (tasks 3.1–3.3).
 begin;
+-- Run as postgres, as on the local stack (on a hosted project the CLI connects as a
+-- temporary login role); pgTAP is created inside the transaction if missing.
+set local role postgres;
+create extension if not exists pgtap with schema extensions;
+set local search_path = public, extensions;
 select plan(59);
 
 -- ---------------------------------------------------------------------------
@@ -26,7 +31,7 @@ create function tests.login(uid uuid, p_aal text default 'aal1', p_verified bool
 returns void language plpgsql as $$
 declare sid uuid := gen_random_uuid(); r text; s text;
 begin
-  reset role;
+  set local role postgres;
   select role::text, status::text into r, s from public.profiles where id = uid;
   insert into auth.sessions (id, user_id, aal) values (sid, uid, p_aal::auth.aal_level);
   if p_verified then
@@ -40,13 +45,13 @@ end $$;
 
 create function tests.logout() returns void language plpgsql as $$
 begin
-  reset role;
+  set local role postgres;
   perform set_config('request.jwt.claims', '', true);
 end $$;
 
 create function tests.anon() returns void language plpgsql as $$
 begin
-  reset role;
+  set local role postgres;
   perform set_config('request.jwt.claims', '{"role":"anon"}', true);
   set local role anon;
 end $$;

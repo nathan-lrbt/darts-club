@@ -1,5 +1,10 @@
 -- Append-only, hash-chained audit log (task 4.0).
 begin;
+-- Run as postgres, as on the local stack (on a hosted project the CLI connects as a
+-- temporary login role); pgTAP is created inside the transaction if missing.
+set local role postgres;
+create extension if not exists pgtap with schema extensions;
+set local search_path = public, extensions;
 select plan(43);
 
 -- ---------------------------------------------------------------------------
@@ -19,7 +24,7 @@ end $$;
 create function tests.login(uid uuid, p_aal text default 'aal1') returns void language plpgsql as $$
 declare sid uuid := gen_random_uuid(); r text;
 begin
-  reset role;
+  set local role postgres;
   select role::text into r from public.profiles where id = uid;
   insert into auth.sessions (id, user_id, aal) values (sid, uid, p_aal::auth.aal_level);
   insert into public.verified_sessions (session_id, user_id, method) values (sid, uid, 'email_code');
@@ -28,7 +33,7 @@ begin
   set local role authenticated;
 end $$;
 create function tests.logout() returns void language plpgsql as $$
-begin reset role; perform set_config('request.jwt.claims', '', true); end $$;
+begin set local role postgres; perform set_config('request.jwt.claims', '', true); end $$;
 grant usage on schema tests to anon, authenticated;
 grant execute on all functions in schema tests to anon, authenticated;
 
@@ -145,7 +150,7 @@ select throws_ok('select * from public.admin_audit_entries()', '42501', 'not_aut
 select tests.logout();
 set local role anon;
 select throws_ok('select * from public.admin_audit_entries()', '42501', null, 'anonymous callers are refused');
-reset role;
+set local role postgres;
 
 -- ---------------------------------------------------------------------------
 -- Tampering detection (last: it breaks the chain on purpose)
