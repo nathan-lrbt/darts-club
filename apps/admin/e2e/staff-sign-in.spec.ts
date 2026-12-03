@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { IDLE_COOKIE, IDLE_LIMIT_MS } from '../src/lib/auth/rules';
 import { bo } from '../src/lib/text';
 import {

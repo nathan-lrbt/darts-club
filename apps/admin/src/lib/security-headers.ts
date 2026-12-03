@@ -1,0 +1,122 @@
+/**
+ * Security headers for every back-office response (design decision on security
+ * headers, task 4.12). Built per request in the proxy because the Content-Security-
+ * Policy carries a fresh nonce: Next.js reads it from the request's CSP header and
+ * adds it to its own scripts. Caddy sets HSTS again in front of the app; both use the
+ * same value.
+ */
+
+/** Pages that open the camera to scan QR codes. Every other page gets no camera. */
+export const CAMERA_PATHS = ['/scan'] as const;
+
+export type HeaderSettings = {
+  /** Development needs eval (React debugging) and inline styles (dev overlay). */
+  dev: boolean;
+  /** Whether the visitor reached us over HTTPS (directly or through Caddy). */
+  https: boolean;
+  /** Supabase address the bar display calls from the browser. */
+  supabaseUrl?: string;
+  /** Public Sentry DSN: errors and CSP violation reports are sent there. */
+  sentryDsn?: string;
+};
+
+/**
+ * Pages are partly prerendered (Cache Components): their static shell is built once,
+ * before any request, so its script tags cannot carry the per-request nonce. Script
+ * files are therefore allowed from our own origin ('self', which only serves our
+ * build output), and the one inline script React writes into every shell is allowed
+ * by its hash. Every other inline script needs the nonce. The browser tests fail on
+ * any CSP violation, so a React update that changes this script is caught.
+ */
+export const REACT_SHELL_TIME_SCRIPT_HASH = "'sha256-7mu4H06fwDCjmnxxr/xNHyuQC6pLTHr4M2E4jXw5WZs='";
+
+/** 128 random bits, base64: unguessable and only valid for one response. */
+export function createNonce(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return btoa(String.fromCharCode(...bytes));
+}
+
+const originOf = (url: string | undefined): string | null => {
+  if (!url) return null;
+  try {
+    const { protocol, origin } = new URL(url);
+    return protocol === 'https:' || protocol === 'http:' ? origin : null;
+  } catch {
+    return null;
+  }
+};
+
+/** Sentry's endpoint for CSP violation reports, derived from the public DSN. */
+export function sentryReportUri(dsn: string | undefined): string | null {
+  if (!dsn) return null;
+  try {
+    const url = new URL(dsn);
+    const project = url.pathname.replace(/^\/+/, '');
+    if (url.protocol !== 'https:' || !url.username || !/^\d+$/.test(project)) return null;
+    return `${url.origin}/api/${project}/security/?sentry_key=${url.username}`;
+  } catch {
+    return null;
+  }
+}
+
+export function contentSecurityPolicy(nonce: string, settings: HeaderSettings): string {
+  const connect = ["'self'", originOf(settings.supabaseUrl), originOf(settings.sentryDsn)];
+  const report = sentryReportUri(settings.sentryDsn);
+  const directives = [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' ${REACT_SHELL_TIME_SCRIPT_HASH}${settings.dev ? " 'unsafe-eval'" : ''}`,
+    `style-src 'self' ${settings.dev ? "'unsafe-inline'" : `'nonce-${nonce}'`}`,
+    "img-src 'self' data: blob:",
+    "font-src 'self'",
+    `connect-src ${[...new Set(connect.filter(Boolean))].join(' ')}`,
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+    ...(settings.https ? ['upgrade-insecure-requests'] : []),
+    ...(report ? [`report-uri ${report}`] : []),
+  ];
+  return directives.join('; ');
+}
+
+const usesCamera = (pathname: string) =>
+  CAMERA_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+
+export function permissionsPolicy(pathname: string): string {
+  return [
+    `camera=${usesCamera(pathname) ? '(self)' : '()'}`,
+    'microphone=()',
+    'geolocation=()',
+    'payment=()',
+    'usb=()',
+    'browsing-topics=()',
+  ].join(', ');
+}
+
+/** Every header except the CSP's request copy, for one response. */
+export function securityHeaders(
+  pathname: string,
+  nonce: string,
+  settings: HeaderSettings,
+): Record<string, string> {
+  return {
+    'Content-Security-Policy': contentSecurityPolicy(nonce, settings),
+    'Permissions-Policy': permissionsPolicy(pathname),
+    'Referrer-Policy': 'strict-origin',
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Cross-Origin-Opener-Policy': 'same-origin',
+    'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+  };
+}
+
+/** Settings from the server environment and the incoming request. */
+export function headerSettings(request: Request): HeaderSettings {
+  const forwarded = request.headers.get('x-forwarded-proto')?.split(',')[0]?.trim();
+  return {
+    dev: process.env.NODE_ENV === 'development',
+    https: (forwarded ?? new URL(request.url).protocol.replace(':', '')) === 'https',
+    supabaseUrl: process.env.SUPABASE_URL,
+    sentryDsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
+  };
+}
