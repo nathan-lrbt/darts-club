@@ -61,7 +61,7 @@ Once the tasks above are done:
 ## 1b. VPS hosting (design decision 25)
 
 - [x] 1b.1 Write `apps/admin/Dockerfile` (multi-stage, standalone, non-root) and `deploy/compose.yaml` (Caddy and admin, internal network, read-only, dropped capabilities, healthcheck, log rotation); verify that `docker compose up` serves the admin app over HTTPS locally with Caddy's internal CA
-- [ ] 1b.2 Add CI jobs for hadolint, a Trivy image scan (fail on fixable HIGH/CRITICAL), and pushing the image to GHCR tagged with the SHA, plus Dependabot for Docker base images; verify that a deliberately vulnerable base image fails the scan
+- [x] 1b.2 Add CI jobs for hadolint, a Trivy image scan (fail on fixable HIGH/CRITICAL), and pushing the image to GHCR tagged with the SHA, plus Dependabot for Docker base images; verify that a deliberately vulnerable base image fails the scan
 - [ ] 1b.3 Write `deploy/bootstrap.sh` and `docs/ops/vps.md`:
   - deploy user and SSH keys only, no root login
   - ufw with 22/80/443, fail2ban
