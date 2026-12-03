@@ -10,7 +10,9 @@
     ".": "./src/index.ts",
     "./i18n": "./src/i18n/index.ts",
     "./theme": "./src/theme/index.ts",
-    "./logging": "./src/logging/index.ts"
+    "./logging": "./src/logging/index.ts",
+    "./time": "./src/time/index.ts",
+    "./content": "./src/content/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

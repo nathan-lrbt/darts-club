@@ -75,9 +75,9 @@ Once the tasks above are done:
 
 ## 2. Localization and shared helpers
 
-- [ ] 2.1 Implement the date/time helpers in `packages/shared` (Europe/Zurich, `visit_day` past midnight, DST) and the `CHF 1'234.50` formatter; verify with Vitest cases around midnight and both DST changes
-- [ ] 2.2 Implement the `{fr, en}` content type, a `t()` fallback helper and a language-detection rule (French default, English when the device is English); verify with Vitest
-- [ ] 2.3 Add the SQL `t(jsonb, lang)` helper and a CHECK constraint helper requiring `fr`; verify with pgTAP
+- [x] 2.1 Implement the date/time helpers in `packages/shared` (Europe/Zurich, `visit_day` past midnight, DST) and the `CHF 1'234.50` formatter; verify with Vitest cases around midnight and both DST changes
+- [x] 2.2 Implement the `{fr, en}` content type, a `t()` fallback helper and a language-detection rule (French default, English when the device is English); verify with Vitest
+- [x] 2.3 Add the SQL `t(jsonb, lang)` helper and a CHECK constraint helper requiring `fr`; verify with pgTAP
 
 ## 3. Accounts and access control (specs: user-accounts, access-control)
 
