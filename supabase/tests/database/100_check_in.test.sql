@@ -30,6 +30,11 @@ begin
     'aal', p_aal, 'session_id', sid, 'app_role', r, 'app_status', 'active')::text, true);
   set local role authenticated;
 end $$;
+create function tests.fresh_auth() returns void language sql security definer set search_path = '' as $$
+  insert into auth.mfa_amr_claims (id, session_id, created_at, updated_at, authentication_method)
+  select gen_random_uuid(), (current_setting('request.jwt.claims', true)::jsonb ->> 'session_id')::uuid, now(), now(), m
+  from unnest(array['password', 'totp']) m
+$$;
 create function tests.anon() returns void language plpgsql as $$
 begin
   set local role postgres;
@@ -55,6 +60,7 @@ values ((now() at time zone 'Europe/Zurich')::date, false, '00:00', '23:59:59.99
 -- Display devices
 -- ---------------------------------------------------------------------------
 select tests.login(:'ada', 'aal2');
+select tests.fresh_auth();
 select public.admin_register_display_device('Bar screen') as reg \gset
 select public.admin_register_display_device('Old screen') as reg_old \gset
 select public.admin_revoke_display_device((:'reg_old'::jsonb ->> 'id')::uuid);

@@ -116,3 +116,7 @@ export const NAV: readonly NavItem[] = [
 
 export const navFor = (role: Role): NavItem[] =>
   NAV.filter((item) => role === 'admin' || !item.adminOnly);
+
+/** Where to go after re-authenticating: back-office pages only, never another site. */
+export const safeNext = (next: string | null | undefined): string =>
+  NAV.some((item) => item.href === next) ? (next as string) : '/';

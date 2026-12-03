@@ -7,6 +7,7 @@ import {
   isIdle,
   isSixDigitCode,
   navFor,
+  safeNext,
   pathFor,
   reusableChallenge,
   type SessionClaims,
@@ -95,5 +96,15 @@ describe('navFor', () => {
   it('hides admin pages from staff', () => {
     expect(navFor('staff').map((i) => i.href)).toEqual(['/', '/scan', '/security']);
     expect(navFor('admin').map((i) => i.href)).toContain('/settings');
+  });
+});
+
+describe('safeNext', () => {
+  it('allows back-office pages only', () => {
+    expect(safeNext('/security')).toBe('/security');
+    expect(safeNext('/settings')).toBe('/settings');
+    for (const bad of [undefined, null, '', '//evil.test', 'https://evil.test', '/login']) {
+      expect(safeNext(bad)).toBe('/');
+    }
   });
 });

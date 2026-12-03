@@ -177,7 +177,7 @@ select ok(app.session_belongs_to(:'pia', :'s1') and not app.session_belongs_to(:
   'session_belongs_to matches the session to its owner');
 select ok(not has_function_privilege('authenticated', 'public.device_email_proof(uuid, uuid, text)', 'execute')
       and not has_function_privilege('authenticated', 'public.device_code_verify(uuid, uuid, text, text)', 'execute')
-      and not has_function_privilege('authenticated', 'public.device_code_issue(uuid, uuid)', 'execute')
+      and not has_function_privilege('authenticated', 'public.device_code_issue(uuid, uuid, boolean)', 'execute')
       and not has_function_privilege('authenticated', 'public.device_trust_check(uuid, uuid, text)', 'execute')
       and not has_function_privilege('anon', 'public.service_rate_limit(text, int, int)', 'execute'),
   'only the service role can issue or check codes and trust tokens');

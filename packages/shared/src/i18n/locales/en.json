@@ -255,6 +255,24 @@
       "roleAdmin": "Administrator",
       "comingSoon": "Back-office pages are being added step by step."
     },
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "reauth": {
+      "title": "Confirm it's you",
+      "intro": "For this action, enter your password and a code from your authenticator app again.",
+      "submit": "Confirm",
+      "invalidPassword": "Incorrect password."
+    },
+    "security": {
+      "factorsTitle": "Authenticator apps",
+      "addedOn": "added on {{date}}",
+      "backupIntro": "A second app, on another device, lets you sign in if you lose the first one.",
+      "addBackup": "Add a backup app",
+      "needReauth": "To change your authenticator apps, confirm it's you first.",
+      "confirm": "Confirm it's you",
+      "remove": "Remove",
+      "lastFactor": "Your only app cannot be removed.",
+      "added": "Backup app added.",
+      "removed": "App removed."
+    }
   }
 }

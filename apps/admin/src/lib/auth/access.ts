@@ -41,3 +41,20 @@ export async function requireStep(step: AccessState['status'][]) {
   if (!step.includes(access.status)) redirect(pathFor(access));
   return access;
 }
+
+export interface FactorSummary {
+  id: string;
+  name: string;
+  createdAt: string;
+}
+
+/** The signed-in user's verified authenticators. */
+export async function myFactors(): Promise<FactorSummary[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.auth.mfa.listFactors();
+  return (data?.totp ?? []).map((f) => ({
+    id: f.id,
+    name: f.friendly_name || f.id,
+    createdAt: f.created_at,
+  }));
+}

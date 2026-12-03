@@ -255,6 +255,24 @@
       "roleAdmin": "Administrateur",
       "comingSoon": "Les pages du back-office arrivent progressivement."
     },
-    "signOut": "Se déconnecter"
+    "signOut": "Se déconnecter",
+    "reauth": {
+      "title": "Confirmez votre identité",
+      "intro": "Pour cette action, saisissez à nouveau votre mot de passe et un code de votre application d'authentification.",
+      "submit": "Confirmer",
+      "invalidPassword": "Mot de passe incorrect."
+    },
+    "security": {
+      "factorsTitle": "Applications d'authentification",
+      "addedOn": "ajoutée le {{date}}",
+      "backupIntro": "Une deuxième application, sur un autre appareil, vous permet de vous connecter si vous perdez la première.",
+      "addBackup": "Ajouter une application de secours",
+      "needReauth": "Pour modifier vos applications d'authentification, confirmez d'abord votre identité.",
+      "confirm": "Confirmer mon identité",
+      "remove": "Retirer",
+      "lastFactor": "Votre seule application ne peut pas être retirée.",
+      "added": "Application de secours ajoutée.",
+      "removed": "Application retirée."
+    }
   }
 }
