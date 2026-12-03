@@ -22,12 +22,14 @@ export function LoyaltyScreen({
   userId,
   refreshKey,
   onShowQr,
+  onOpenWallet,
   store,
 }: {
   api: Pick<LoyaltyApi, 'overview' | 'claimSelfDeclared' | 'requestWitness'>;
   userId: string | null;
   refreshKey: number;
   onShowQr: () => void;
+  onOpenWallet: () => void;
   store?: KeyValueStore;
 }) {
   const { overview, failed, reload } = useLoyaltyOverview(api, refreshKey);
@@ -106,6 +108,9 @@ export function LoyaltyScreen({
         <Text style={styles.muted}>
           {t('loyalty.claimsLeft', { count: overview.self_declared_left })}
         </Text>
+        <Pressable accessibilityRole="button" style={styles.button} onPress={onOpenWallet}>
+          <Text style={styles.buttonText}>{t('wallet.open')}</Text>
+        </Pressable>
       </View>
       {message && (
         <Text

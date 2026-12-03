@@ -188,5 +188,23 @@
   "home": {
     "progressTitle": "Ma progression",
     "loadError": "Impossible de charger votre progression."
+  },
+  "wallet": {
+    "title": "Mes récompenses",
+    "open": "Mes récompenses",
+    "available": "Disponibles",
+    "redeemed": "Utilisées",
+    "expired": "Expirées",
+    "empty": "Aucune récompense pour le moment. Réussissez des objectifs pour en gagner !",
+    "noneHere": "Aucune.",
+    "validUntil": "Valable jusqu'au {{date}}",
+    "availableFrom": "Disponible à partir du {{date}}",
+    "redeemedOn": "Utilisée le {{date}}",
+    "expiredOn": "Expirée le {{date}}",
+    "alcohol": "Boisson alcoolisée : une pièce d'identité peut être demandée.",
+    "howTo": "Pour utiliser une récompense, montrez votre code QR au bar.",
+    "badges": "Mes badges",
+    "noBadges": "Pas encore de badge.",
+    "loadError": "Impossible de charger vos récompenses."
   }
 }

@@ -37,7 +37,14 @@ function api(
 async function renderLoyalty(a = api(), seen = 1) {
   const onShowQr = jest.fn();
   const view = await render(
-    <LoyaltyScreen api={a} userId="u1" refreshKey={0} onShowQr={onShowQr} store={store(seen)} />,
+    <LoyaltyScreen
+      api={a}
+      userId="u1"
+      refreshKey={0}
+      onShowQr={onShowQr}
+      onOpenWallet={jest.fn()}
+      store={store(seen)}
+    />,
   );
   await screen.findAllByText('Niveau 01 – Rookie');
   return { ...view, onShowQr, api: a };
@@ -50,7 +57,14 @@ describe('LoyaltyScreen', () => {
     let resolve: (o: LoyaltyOverview) => void = () => {};
     const a = api({ overview: jest.fn(() => new Promise((r) => (resolve = r))) });
     await render(
-      <LoyaltyScreen api={a} userId="u1" refreshKey={0} onShowQr={jest.fn()} store={store(1)} />,
+      <LoyaltyScreen
+        api={a}
+        userId="u1"
+        refreshKey={0}
+        onShowQr={jest.fn()}
+        onOpenWallet={jest.fn()}
+        store={store(1)}
+      />,
     );
     expect(screen.getByLabelText('Chargement…')).toBeTruthy();
     await act(async () => resolve(overview()));
@@ -173,7 +187,14 @@ describe('LoyaltyScreen', () => {
       overview: jest.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValue(overview()),
     });
     await render(
-      <LoyaltyScreen api={a} userId="u1" refreshKey={0} onShowQr={jest.fn()} store={store(1)} />,
+      <LoyaltyScreen
+        api={a}
+        userId="u1"
+        refreshKey={0}
+        onShowQr={jest.fn()}
+        onOpenWallet={jest.fn()}
+        store={store(1)}
+      />,
     );
     await fireEvent.press(await screen.findByText('Réessayer'));
     expect(await screen.findByText('1/7 objectifs')).toBeTruthy();
@@ -188,6 +209,7 @@ describe('LoyaltyScreen', () => {
         userId="u1"
         refreshKey={0}
         onShowQr={jest.fn()}
+        onOpenWallet={jest.fn()}
         store={store(1)}
       />,
     );

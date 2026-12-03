@@ -188,5 +188,23 @@
   "home": {
     "progressTitle": "My progress",
     "loadError": "Could not load your progress."
+  },
+  "wallet": {
+    "title": "My rewards",
+    "open": "My rewards",
+    "available": "Available",
+    "redeemed": "Used",
+    "expired": "Expired",
+    "empty": "No rewards yet. Complete objectives to earn some!",
+    "noneHere": "None.",
+    "validUntil": "Valid until {{date}}",
+    "availableFrom": "Available from {{date}}",
+    "redeemedOn": "Used on {{date}}",
+    "expiredOn": "Expired on {{date}}",
+    "alcohol": "Alcoholic drink: you may be asked for ID.",
+    "howTo": "To use a reward, show your QR code at the bar.",
+    "badges": "My badges",
+    "noBadges": "No badges yet.",
+    "loadError": "Could not load your rewards."
   }
 }

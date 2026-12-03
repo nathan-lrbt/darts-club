@@ -153,7 +153,7 @@ Once the tasks above are done:
 - [ ] 9.2 Add `redeem_reward` (staff or staff device with PIN, single use, age rules, expiry) and `grant_reward`; verify with pgTAP (17-year-old with distilled refused, 16-year-old with fermented accepted, double redemption, expired, granted reward cannot be deleted)
 - [ ] 9.3 Add the daily expiry job with 7-day reminders and an extension for players under age; verify with pgTAP
 - [ ] 9.4 Admin: reward catalog editor and trigger management (attach/detach per level, objective or challenge); verify with Playwright
-- [ ] 9.5 Mobile: wallet (available, redeemed, expired; "available from <date>") and badges/status on the profile; verify with RNTL tests
+- [x] 9.5 Mobile: wallet (available, redeemed, expired; "available from <date>") and badges/status on the profile; verify with RNTL tests
 
 ## 10. Bookings (spec: bookings)
 

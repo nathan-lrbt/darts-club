@@ -16,6 +16,14 @@ let mockParams: Record<string, string> = {};
 jest.mock('expo-router', () => ({
   useRouter: () => mockRouter,
   useLocalSearchParams: () => mockParams,
+  // Runs the focus callback once, like a screen coming into view.
+  useFocusEffect: (callback: () => void) =>
+    jest.requireActual('react').useEffect(callback, [callback]),
+}));
+jest.mock('@/lib/rewards', () => ({
+  rewardsApi: {
+    wallet: async () => ({ badges: [], statuses: [], available: [], redeemed: [], expired: [] }),
+  },
 }));
 
 const m = auth as jest.Mocked<typeof auth>;
@@ -349,6 +357,13 @@ describe('account tab', () => {
     expect(screen.getByText('pia@example.test')).toBeTruthy();
     await press('Se déconnecter');
     expect(m.signOut).toHaveBeenCalled();
+  });
+
+  it('shows the badges and opens the wallet', async () => {
+    await render(<Account />);
+    expect(await screen.findByText('Pas encore de badge.')).toBeTruthy();
+    await press('Mes récompenses');
+    expect(mockRouter.push).toHaveBeenCalledWith('/wallet');
   });
 
   it('signs out of all devices, reporting failures', async () => {

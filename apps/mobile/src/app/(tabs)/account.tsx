@@ -1,14 +1,20 @@
-import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { useCallback, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { ScrollView, StyleSheet, Text } from 'react-native';
 import { colors, spacing, typography } from '@dartclub/shared/theme';
 import { FormMessage, PrimaryButton, TextLink } from '@/components/form';
+import { ProfileBadges } from '@/components/Wallet';
 import { signOut, signOutEverywhere } from '@/lib/auth';
 import { authErrorMessage, type ErrorMessage } from '@/lib/authErrors';
 import { t } from '@/lib/i18n';
+import { rewardsApi } from '@/lib/rewards';
 import { useAuth } from '@/lib/session';
 
 export default function AccountScreen() {
+  const router = useRouter();
   const { userId, email } = useAuth();
+  const [refreshKey, setRefreshKey] = useState(0);
+  useFocusEffect(useCallback(() => setRefreshKey((k) => k + 1), []));
   const [message, setMessage] = useState<ErrorMessage | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -24,11 +30,13 @@ export default function AccountScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
       <Text style={styles.title} accessibilityRole="header">
         {t('tabs.account')}
       </Text>
       <Text style={styles.email}>{email}</Text>
+      <ProfileBadges api={rewardsApi} refreshKey={refreshKey} />
+      <TextLink label={t('wallet.open')} onPress={() => router.push('/wallet')} />
       <FormMessage message={message} />
       <PrimaryButton label={t('auth.actions.signOut')} onPress={() => void signOut()} />
       <TextLink
@@ -36,13 +44,14 @@ export default function AccountScreen() {
         onPress={() => void everywhere()}
         disabled={busy}
       />
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.ink },
   container: {
-    flex: 1,
+    flexGrow: 1,
     justifyContent: 'center',
     gap: spacing.md,
     padding: spacing.lg,

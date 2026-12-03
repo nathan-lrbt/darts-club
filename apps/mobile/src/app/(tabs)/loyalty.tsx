@@ -16,6 +16,7 @@ export default function LoyaltyRoute() {
       userId={userId}
       refreshKey={refreshKey}
       onShowQr={() => router.push('/my-qr')}
+      onOpenWallet={() => router.push('/wallet')}
     />
   );
 }

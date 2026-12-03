@@ -46,6 +46,28 @@ jest.mock('@/lib/loyalty', () => {
   };
 });
 
+jest.mock('@/lib/rewards', () => ({
+  ...jest.requireActual('@/lib/rewards'),
+  rewardsApi: {
+    wallet: jest.fn(async () => ({
+      badges: [],
+      statuses: [{ id: 's1', title: { fr: '1205 VIP' } }],
+      available: [
+        {
+          id: 'v1',
+          title: { fr: 'Boisson offerte' },
+          description: null,
+          alcohol_category: 'none',
+          expires_at: null,
+          available_from: null,
+        },
+      ],
+      redeemed: [],
+      expired: [],
+    })),
+  },
+}));
+
 describe('tab navigation', () => {
   it('opens on the home tab in French by default', async () => {
     await renderRouter(appDir, { initialUrl: '/' });
@@ -94,6 +116,22 @@ describe('tab navigation', () => {
     expect(await screen.findByText("Ce joueur n'a aucune demande en attente.")).toBeTruthy();
     await fireEvent.press(screen.getByText('Terminé'));
     await waitFor(() => expect(screen).toHavePathname('/'));
+  });
+
+  it('shows the badges on the account tab and opens the wallet from it', async () => {
+    await renderRouter(appDir, { initialUrl: '/account' });
+    expect(await screen.findByText('★ 1205 VIP')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Mes récompenses'));
+    await waitFor(() => expect(screen).toHavePathname('/wallet'));
+    expect(await screen.findByText('Boisson offerte')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Afficher mon code QR'));
+    await waitFor(() => expect(screen).toHavePathname('/my-qr'));
+  });
+
+  it('opens the wallet from the Loyalty tab', async () => {
+    await renderRouter(appDir, { initialUrl: '/loyalty' });
+    await fireEvent.press(await screen.findByText('Mes récompenses'));
+    await waitFor(() => expect(screen).toHavePathname('/wallet'));
   });
 
   it('opens My QR code from the home tab', async () => {
