@@ -149,7 +149,7 @@ Once the tasks above are done:
 
 ## 9. Rewards (spec: loyalty-rewards)
 
-- [ ] 9.1 Migration: `rewards`, `reward_triggers`, `player_rewards`; seed the default level rewards; verify with pgTAP that a level unlock grants the right rewards and that a trigger change only affects later unlocks
+- [x] 9.1 Migration: `rewards`, `reward_triggers`, `player_rewards`; seed the default level rewards; verify with pgTAP that a level unlock grants the right rewards and that a trigger change only affects later unlocks
 - [ ] 9.2 Add `redeem_reward` (staff or staff device with PIN, single use, age rules, expiry) and `grant_reward`; verify with pgTAP (17-year-old with distilled refused, 16-year-old with fermented accepted, double redemption, expired, granted reward cannot be deleted)
 - [ ] 9.3 Add the daily expiry job with 7-day reminders and an extension for players under age; verify with pgTAP
 - [ ] 9.4 Admin: reward catalog editor and trigger management (attach/detach per level, objective or challenge); verify with Playwright
