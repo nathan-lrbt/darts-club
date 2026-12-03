@@ -192,6 +192,12 @@ describe('PlayerCardView', () => {
 
 describe('ScanScreen', () => {
   const card = playerCard();
+  // The card shows while its loading finishes; its buttons work once enabled.
+  const ready = async (name: string) => {
+    const button = (await screen.findByRole('button', { name })) as HTMLButtonElement;
+    await waitFor(() => expect(button.disabled).toBe(false));
+    return button;
+  };
   // A scanner that reads the code as soon as it is shown.
   const scanner = (code: string) => {
     const Fake = ({ onCode }: { onCode: (t: string) => void }) => (
@@ -215,7 +221,7 @@ describe('ScanScreen', () => {
     expect(await screen.findByRole('heading', { name: 'pia17' })).toBeDefined();
     expect(open).toHaveBeenCalledWith(TOKEN);
 
-    fireEvent.click(screen.getByRole('button', { name: bo.scan.card.checkIn }));
+    fireEvent.click(await ready(bo.scan.card.checkIn));
     expect(await screen.findByRole('status')).toHaveProperty(
       'textContent',
       bo.scan.card.checkedInDone,
@@ -235,7 +241,7 @@ describe('ScanScreen', () => {
       <ScanScreen open={async () => ({ ok: true, card })} act={act} Scanner={scanner(TOKEN)} />,
     );
     fireEvent.click(screen.getByText('fake scan'));
-    fireEvent.click(await screen.findByRole('button', { name: bo.scan.card.checkIn }));
+    fireEvent.click(await ready(bo.scan.card.checkIn));
     expect(await screen.findByRole('alert')).toHaveProperty('textContent', 'Déjà utilisé');
     expect(screen.getByRole('heading', { name: 'pia17' })).toBeDefined();
   });
@@ -253,7 +259,7 @@ describe('ScanScreen', () => {
     fireEvent.click(screen.getByText('fake scan'));
     expect(await screen.findByRole('alert')).toHaveProperty('textContent', 'Code invalide');
     fireEvent.click(screen.getByText('fake scan'));
-    fireEvent.click(await screen.findByRole('button', { name: bo.scan.card.checkIn }));
+    fireEvent.click(await ready(bo.scan.card.checkIn));
     expect(await screen.findByRole('alert')).toHaveProperty('textContent', 'Expiré');
     expect(screen.getByText('fake scan')).toBeDefined();
   });
