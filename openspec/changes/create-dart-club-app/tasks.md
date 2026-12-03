@@ -81,9 +81,9 @@ Once the tasks above are done:
 
 ## 3. Accounts and access control (specs: user-accounts, access-control)
 
-- [ ] 3.1 Migration: a `profiles` table (names, nickname, avatar, birthdate, phone, language, role, status, accepted terms versions) created by a trigger on `auth.users`; verify the schema with pgTAP
-- [ ] 3.2 Add the SQL helpers `is_staff()`, `is_admin()` (role plus `aal2`) and `session_verified()`, the Custom Access Token hook (role and status claims), and a trigger protecting the last admin; verify with pgTAP (claims present, `aal1` staff refused, last-admin demotion refused)
-- [ ] 3.3 Add the RLS on profiles: owner reads and writes when the session is verified, staff/admin read, other players see nicknames only; verify with pgTAP for each role and for unverified sessions
+- [x] 3.1 Migration: a `profiles` table (names, nickname, avatar, birthdate, phone, language, role, status, accepted terms versions) created by a trigger on `auth.users`; verify the schema with pgTAP
+- [x] 3.2 Add the SQL helpers `is_staff()`, `is_admin()` (role plus `aal2`) and `session_verified()`, the Custom Access Token hook (role and status claims), and a trigger protecting the last admin; verify with pgTAP (claims present, `aal1` staff refused, last-admin demotion refused)
+- [x] 3.3 Add the RLS on profiles: owner reads and writes when the session is verified, staff/admin read, other players see nicknames only; verify with pgTAP for each role and for unverified sessions
 - [ ] 3.4 Configure Supabase Auth on staging: email/password, required verification, minimum 10 characters, leaked-password protection, French and English templates, Brevo SMTP with the verified sender, TOTP MFA enabled, 30-day inactivity timeout, redirect allow-list (staging and production subdomains, `dartclub1205://`, local); verify sign-up, verification and reset with a real inbox
 - [ ] 3.5 Add a sign-up trigger/RPC enforcing the minimum account age from settings and blocking players from editing their birthdate; verify with pgTAP (age 15 refused, 16 accepted, edit refused)
 - [ ] 3.6 Mobile: sign-up (terms/privacy), sign-in, verify-email gate, forgot password, secure-store session; verify with RNTL tests for the forms and flows, plus a manual run on device

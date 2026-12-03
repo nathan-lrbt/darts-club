@@ -84,6 +84,7 @@ jobs:
       # Only Postgres is needed: migrations are applied, then pgTAP runs against it.
       - run: pnpm exec supabase db start
       - run: pnpm exec supabase test db
+      - run: pnpm exec supabase db lint --level warning --fail-on warning
       - run: pnpm db:test-coverage
 
   secrets:
