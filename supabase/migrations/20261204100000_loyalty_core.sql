@@ -158,18 +158,23 @@ create unique index objective_completions_live on public.objective_completions (
   where revoked_at is null;
 create index objective_completions_player_idx on public.objective_completions (player_id);
 
--- Witness requests (task 8.4): pending for 15 minutes.
+-- Player claims (task 8.4). Self-declared claims are confirmed at once; witness
+-- requests stay pending for 15 minutes. Each row also counts toward the daily limits.
 create table public.objective_claims (
   id           uuid primary key default gen_random_uuid(),
   player_id    uuid not null references public.profiles (id) on delete cascade,
   objective_id uuid not null references public.objectives (id) on delete restrict,
-  status       text not null default 'pending' check (status in ('pending', 'confirmed', 'expired', 'cancelled')),
+  kind         text not null check (kind in ('self_declared', 'witnessed')),
+  status       text not null default 'pending' check (status in ('pending', 'confirmed')),
   created_at   timestamptz not null default now(),
   expires_at   timestamptz not null default now() + interval '15 minutes',
   witness_id   uuid references public.profiles (id) on delete set null,
-  confirmed_at timestamptz
+  confirmed_at timestamptz,
+  check ((status = 'confirmed') = (confirmed_at is not null)),
+  check (witness_id is null or witness_id <> player_id)
 );
 create index objective_claims_player_idx on public.objective_claims (player_id, status);
+create index objective_claims_witness_idx on public.objective_claims (witness_id, confirmed_at);
 
 -- ---------------------------------------------------------------------------
 -- Access: the catalog is readable by signed-in users; player state by its owner
@@ -334,8 +339,10 @@ begin
     join public.player_levels pl on pl.level_id = o.level_id and pl.player_id = p_player
     join public.levels l on l.id = o.level_id and l.active
     where o.active and o.mode = 'automatic'
+      -- Any completion, revoked included: an admin's revocation is not undone
+      -- automatically (only staff can complete the objective again).
       and not exists (select 1 from public.objective_completions c
-                      where c.player_id = p_player and c.objective_id = o.id and c.revoked_at is null)
+                      where c.player_id = p_player and c.objective_id = o.id)
       and app.objective_progress(p_player, o.id) >= o.target
     on conflict do nothing;
 
