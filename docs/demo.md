@@ -73,7 +73,8 @@ pnpm --filter @dartclub/admin dev
 
 Open http://localhost:3000 and try:
 
-1. **Sign in.** The first time, set up an authenticator app from the QR code.
+1. **Sign in.** The first time, set up an authenticator app from the QR code. The
+   back-office then opens on the scan screen (see section 6).
 2. **Wrong code.** One wrong code is refused; after 5 wrong codes in 15 minutes the form
    locks for 15 minutes.
 3. **Navigation.** An admin sees Settings, Devices and Audit log (still placeholders).
@@ -107,19 +108,31 @@ EOF
 **Witness flow:** needs two player accounts, both checked in. Player A asks for a
 witness on a witnessed objective; player B scans A's QR code in the app.
 
-## 6. Not in the demo yet
+## 6. Scan a player (staff)
 
-| Feature                                                       | Task     |
-| ------------------------------------------------------------- | -------- |
-| Staff validating an objective, adding to a counter, redeeming | 15.2     |
-| Pairing a bar screen from the back-office (no SQL)            | 6.2      |
-| Bookings                                                      | 10.x     |
-| Staff PINs and shared staff devices                           | 4.7–4.10 |
+Browsers only open the camera on `https://` pages or on `localhost`, so scan with the
+computer running the back-office (its webcam), not with a phone on the Wi-Fi address.
 
-The database functions for staff validation and redemption exist and are tested; only
-their screens are missing.
+1. Sign in to http://localhost:3000 as staff or admin: the scan screen opens and asks
+   for the camera.
+2. In the app, open **My QR code** and show it to the webcam. The code changes every
+   2 minutes; if an action says it has expired, show the new one.
+3. The player card shows the player, today's check-in, their vouchers, the objectives
+   staff validate and pending witness requests. Try:
+   - **Record the arrival** (manual check-in, needs the club open, see section 5);
+   - **Use** on the Rookie free soft drink (vouchers for alcohol respect the age);
+   - **Validate** "Complete a first training session", or **+1** on a counter.
+4. **Scan another player** starts over.
 
-## 7. Full test run (what CI runs)
+## 7. Not in the demo yet
+
+| Feature                                                    | Task     |
+| ---------------------------------------------------------- | -------- |
+| Pairing a bar screen from the back-office (no SQL)         | 6.2      |
+| Bookings (and today's bookings on the player card)         | 10.x     |
+| Staff PINs and shared staff devices (scan on a bar tablet) | 4.7–4.10 |
+
+## 8. Full test run (what CI runs)
 
 ```bash
 pnpm lint && pnpm format:check && pnpm typecheck

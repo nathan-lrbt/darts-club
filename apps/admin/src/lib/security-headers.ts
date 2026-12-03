@@ -6,8 +6,13 @@
  * same value.
  */
 
-/** Pages that open the camera to scan QR codes. Every other page gets no camera. */
-export const CAMERA_PATHS = ['/scan'] as const;
+/**
+ * Where the camera stays blocked: the bar display and the API. Back-office pages
+ * allow it for our own origin only, because staff reach the scan screen by client-side
+ * navigation (after sign-in, from the menu), and a document keeps the policy of the
+ * page it was first loaded as. Only the scan screen asks for the camera.
+ */
+export const NO_CAMERA_PATHS = ['/display', '/api'] as const;
 
 export type HeaderSettings = {
   /** Development needs eval (React debugging) and inline styles (dev overlay). */
@@ -80,7 +85,7 @@ export function contentSecurityPolicy(nonce: string, settings: HeaderSettings): 
 }
 
 const usesCamera = (pathname: string) =>
-  CAMERA_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  !NO_CAMERA_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
 export function permissionsPolicy(pathname: string): string {
   return [

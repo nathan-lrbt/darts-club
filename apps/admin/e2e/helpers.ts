@@ -91,12 +91,12 @@ export async function enterCode(page: Page, code: string) {
   await page.getByRole('button', { name: bo.mfa.verify }).filter({ visible: true }).click();
 }
 
-/** Full sign-in with the authenticator, ending on the back-office home. */
+/** Full sign-in with the authenticator, ending on the scan screen (the back-office home). */
 export async function signInFully(page: Page, user: TestUser) {
   await signIn(page, user);
   await expect(page).toHaveURL(/\/mfa$/);
   await enterCode(page, totp(user.secret!));
-  await expect(page.getByRole('heading', { level: 1, name: bo.nav.home })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: bo.nav.scan })).toBeVisible();
 }
 
 /**
@@ -105,17 +105,38 @@ export async function signInFully(page: Page, user: TestUser) {
  * in the local database container (named after supabase/config.jsonc's project_id).
  */
 export function ageSignIns(user: TestUser) {
+  sql(`update auth.mfa_amr_claims set updated_at = now() - interval '10 minutes'
+       where session_id in (select id from auth.sessions where user_id = '${checkedId(user)}')`);
+}
+
+/** A fresh personal QR code of the player, as their app would show it. */
+export function playerToken(user: TestUser): string {
+  return sql(
+    `select app.sign_player_token('${checkedId(user)}', floor(extract(epoch from now()))::bigint)`,
+  );
+}
+
+const checkedId = (user: TestUser) => {
   if (!/^[0-9a-f-]{36}$/.test(user.id)) throw new Error('unexpected user id');
-  execFileSync('docker', [
-    'exec',
-    'supabase_db_darts-club',
-    'psql',
-    '-U',
-    'postgres',
-    '-v',
-    'ON_ERROR_STOP=1',
-    '-c',
-    `update auth.mfa_amr_claims set updated_at = now() - interval '10 minutes'
-     where session_id in (select id from auth.sessions where user_id = '${user.id}')`,
-  ]);
+  return user.id;
+};
+
+/** Runs SQL as postgres in the local database container (local stack only). */
+function sql(query: string): string {
+  return execFileSync(
+    'docker',
+    [
+      'exec',
+      'supabase_db_darts-club',
+      'psql',
+      '-U',
+      'postgres',
+      '-v',
+      'ON_ERROR_STOP=1',
+      '-At',
+      '-c',
+      query,
+    ],
+    { encoding: 'utf8' },
+  ).trim();
 }

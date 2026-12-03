@@ -45,7 +45,7 @@ test('staff without an authenticator must set one up first', async ({ page }) =>
   await page.getByRole('button', { name: bo.mfa.enrollStart }).click();
   const secret = (await page.locator('code').textContent())!.trim();
   await enterCode(page, totp(secret));
-  await expect(page.getByRole('heading', { level: 1, name: bo.nav.home })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: bo.nav.scan })).toBeVisible();
 });
 
 test('a wrong authenticator code is refused, the right one lets staff in', async ({ page }) => {
@@ -57,7 +57,7 @@ test('a wrong authenticator code is refused, the right one lets staff in', async
   await page.goto('/');
   await expect(page).toHaveURL(/\/mfa$/);
   await enterCode(page, totp(user.secret!));
-  await expect(page.getByRole('heading', { level: 1, name: bo.nav.home })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: bo.nav.scan })).toBeVisible();
 });
 
 test('a session idle for 12 hours is signed out', async ({ page, context }) => {

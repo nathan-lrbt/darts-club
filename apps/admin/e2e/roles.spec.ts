@@ -25,8 +25,8 @@ test('staff see staff pages and cannot open the settings', async ({ page }) => {
   await expect(nav.getByRole('link', { name: bo.nav.scan })).toBeVisible();
   await expect(nav.getByRole('link', { name: bo.nav.settings })).toHaveCount(0);
   await page.goto('/settings');
-  await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole('heading', { level: 1, name: bo.nav.home })).toBeVisible();
+  await expect(page).toHaveURL(/\/scan$/);
+  await expect(page.getByRole('heading', { level: 1, name: bo.nav.scan })).toBeVisible();
 });
 
 test('admins see and open the admin pages', async ({ page }) => {

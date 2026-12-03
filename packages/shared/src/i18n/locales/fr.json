@@ -273,6 +273,53 @@
       "lastFactor": "Votre seule application ne peut pas être retirée.",
       "added": "Application de secours ajoutée.",
       "removed": "Application retirée."
+    },
+    "scan": {
+      "intro": "Scannez le code QR personnel du joueur (« Mon code QR » dans l'app).",
+      "start": "Démarrer la caméra",
+      "video": "Image de la caméra",
+      "looking": "Visez le code QR du joueur…",
+      "cameraDenied": "L'accès à la caméra est refusé. Autorisez-le dans le navigateur, puis réessayez.",
+      "cameraUnavailable": "Aucune caméra utilisable sur cet appareil (il faut aussi une connexion https).",
+      "loading": "Ouverture de la fiche…",
+      "again": "Scanner un autre joueur",
+      "busy": "En cours…",
+      "errors": {
+        "invalid": "Ce code n'est pas un code joueur valide.",
+        "expired": "Le code a expiré : demandez au joueur d'afficher son code à nouveau, puis scannez-le.",
+        "rate_limited": "Trop de scans. Réessayez dans une minute.",
+        "closed": "Le club est fermé : impossible d'enregistrer l'arrivée.",
+        "already_completed": "Cet objectif est déjà validé.",
+        "level_locked": "Ce niveau n'est pas encore débloqué pour ce joueur.",
+        "already_redeemed": "Ce bon a déjà été utilisé.",
+        "under_age": "Ce bon n'est pas autorisé à l'âge du joueur ({{min}} ans minimum).",
+        "generic": "Une erreur est survenue. Réessayez."
+      },
+      "card": {
+        "age": "{{age}} ans",
+        "level": "Niveau {{level}}",
+        "checkedIn": "Enregistré aujourd'hui",
+        "notCheckedIn": "Pas encore enregistré aujourd'hui",
+        "checkIn": "Enregistrer l'arrivée",
+        "checkedInDone": "Arrivée enregistrée.",
+        "vouchers": "Bons",
+        "noVouchers": "Aucun bon disponible.",
+        "redeem": "Utiliser",
+        "redeemed": "Bon utilisé : vous pouvez servir.",
+        "minAge": "Dès {{age}} ans",
+        "expires": "Valable jusqu'au {{date}}",
+        "objectives": "Objectifs validés par le staff",
+        "noObjectives": "Aucun objectif à valider.",
+        "validate": "Valider",
+        "addOne": "+1",
+        "validated": "Objectif validé.",
+        "counted": "Ajouté : {{progress}}/{{target}}.",
+        "levelUnlocked": "Niveau débloqué : {{level}} !",
+        "progress": "{{progress}}/{{target}}",
+        "claims": "Demandes de témoin en attente",
+        "claimUntil": "jusqu'à {{time}}",
+        "bookings": "Les réservations du jour apparaîtront ici avec le module de réservation."
+      }
     }
   },
   "language": {

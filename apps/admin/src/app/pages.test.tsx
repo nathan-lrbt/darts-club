@@ -153,8 +153,11 @@ describe('account security page', () => {
 });
 
 describe('back-office pages', () => {
-  it('section pages and home render', () => {
-    for (const Page of [HomePage, ...sections]) {
+  it('the back-office opens on the scan screen', () => {
+    expect(() => (HomePage as () => unknown)()).toThrow(new Redirect('/scan'));
+  });
+  it('section pages render', () => {
+    for (const Page of sections) {
       const page = (Page as (p: unknown) => ReactElement<{ title: string }>)({
         searchParams: Promise.resolve({}),
       });

@@ -273,6 +273,53 @@
       "lastFactor": "Your only app cannot be removed.",
       "added": "Backup app added.",
       "removed": "App removed."
+    },
+    "scan": {
+      "intro": "Scan the player's personal QR code (\"My QR code\" in the app).",
+      "start": "Start the camera",
+      "video": "Camera view",
+      "looking": "Point at the player's QR code…",
+      "cameraDenied": "Camera access is denied. Allow it in the browser, then try again.",
+      "cameraUnavailable": "No usable camera on this device (an https connection is also needed).",
+      "loading": "Opening the player card…",
+      "again": "Scan another player",
+      "busy": "Working…",
+      "errors": {
+        "invalid": "This is not a valid player code.",
+        "expired": "The code has expired: ask the player to show their code again, then scan it.",
+        "rate_limited": "Too many scans. Try again in a minute.",
+        "closed": "The club is closed: the arrival cannot be recorded.",
+        "already_completed": "This objective is already validated.",
+        "level_locked": "This level is not unlocked yet for this player.",
+        "already_redeemed": "This voucher has already been used.",
+        "under_age": "This voucher is not allowed at the player's age ({{min}} minimum).",
+        "generic": "Something went wrong. Try again."
+      },
+      "card": {
+        "age": "{{age}} years old",
+        "level": "Level {{level}}",
+        "checkedIn": "Checked in today",
+        "notCheckedIn": "Not checked in today yet",
+        "checkIn": "Record the arrival",
+        "checkedInDone": "Arrival recorded.",
+        "vouchers": "Vouchers",
+        "noVouchers": "No voucher available.",
+        "redeem": "Use",
+        "redeemed": "Voucher used: you can serve.",
+        "minAge": "From {{age}}",
+        "expires": "Valid until {{date}}",
+        "objectives": "Objectives validated by staff",
+        "noObjectives": "No objective to validate.",
+        "validate": "Validate",
+        "addOne": "+1",
+        "validated": "Objective validated.",
+        "counted": "Added: {{progress}}/{{target}}.",
+        "levelUnlocked": "Level unlocked: {{level}}!",
+        "progress": "{{progress}}/{{target}}",
+        "claims": "Pending witness requests",
+        "claimUntil": "until {{time}}",
+        "bookings": "Today's bookings will appear here with the booking module."
+      }
     }
   },
   "language": {

@@ -76,11 +76,12 @@ describe('sentryReportUri', () => {
 });
 
 describe('permissionsPolicy', () => {
-  it('allows the camera on the scan pages only', () => {
+  it('allows the camera for our own origin on back-office pages, never on the display or API', () => {
     expect(permissionsPolicy('/scan')).toMatch(/^camera=\(self\)/);
-    expect(permissionsPolicy('/scan/player')).toMatch(/^camera=\(self\)/);
-    expect(permissionsPolicy('/scanner')).toMatch(/^camera=\(\)/);
-    expect(permissionsPolicy('/login')).toMatch(/^camera=\(\)/);
+    expect(permissionsPolicy('/login')).toMatch(/^camera=\(self\)/);
+    expect(permissionsPolicy('/display/checkin')).toMatch(/^camera=\(\)/);
+    expect(permissionsPolicy('/api/health')).toMatch(/^camera=\(\)/);
+    expect(permissionsPolicy('/displayed')).toMatch(/^camera=\(self\)/);
     expect(permissionsPolicy('/login')).toContain('microphone=(), geolocation=()');
   });
 });
