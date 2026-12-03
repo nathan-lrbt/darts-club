@@ -23,5 +23,14 @@
     "hint": "Montrez ce code au bar ou à un autre joueur. Il se renouvelle automatiquement.",
     "error": "Impossible d'afficher votre code. Vérifiez votre connexion.",
     "retry": "Réessayer"
+  },
+  "display": {
+    "scan": "Scannez avec l'app pour vous enregistrer",
+    "offline": "Connexion perdue — nouvel essai en cours…",
+    "pairTitle": "Associer cet écran",
+    "pairHint": "Collez la clé d'appareil fournie par un administrateur.",
+    "pairLabel": "Clé de l'appareil",
+    "pairButton": "Associer",
+    "unregistered": "Cet écran n'est pas (ou plus) enregistré."
   }
 }

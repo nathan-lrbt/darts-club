@@ -23,5 +23,14 @@
     "hint": "Show this code at the bar or to another player. It refreshes automatically.",
     "error": "Your code could not be loaded. Check your connection.",
     "retry": "Try again"
+  },
+  "display": {
+    "scan": "Scan with the app to check in",
+    "offline": "Connection lost — retrying…",
+    "pairTitle": "Pair this screen",
+    "pairHint": "Paste the device key provided by an admin.",
+    "pairLabel": "Device key",
+    "pairButton": "Pair",
+    "unregistered": "This screen is not (or no longer) registered."
   }
 }
