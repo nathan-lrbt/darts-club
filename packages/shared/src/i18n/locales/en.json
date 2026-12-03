@@ -16,5 +16,12 @@
     "save": "Save",
     "cancel": "Cancel",
     "confirm": "Confirm"
+  },
+  "myQr": {
+    "title": "My QR code",
+    "open": "My QR code",
+    "hint": "Show this code at the bar or to another player. It refreshes automatically.",
+    "error": "Your code could not be loaded. Check your connection.",
+    "retry": "Try again"
   }
 }

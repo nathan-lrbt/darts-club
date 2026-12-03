@@ -16,5 +16,12 @@
     "save": "Enregistrer",
     "cancel": "Annuler",
     "confirm": "Confirmer"
+  },
+  "myQr": {
+    "title": "Mon code QR",
+    "open": "Mon code QR",
+    "hint": "Montrez ce code au bar ou à un autre joueur. Il se renouvelle automatiquement.",
+    "error": "Impossible d'afficher votre code. Vérifiez votre connexion.",
+    "retry": "Réessayer"
   }
 }

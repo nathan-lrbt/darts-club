@@ -88,7 +88,7 @@ Once the tasks above are done:
 - [x] 3.5 Add a sign-up trigger/RPC enforcing the minimum account age from settings and blocking players from editing their birthdate; verify with pgTAP (age 15 refused, 16 accepted, edit refused)
 - [ ] 3.6 Mobile: sign-up (terms/privacy), sign-in, verify-email gate, forgot password, secure-store session; verify with RNTL tests for the forms and flows, plus a manual run on device
 - [ ] 3.7 Mobile: profile screen and editing (nickname, avatar to Storage, phone, language, email change); verify with RNTL tests and that the language switch re-renders
-- [ ] 3.8 Add the `player_qr_token()` and `verify_player_token()` RPCs (HMAC with a Vault secret, 120 s validity), plus the "My QR" modal with auto-refresh; verify with pgTAP (valid, expired, tampered) and an RNTL test of the refresh timer
+- [x] 3.8 Add the `player_qr_token()` and `verify_player_token()` RPCs (HMAC with a Vault secret, 120 s validity), plus the "My QR" modal with auto-refresh; verify with pgTAP (valid, expired, tampered) and an RNTL test of the refresh timer
 - [ ] 3.9 Add a data-export Edge Function (JSON in private Storage with a signed link) and an account-deletion RPC with an anonymization job ("Former player"); verify with tests that no personal fields remain after deletion
 - [ ] 3.10 Implement account suspension, enforced in the RPCs and at sign-in; verify with pgTAP that a suspended user cannot book, check in or sign in
 
