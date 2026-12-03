@@ -3,6 +3,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 import { colors, spacing, typography } from '@dartclub/shared/theme';
 import { FormMessage, PrimaryButton, TextLink } from '@/components/form';
+import { LanguageSwitch } from '@/components/LanguageSwitch';
 import { ProfileBadges } from '@/components/Wallet';
 import { signOut, signOutEverywhere } from '@/lib/auth';
 import { authErrorMessage, type ErrorMessage } from '@/lib/authErrors';
@@ -37,6 +38,7 @@ export default function AccountScreen() {
       <Text style={styles.email}>{email}</Text>
       <ProfileBadges api={rewardsApi} refreshKey={refreshKey} />
       <TextLink label={t('wallet.open')} onPress={() => router.push('/wallet')} />
+      <LanguageSwitch userId={userId} />
       <FormMessage message={message} />
       <PrimaryButton label={t('auth.actions.signOut')} onPress={() => void signOut()} />
       <TextLink

@@ -54,6 +54,9 @@ export function TextField({
         placeholderTextColor={colors.cream}
         style={[styles.input, error ? styles.inputError : null]}
         autoCorrect={false}
+        // No capital first letter by default: emails, passwords and codes are typed
+        // as they are. A field can still ask for capitals.
+        autoCapitalize="none"
         {...input}
       />
       {error ? <Text style={styles.error}>{t(error)}</Text> : null}

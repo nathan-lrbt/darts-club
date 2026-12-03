@@ -274,5 +274,8 @@
       "added": "Application de secours ajoutée.",
       "removed": "Application retirée."
     }
+  },
+  "language": {
+    "label": "Langue"
   }
 }

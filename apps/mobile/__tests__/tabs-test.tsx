@@ -46,6 +46,11 @@ jest.mock('@/lib/loyalty', () => {
   };
 });
 
+const mockProfileUpdate = jest.fn((_values: unknown) => ({ eq: async () => ({ error: null }) }));
+jest.mock('@/lib/supabase', () => ({
+  supabase: { from: () => ({ update: (v: unknown) => mockProfileUpdate(v) }) },
+}));
+
 jest.mock('@/lib/rewards', () => ({
   ...jest.requireActual('@/lib/rewards'),
   rewardsApi: {
@@ -159,5 +164,22 @@ describe('tab navigation', () => {
     const camera = await screen.findByTestId('camera');
     await act(async () => camera.props.onBarcodeScanned({ data: 'dartclub1205://r/abcd1234' }));
     await waitFor(() => expect(screen).toHavePathname('/r/abcd1234'));
+  });
+
+  it('switches to English from the account tab and stays there', async () => {
+    const { i18n } = jest.requireActual('@/lib/i18n');
+    try {
+      await renderRouter(appDir, { initialUrl: '/account' });
+      await fireEvent.press(await screen.findByRole('radio', { name: 'English' }));
+      await waitFor(() => expect(screen.getAllByText('Book').length).toBeGreaterThan(0));
+      expect(screen).toHavePathname('/account');
+      expect(screen.getByRole('header', { name: 'My account' })).toBeTruthy();
+      expect(screen.getByText('Sign out')).toBeTruthy();
+      expect(mockProfileUpdate).toHaveBeenCalledWith({ language: 'en' });
+    } finally {
+      await act(async () => {
+        await i18n.changeLanguage('fr');
+      });
+    }
   });
 });

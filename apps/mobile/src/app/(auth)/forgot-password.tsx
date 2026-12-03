@@ -84,7 +84,6 @@ export default function ForgotPasswordScreen() {
           onChangeText={setEmail}
           error={errors.email}
           keyboardType="email-address"
-          autoCapitalize="none"
           autoComplete="email"
         />
         <FormMessage message={message} />
