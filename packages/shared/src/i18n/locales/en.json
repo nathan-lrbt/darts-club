@@ -124,5 +124,55 @@
       "generic": "Something went wrong. Check your connection.",
       "confirmCodeExpired": "Incorrect or expired code. Ask for a new one, or sign in if your address is already confirmed."
     }
+  },
+  "backoffice": {
+    "title": "Back-office",
+    "signIn": {
+      "title": "Staff sign-in",
+      "email": "Email address",
+      "password": "Password",
+      "submit": "Sign in",
+      "invalid": "Incorrect email address or password.",
+      "rateLimited": "Too many attempts. Try again in a few minutes.",
+      "idle": "Your session expired after 12 hours of inactivity. Sign in again.",
+      "error": "Could not sign in. Check your connection and try again."
+    },
+    "mfa": {
+      "enrollTitle": "Set up the authenticator app",
+      "enrollIntro": "The back-office requires an authenticator app (for example Google Authenticator, Microsoft Authenticator or 1Password).",
+      "enrollStart": "Start the setup",
+      "enrollScan": "Scan this code with the app, then enter the 6-digit code it shows.",
+      "enrollSecret": "Or enter this key in the app:",
+      "challengeTitle": "Verification code",
+      "challengeIntro": "Enter the 6-digit code shown by your authenticator app.",
+      "factor": "App",
+      "code": "6-digit code",
+      "verify": "Verify",
+      "invalidCode": "Incorrect code.",
+      "codeFormat": "The code has 6 digits.",
+      "expired": "The verification expired. Enter a new code.",
+      "locked": "Too many incorrect codes. Try again after {{time}}.",
+      "error": "Could not verify. Try again in a moment."
+    },
+    "noAccess": {
+      "title": "Staff only",
+      "player": "This is a player account. Use the 1205 DART CLUB app.",
+      "suspended": "This account is suspended. Contact an administrator."
+    },
+    "nav": {
+      "home": "Home",
+      "scan": "Scan a player",
+      "settings": "Settings",
+      "devices": "Devices",
+      "audit": "Audit log",
+      "security": "Account security"
+    },
+    "home": {
+      "welcome": "Hello",
+      "roleStaff": "Staff",
+      "roleAdmin": "Administrator",
+      "comingSoon": "Back-office pages are being added step by step."
+    },
+    "signOut": "Sign out"
   }
 }
