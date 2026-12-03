@@ -472,9 +472,12 @@
     // The Deno major version to use.
     "deno_version": 2,
 
-    // "secrets": {
-    //   "secret_key": "env(SECRET_VALUE)"
-    // },
+    // Local development only: Edge Function settings, none of them secret. Staging and
+    // production use project secrets (BREVO_API_KEY, TURNSTILE_SECRET_KEY, MAIL_FROM_*).
+    "secrets": {
+      "MAILPIT_URL": "http://supabase_inbucket_darts-club:8025",
+      "TURNSTILE_DISABLED": "true",
+    },
   },
 
   "analytics": {

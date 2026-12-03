@@ -7,7 +7,7 @@ import type { CheckInResult } from '@/lib/api';
 const camera = (
   require('expo-camera') as {
     __camera: { permission: { granted: boolean } | null; request: jest.Mock };
-/* eslint-enable @typescript-eslint/no-require-imports */
+    /* eslint-enable @typescript-eslint/no-require-imports */
   }
 ).__camera;
 
