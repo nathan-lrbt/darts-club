@@ -38,9 +38,9 @@ Once the tasks above are done:
 - [ ] 1.4 Scaffold `apps/mobile` (Expo, expo-router, TypeScript, Jest with `jest-expo` and React Native Testing Library) with five placeholder tabs; verify it boots in a development build and `pnpm --filter mobile test` runs
 - [x] 1.5 Scaffold `apps/admin` (Next.js App Router, Tailwind, shadcn/ui, Vitest with Testing Library) with a placeholder layout; verify that `pnpm --filter admin build` and `test` succeed
 - [x] 1.6 Set up `packages/shared` with Vitest, i18next catalogs (`fr`, `en`) and theme tokens (black, bottle green, gold); verify `pnpm --filter shared test` runs
-- [ ] 1.7 Initialize the Supabase CLI project with a pgTAP test folder; verify that `supabase start` and `supabase test db` run locally
-- [ ] 1.8 Configure coverage thresholds of 80% (lines, branches, functions, statements) in each package's config file, with documented exclusions; verify that the test command fails when a deliberately uncovered file is added, then remove the file
-- [ ] 1.9 Write `scripts/check-db-test-coverage.ts`, which lists the public/app schema functions and RLS policies and fails if any is not referenced by a pgTAP file; verify with a dummy untested function that it fails
+- [x] 1.7 Initialize the Supabase CLI project with a pgTAP test folder; verify that `supabase start` and `supabase test db` run locally
+- [x] 1.8 Configure coverage thresholds of 80% (lines, branches, functions, statements) in each package's config file, with documented exclusions; verify that the test command fails when a deliberately uncovered file is added, then remove the file
+- [x] 1.9 Write `scripts/check-db-test-coverage.ts`, which lists the public/app schema functions and RLS policies and fails if any is not referenced by a pgTAP file; verify with a dummy untested function that it fails
 - [ ] 1.10 Add the GitHub Actions CI workflows:
   - CI: lint, typecheck, coverage per package, pgTAP, DB test coverage check, gitleaks, dependency review
   - CodeQL (JavaScript/TypeScript and Actions)

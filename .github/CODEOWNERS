@@ -1,0 +1,9 @@
+# Default owner for everything in the repository.
+* @nathan-lrbt
+
+# Changes to quality and security gates need an explicit owner review.
+/.github/ @nathan-lrbt
+**/vitest.config.* @nathan-lrbt
+/apps/mobile/package.json @nathan-lrbt
+/scripts/check-db-test-coverage.ts @nathan-lrbt
+/SECURITY.md @nathan-lrbt
