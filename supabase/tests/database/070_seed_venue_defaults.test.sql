@@ -14,7 +14,7 @@ select results_eq($$ select count(*)::int from public.resources where type = 'tr
 select results_eq($$ select count(*)::int from public.resources where type = 'table' and max_capacity = 4 $$,
   array[6], '6 tables of 4 seats');
 select results_eq($$ select count(distinct code)::int from public.resources $$, array[16], 'every resource has its own code');
-select results_eq('select count(*)::int from public.settings', array[22], 'every default parameter is present');
+select results_eq('select count(*)::int from public.settings', array[23], 'every default parameter is present');
 select results_eq($$ select count(distinct weekday)::int from public.opening_hours $$, array[6], 'opening hours on 6 weekdays');
 select is_empty($$ select 1 from public.opening_hours where weekday = 1 $$, 'closed on Mondays by default');
 

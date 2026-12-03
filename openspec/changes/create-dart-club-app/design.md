@@ -136,7 +136,7 @@ Admin-editable text columns (`title`, `description`, etc.) are `jsonb` objects w
 
 ### 13. Admin app structure
 
-- **Auth and access:** Next.js App Router with `@supabase/ssr` cookie authentication. Middleware refuses the `player` role and sends staff/admin sessions below `aal2` to the authenticator challenge or enrollment page. Staff-device mode is a separate route group (decision 18).
+- **Auth and access:** Next.js App Router with `@supabase/ssr` cookie authentication. The Next.js proxy (formerly middleware) does quick cookie checks; a server-side data-access layer refuses the `player` role and sends staff/admin sessions below `aal2` to the authenticator challenge or enrollment page. Staff-device mode is a separate route group (decision 18).
 - **Security headers:** strict Content-Security-Policy (with nonces), HSTS, `frame-ancestors 'none'`, `Referrer-Policy: strict-origin`, and `Permissions-Policy` allowing the camera only on the scan pages.
 - **Scanning:** QR codes are read with the browser camera, using `BarcodeDetector` with a `@zxing/browser` fallback.
 - **UI:** Tailwind with shadcn/ui components, plus a calendar grid component for the staff calendar. The live bracket view and calendar use Supabase Realtime.
@@ -169,6 +169,10 @@ Admin-editable text columns (`title`, `description`, etc.) are `jsonb` objects w
 ### 17. Authentication and MFA
 
 - **Staff and admins:** Supabase Auth's native TOTP MFA. On reaching `aal1`, the back-office checks `mfa.getAuthenticatorAssuranceLevel()`. A session with no factor goes to enrollment; one with a factor goes to the challenge. Two factors can be enrolled as a backup. An admin factor reset is the `admin_reset_factors(user_id)` RPC, which calls an Edge Function that uses the service-role Admin API to delete the factors and sign the user out everywhere. Break-glass for the last admin: a documented procedure in the Supabase dashboard (`docs/security/break-glass.md`).
+- **Authenticator attempt limits:** Supabase Auth's per-attempt hook (MFA verification attempt) is only offered on the Teams plan, and Auth itself only limits MFA calls per IP (15 per minute, bursts of 30). So the limit is enforced in two layers:
+  - **Back-office:** each wrong code is recorded (`mfa_record_failure`); after 5 within 15 minutes, the sign-in page refuses further attempts for 15 minutes (`mfa_lock_status`), and the lock is audited. The page reuses one Auth challenge for a whole sign-in.
+  - **Direct calls to Auth:** Auth stores challenges, not wrong codes, and one challenge accepts codes until it expires. A trigger on `auth.mfa_challenges` counts unverified challenges per account; at 6 within an hour (setting `security.mfa_challenges_per_hour`) it revokes the account's sessions, suspends the account until an admin reactivates it, and writes a security audit entry. The last active admin is never suspended, only signed out, so the club keeps a way in.
+  - An attacker therefore needs the password first, and gets a few hundred guesses per IP at most before the account is cut off, out of a million possible codes. Moving to the Teams plan would allow a strict per-attempt limit in Auth.
 - **Players, new device:** Supabase has no native "email OTP as second factor", so we add it:
   1. After a password sign-in, the app sends its stored device-trust token (if any) to `verify-device` (Edge Function).
   2. If the token's hash matches an unexpired `trusted_devices` row for that user, the current `session_id` is inserted into `verified_sessions`.

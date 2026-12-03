@@ -66,7 +66,7 @@ select ok(not app.setting_value_valid('integer', null, 0, 1), 'null value');
 -- ---------------------------------------------------------------------------
 -- Settings table and defaults
 -- ---------------------------------------------------------------------------
-select results_eq('select count(*)::int from public.settings', array[22], 'every default parameter is seeded');
+select results_eq('select count(*)::int from public.settings', array[23], 'every default parameter is seeded');
 select is(app.setting_int('accounts.min_age'), 16, 'setting_int reads the minimum account age');
 select is(app.setting('booking.durations_minutes'), '[60, 90, 120]'::jsonb, 'setting reads a list value');
 select throws_ok($$ insert into public.settings (key, kind, value, min_value, max_value) values ('x.y', 'integer', '-5', 0, 10) $$,
@@ -122,7 +122,7 @@ select is_empty($$ select 1 from public.settings where key = 'loyalty.self_decla
 select ok(not has_function_privilege('authenticated', 'app.setting(text)', 'execute'),
   'players cannot call the server-side setting reader');
 select tests.login(:'sam', 'aal2');
-select results_eq('select count(*)::int from public.settings', array[22], 'settings_select_staff: staff read all settings');
+select results_eq('select count(*)::int from public.settings', array[23], 'settings_select_staff: staff read all settings');
 select tests.login(:'pia', 'aal1', false);
 select is_empty('select 1 from public.settings', 'an unverified session reads no settings');
 select tests.logout();
