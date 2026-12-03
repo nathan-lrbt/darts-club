@@ -29,7 +29,7 @@ The system SHALL require passwords of at least 10 characters and SHALL reject pa
 - **THEN** sign-up is rejected with a password-length message
 
 ### Requirement: Email verification
-The system SHALL require the email address to be verified before the account can use any feature other than resending the verification email and editing its email address.
+The system SHALL require the email address to be verified before the account can use any feature other than resending the verification email and editing its email address. The verification email carries both a one-time code, entered in the app, and a link.
 
 #### Scenario: Unverified sign-in
 - **WHEN** a user with an unverified email signs in
@@ -38,6 +38,10 @@ The system SHALL require the email address to be verified before the account can
 #### Scenario: Verification link used
 - **WHEN** the user opens a valid verification link
 - **THEN** the account becomes verified and the user can access the app
+
+#### Scenario: Verification code entered
+- **WHEN** the user enters the code from the verification email in the app
+- **THEN** the account becomes verified and the user is signed in without a separate new-device code
 
 ### Requirement: Minimum account age
 The system SHALL reject sign-up when the birthdate gives an age below the configured minimum account age (default 16). Players MUST NOT edit their birthdate after sign-up; only an admin can correct it.
@@ -62,7 +66,7 @@ The system SHALL let verified users sign in with email and password, followed by
 - **THEN** they remain signed in
 
 ### Requirement: Password reset
-The system SHALL let a user request a password reset link by email, and the link SHALL let them set a new password.
+The system SHALL let a user request a password reset by email. The email carries a one-time code that the user enters in the app, with the new password. (A code rather than a link opening the app: it works whichever device or mail app opens the email, and mail scanners that follow links cannot use it up.)
 
 #### Scenario: Reset requested
 - **WHEN** a user requests a reset for an email

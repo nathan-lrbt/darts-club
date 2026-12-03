@@ -1,0 +1,75 @@
+/** Client-side checks for the account forms. The server enforces the same rules. */
+
+export const MIN_PASSWORD_LENGTH = 10;
+
+export interface SignUpValues {
+  firstName: string;
+  lastName: string;
+  email: string;
+  password: string;
+  birthdate: string;
+  phone: string;
+  acceptTerms: boolean;
+  acceptPrivacy: boolean;
+}
+
+export type FieldErrors<T> = Partial<Record<keyof T, string>>;
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE = /^\+?[0-9][0-9 ]{6,19}$/;
+
+export const isEmail = (value: string): boolean => EMAIL.test(value.trim());
+
+/** "31.12.2000" (or with / or -) to "2000-12-31"; null if it is not a real past date. */
+export function parseBirthdate(input: string, today: Date = new Date()): string | null {
+  const match = /^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/.exec(input.trim());
+  if (!match) return null;
+  const [day, month, year] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
+  )
+    return null;
+  if (year < 1900 || date.getTime() > today.getTime()) return null;
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+export function validateSignIn(
+  email: string,
+  password: string,
+): FieldErrors<{ email: string; password: string }> {
+  const errors: FieldErrors<{ email: string; password: string }> = {};
+  if (!isEmail(email)) errors.email = 'auth.errors.invalidEmail';
+  if (!password) errors.password = 'auth.errors.required';
+  return errors;
+}
+
+export function validatePassword(password: string): string | undefined {
+  return password.length < MIN_PASSWORD_LENGTH ? 'auth.errors.passwordTooShort' : undefined;
+}
+
+export function validateCode(code: string): string | undefined {
+  return /^\d{6}$/.test(code.trim()) ? undefined : 'auth.errors.invalidCode';
+}
+
+export function validateSignUp(
+  values: SignUpValues,
+  today: Date = new Date(),
+): FieldErrors<SignUpValues> {
+  const errors: FieldErrors<SignUpValues> = {};
+  if (!values.firstName.trim()) errors.firstName = 'auth.errors.required';
+  if (!values.lastName.trim()) errors.lastName = 'auth.errors.required';
+  if (!isEmail(values.email)) errors.email = 'auth.errors.invalidEmail';
+  const password = validatePassword(values.password);
+  if (password) errors.password = password;
+  if (!parseBirthdate(values.birthdate, today)) errors.birthdate = 'auth.errors.invalidBirthdate';
+  if (values.phone.trim() && !PHONE.test(values.phone.trim()))
+    errors.phone = 'auth.errors.invalidPhone';
+  if (!values.acceptTerms || !values.acceptPrivacy)
+    errors.acceptTerms = 'auth.errors.consentRequired';
+  return errors;
+}
+
+export const hasErrors = (errors: object): boolean => Object.keys(errors).length > 0;

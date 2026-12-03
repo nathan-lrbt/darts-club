@@ -5,6 +5,16 @@ import { act } from 'react';
 
 const appDir = path.resolve(__dirname, '../src/app');
 
+jest.mock('@/lib/session', () => ({
+  AuthProvider: ({ children }: { children: unknown }) => children,
+  useAuth: () => ({
+    status: 'ready',
+    userId: 'user-1',
+    email: 'pia@example.test',
+    refresh: jest.fn(),
+  }),
+}));
+jest.mock('@/lib/auth');
 jest.mock('@/lib/api', () => ({
   checkIn: jest.fn(),
   fetchCheckInStatus: jest.fn(async () => ({ checkedIn: false })),

@@ -53,5 +53,72 @@
     "ready": "You're checked in. Game scoring on this lane is coming soon.",
     "lane": "Lane {{name}}",
     "table": "{{name}}"
+  },
+  "auth": {
+    "fields": {
+      "email": "Email address",
+      "password": "Password",
+      "newPassword": "New password",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "birthdate": "Date of birth (DD.MM.YYYY)",
+      "phone": "Phone (optional)",
+      "code": "6-digit code"
+    },
+    "titles": {
+      "signIn": "Sign in",
+      "signUp": "Create an account",
+      "confirmEmail": "Confirm your email",
+      "forgotPassword": "Forgot password",
+      "verifyDevice": "New device"
+    },
+    "actions": {
+      "signIn": "Sign in",
+      "signUp": "Create my account",
+      "toSignUp": "No account yet? Create one",
+      "toSignIn": "Already have an account? Sign in",
+      "forgotPassword": "Forgot your password?",
+      "sendCode": "Send the code",
+      "confirm": "Confirm",
+      "resend": "Resend the code",
+      "resendIn": "Resend the code in {{seconds}} s",
+      "setPassword": "Change password",
+      "signOut": "Sign out",
+      "signOutEverywhere": "Sign out of all devices",
+      "otherAccount": "Use another account",
+      "retry": "Try again"
+    },
+    "consent": {
+      "terms": "I accept the terms of use",
+      "privacy": "I accept the privacy policy"
+    },
+    "hints": {
+      "confirmEmail": "We sent a code to {{email}}. Enter it below, or open the link in the email and then sign in.",
+      "forgotPassword": "Enter your address: we'll send you a code to choose a new password.",
+      "resetSent": "If an account exists for {{email}}, a code has just been sent.",
+      "verifyDevice": "To protect your account, enter the code sent to {{email}}.",
+      "codeSent": "Code sent.",
+      "offline": "Can't reach the club. Check your connection."
+    },
+    "errors": {
+      "required": "Required.",
+      "invalidEmail": "Invalid email address.",
+      "passwordTooShort": "At least 10 characters.",
+      "invalidBirthdate": "Invalid date (DD.MM.YYYY).",
+      "invalidPhone": "Invalid number.",
+      "underage": "You must be at least {{age}}.",
+      "consentRequired": "You must accept the terms and the privacy policy.",
+      "invalidCredentials": "Incorrect email or password.",
+      "emailNotConfirmed": "Confirm your email address first.",
+      "weakPassword": "Password too weak or known to attackers. Choose another one.",
+      "rateLimited": "Too many attempts. Wait a few minutes.",
+      "invalidCode": "Incorrect code.",
+      "invalidCodeLeft": "Incorrect code. Attempts left: {{count}}.",
+      "codeExpired": "Incorrect or expired code. Ask for a new one.",
+      "tooManyAttempts": "Too many attempts. Ask for a new code.",
+      "captcha": "The anti-bot check failed. Try again.",
+      "suspended": "This account is suspended. Contact the club.",
+      "generic": "Something went wrong. Check your connection."
+    }
   }
 }

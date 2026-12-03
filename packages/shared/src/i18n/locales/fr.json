@@ -12,7 +12,7 @@
   },
   "common": {
     "loading": "Chargement…",
-    "error": "Une erreur est survenue. Réessaie dans un instant.",
+    "error": "Une erreur est survenue. Réessayez dans un instant.",
     "save": "Enregistrer",
     "cancel": "Annuler",
     "confirm": "Confirmer"
@@ -53,5 +53,72 @@
     "ready": "Vous êtes enregistré. Le comptage des parties sur cette piste arrive bientôt.",
     "lane": "Piste {{name}}",
     "table": "{{name}}"
+  },
+  "auth": {
+    "fields": {
+      "email": "Adresse e-mail",
+      "password": "Mot de passe",
+      "newPassword": "Nouveau mot de passe",
+      "firstName": "Prénom",
+      "lastName": "Nom",
+      "birthdate": "Date de naissance (JJ.MM.AAAA)",
+      "phone": "Téléphone (facultatif)",
+      "code": "Code à 6 chiffres"
+    },
+    "titles": {
+      "signIn": "Connexion",
+      "signUp": "Créer un compte",
+      "confirmEmail": "Confirmez votre e-mail",
+      "forgotPassword": "Mot de passe oublié",
+      "verifyDevice": "Nouvel appareil"
+    },
+    "actions": {
+      "signIn": "Se connecter",
+      "signUp": "Créer mon compte",
+      "toSignUp": "Pas encore de compte ? Créer un compte",
+      "toSignIn": "Déjà un compte ? Se connecter",
+      "forgotPassword": "Mot de passe oublié ?",
+      "sendCode": "Envoyer le code",
+      "confirm": "Confirmer",
+      "resend": "Renvoyer le code",
+      "resendIn": "Renvoyer le code dans {{seconds}} s",
+      "setPassword": "Changer le mot de passe",
+      "signOut": "Se déconnecter",
+      "signOutEverywhere": "Se déconnecter de tous les appareils",
+      "otherAccount": "Utiliser un autre compte",
+      "retry": "Réessayer"
+    },
+    "consent": {
+      "terms": "J'accepte les conditions d'utilisation",
+      "privacy": "J'accepte la politique de confidentialité"
+    },
+    "hints": {
+      "confirmEmail": "Nous avons envoyé un code à {{email}}. Saisissez-le ci-dessous, ou ouvrez le lien de l'e-mail puis connectez-vous.",
+      "forgotPassword": "Saisissez votre adresse : nous vous enverrons un code pour choisir un nouveau mot de passe.",
+      "resetSent": "Si un compte existe pour {{email}}, un code vient d'être envoyé.",
+      "verifyDevice": "Pour protéger votre compte, saisissez le code envoyé à {{email}}.",
+      "codeSent": "Code envoyé.",
+      "offline": "Impossible de joindre le club. Vérifiez votre connexion."
+    },
+    "errors": {
+      "required": "Champ obligatoire.",
+      "invalidEmail": "Adresse e-mail invalide.",
+      "passwordTooShort": "Au moins 10 caractères.",
+      "invalidBirthdate": "Date invalide (JJ.MM.AAAA).",
+      "invalidPhone": "Numéro invalide.",
+      "underage": "Vous devez avoir au moins {{age}} ans.",
+      "consentRequired": "Vous devez accepter les conditions et la politique de confidentialité.",
+      "invalidCredentials": "E-mail ou mot de passe incorrect.",
+      "emailNotConfirmed": "Confirmez d'abord votre adresse e-mail.",
+      "weakPassword": "Mot de passe trop faible ou connu des pirates. Choisissez-en un autre.",
+      "rateLimited": "Trop d'essais. Patientez quelques minutes.",
+      "invalidCode": "Code incorrect.",
+      "invalidCodeLeft": "Code incorrect. Essais restants : {{count}}.",
+      "codeExpired": "Code incorrect ou expiré. Demandez-en un nouveau.",
+      "tooManyAttempts": "Trop d'essais. Demandez un nouveau code.",
+      "captcha": "La vérification anti-robot a échoué. Réessayez.",
+      "suspended": "Ce compte est suspendu. Contactez le club.",
+      "generic": "Une erreur est survenue. Vérifiez votre connexion."
+    }
   }
 }

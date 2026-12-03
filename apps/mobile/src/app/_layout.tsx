@@ -1,21 +1,74 @@
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { colors, spacing } from '@dartclub/shared/theme';
+import { PrimaryButton } from '@/components/form';
 import { t } from '@/lib/i18n';
 import { Sentry } from '@/lib/sentry';
-import { StatusBar } from 'expo-status-bar';
+import { AuthProvider, useAuth } from '@/lib/session';
 
-function RootLayout() {
+/**
+ * Only the screens of the current auth status exist: signed-out users cannot open app
+ * screens, even from a link (the server refuses their calls anyway).
+ */
+export function RootNavigator() {
+  const { status, refresh } = useAuth();
+
+  if (status === 'loading') {
+    return (
+      <View style={styles.center}>
+        <ActivityIndicator color={colors.gold} accessibilityLabel={t('common.loading')} />
+      </View>
+    );
+  }
+  if (status === 'offline') {
+    return (
+      <View style={styles.center}>
+        <Text style={styles.text}>{t('auth.hints.offline')}</Text>
+        <PrimaryButton label={t('auth.actions.retry')} onPress={() => void refresh()} />
+      </View>
+    );
+  }
   return (
-    <>
-      <StatusBar style="light" />
-      <Stack>
+    <Stack
+      screenOptions={{ headerStyle: { backgroundColor: colors.ink }, headerTintColor: colors.gold }}
+    >
+      <Stack.Protected guard={status === 'signedOut'}>
+        <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+      </Stack.Protected>
+      <Stack.Protected guard={status === 'verifyDevice'}>
+        <Stack.Screen name="verify-device" options={{ title: '' }} />
+      </Stack.Protected>
+      <Stack.Protected guard={status === 'ready'}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="my-qr" options={{ presentation: 'modal', title: t('myQr.title') }} />
         <Stack.Screen name="scan" options={{ presentation: 'modal', title: t('scan.title') }} />
         <Stack.Screen name="r/[code]" options={{ title: '' }} />
-      </Stack>
-    </>
+      </Stack.Protected>
+    </Stack>
   );
 }
+
+function RootLayout() {
+  return (
+    <AuthProvider>
+      <StatusBar style="light" />
+      <RootNavigator />
+    </AuthProvider>
+  );
+}
+
+const styles = StyleSheet.create({
+  center: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.md,
+    padding: spacing.lg,
+    backgroundColor: colors.ink,
+  },
+  text: { color: colors.cream, textAlign: 'center' },
+});
 
 // Reports crashes and unhandled errors (see src/lib/sentry.ts for the privacy rules).
 export default Sentry.wrap(RootLayout);
