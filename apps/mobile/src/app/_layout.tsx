@@ -1,7 +1,8 @@
 import { Stack } from 'expo-router';
+import { Sentry } from '@/lib/sentry';
 import { StatusBar } from 'expo-status-bar';
 
-export default function RootLayout() {
+function RootLayout() {
   return (
     <>
       <StatusBar style="light" />
@@ -11,3 +12,6 @@ export default function RootLayout() {
     </>
   );
 }
+
+// Reports crashes and unhandled errors (see src/lib/sentry.ts for the privacy rules).
+export default Sentry.wrap(RootLayout);

@@ -5,6 +5,7 @@
   "dependencies": {
     "@dartclub/shared": "workspace:*",
     "@expo/vector-icons": "^15.1.1",
+    "@sentry/react-native": "~8.28.1",
     "expo": "~58.1.1",
     "expo-constants": "~58.0.16",
     "expo-font": "~58.0.12",
@@ -59,6 +60,9 @@
         "functions": 80,
         "statements": 80
       }
-    }
+    },
+    "setupFiles": [
+      "<rootDir>/jest.setup.ts"
+    ]
   }
 }
