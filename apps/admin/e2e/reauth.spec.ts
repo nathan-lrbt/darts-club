@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { bo } from '../src/lib/text';
 import {
   ageSignIns,

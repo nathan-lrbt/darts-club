@@ -15,7 +15,7 @@ Build these tasks first, in this order (the tasks themselves stay in their group
 - **Bookings:** 10.1, 10.3, 10.4
 - **Back-office essentials:** 15.1, 15.2, 15.7
 
-Deferred until after the POC: game scoring (7), training (11), tournaments (12), notifications other than auth emails (13; booking confirmations appear only in the app during the POC), news (14), admin editors (5.4, 8.5, 8.9, 9.4), and the remaining items of groups 3, 4, 6, 8, 9, 10 and 15. Loyalty progress in the POC comes from visits, self-declared and witnessed claims, and staff validation; game-based metrics arrive with group 7.
+Deferred until after the POC: game scoring (7), training (11), tournaments (12), notifications other than auth emails (13; booking confirmations appear only in the app during the POC), news (14), admin editors (5.4, 8.5, 8.9, 9.4), and the remaining items of groups 3, 4, 6, 8, 9, 10 and 15. Loyalty progress in the POC comes from visits, self-declared and witnessed claims, and staff validation; game-based metrics arrive with group 7. Until then, the objectives counted from games, training, tournaments and referrals use interim manual modes (8.11).
 
 Once the tasks above are done:
 
@@ -111,7 +111,7 @@ Once the tasks above are done:
   Verify with pgTAP and Playwright: a revoked device is rejected, an admin route is unavailable on a device, and a forged acting-staff id is rejected.
 - [ ] 4.10 Admin staff-device UI: lock screen (pick name, enter PIN), 60-second idle lock that hides data, PIN confirmation on every write; verify with Playwright (redeem on device attributed to the right staff member, idle lock)
 - [ ] 4.11 Wire the security alerts (PIN or device lockouts, revoked device used, 5 failed staff sign-ins in 15 minutes, factor reset, chain failure) to the outbox for admins and `OWNER_ALERT_EMAIL`, plus the nightly external anchor of the head hash; verify with pgTAP that each event enqueues an alert
-- [ ] 4.12 Add the security headers (CSP with nonces, HSTS, frame-ancestors, Referrer-Policy, Permissions-Policy camera on scan pages); verify with a test asserting the headers on key routes
+- [x] 4.12 Add the security headers (CSP with nonces, HSTS, frame-ancestors, Referrer-Policy, Permissions-Policy camera on scan pages); verify with a test asserting the headers on key routes
 
 ## 5. Venue configuration (spec: venue-configuration)
 
@@ -146,6 +146,8 @@ Once the tasks above are done:
 - [x] 8.8 Mobile: Loyalty tab (dynamic levels, progress bars, locked state, claim and witness actions), home overview with a dynamic total and next objective, celebrations; verify with RNTL tests on seeded data
 - [ ] 8.9 Admin: level and objective editor (add, remove with target choice, reorder, threshold, count, French/English texts, badge upload, mode and metric); verify with Playwright
 - [ ] 8.10 Add the nightly suspicious-activity flagging into `review_items`; verify with pgTAP on fixture data
+- [x] 8.11 Interim POC modes: score feats witnessed; games, lanes and play time self-declared (play time as one claim); training, tournaments, club challenges and referrals validated by staff; verify with pgTAP that only visits and account creation stay automatic and that a player can claim a former game objective
+- [ ] 8.12 Switch the interim objectives back to automatic (with their metrics, kinds and targets from the spec catalog) as groups 7, 11, 12 and task 8.7 deliver their metrics, keeping completions already earned; verify with pgTAP
 
 ## 9. Rewards (spec: loyalty-rewards)
 
