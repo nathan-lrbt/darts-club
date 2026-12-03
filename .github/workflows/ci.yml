@@ -45,6 +45,11 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # Thresholds live in each package's config file; this fails below 80%.
       - run: pnpm test:coverage
+      # Edge Functions run on Deno: lint, type-check, tests, then the 80% check.
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: v2.x
+      - run: pnpm functions:test
       - name: Coverage summary
         if: always()
         run: |
@@ -66,6 +71,7 @@ jobs:
             coverage/
             packages/*/coverage/
             apps/*/coverage/
+            supabase/functions/coverage/raw/lcov.info
           retention-days: 14
 
   database:

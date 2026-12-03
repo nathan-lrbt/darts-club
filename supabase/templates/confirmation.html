@@ -1,0 +1,11 @@
+{{ if eq .Data.language "en" }}
+<h2>Welcome to 1205 DART CLUB</h2>
+<p>Enter this code in the app to confirm your email address:</p>
+<p style="font-size: 28px; font-weight: bold; letter-spacing: 6px">{{ .Token }}</p>
+<p>It expires in one hour. If you did not create an account, ignore this email.</p>
+{{ else }}
+<h2>Bienvenue au 1205 DART CLUB</h2>
+<p>Saisissez ce code dans l'app pour confirmer votre adresse e-mail :</p>
+<p style="font-size: 28px; font-weight: bold; letter-spacing: 6px">{{ .Token }}</p>
+<p>Il expire dans une heure. Si vous n'avez pas créé de compte, ignorez cet e-mail.</p>
+{{ end }}

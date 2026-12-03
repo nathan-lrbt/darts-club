@@ -34,7 +34,7 @@ Once the tasks above are done:
 
 - [x] 1.1 Initialize git with a `.gitignore` that excludes `projet_bar_flechettes.md`, `.env*` except `.env.example`, Supabase local state, EAS credentials and keystores; verify with `git check-ignore projet_bar_flechettes.md` and `git status` that the file is not tracked
 - [x] 1.2 Create the pnpm workspace (`apps/mobile`, `apps/admin`, `packages/shared`, `supabase/`) with shared TypeScript, ESLint and Prettier configs; verify `pnpm install && pnpm -r typecheck` succeeds
-- [ ] 1.3 Add `LICENSE` (MIT), `NOTICE` and a README section excluding the 1205 DART CLUB name and brand assets, plus `SECURITY.md` (private reporting, secret rotation procedure), `CODEOWNERS`, and PR/issue templates; verify that GitHub detects the MIT licence on the repository page
+- [x] 1.3 Add `LICENSE` (MIT), `NOTICE` and a README section excluding the 1205 DART CLUB name and brand assets, plus `SECURITY.md` (private reporting, secret rotation procedure), `CODEOWNERS`, and PR/issue templates; verify that GitHub detects the MIT licence on the repository page
 - [ ] 1.4 Scaffold `apps/mobile` (Expo, expo-router, TypeScript, Jest with `jest-expo` and React Native Testing Library) with five placeholder tabs; verify it boots in a development build and `pnpm --filter mobile test` runs
 - [x] 1.5 Scaffold `apps/admin` (Next.js App Router, Tailwind, shadcn/ui, Vitest with Testing Library) with a placeholder layout; verify that `pnpm --filter admin build` and `test` succeed
 - [x] 1.6 Set up `packages/shared` with Vitest, i18next catalogs (`fr`, `en`) and theme tokens (black, bottle green, gold); verify `pnpm --filter shared test` runs
@@ -86,9 +86,9 @@ Once the tasks above are done:
 - [x] 3.3 Add the RLS on profiles: owner reads and writes when the session is verified, staff/admin read, other players see nicknames only; verify with pgTAP for each role and for unverified sessions
 - [ ] 3.4 Configure Supabase Auth on staging: email/password, required verification, minimum 10 characters, leaked-password protection, French and English templates, Brevo SMTP with the verified sender, TOTP MFA enabled, 30-day inactivity timeout, redirect allow-list (staging and production subdomains, `dartclub1205://`, local); verify sign-up, verification and reset with a real inbox
 - [x] 3.5 Add a sign-up trigger/RPC enforcing the minimum account age from settings and blocking players from editing their birthdate; verify with pgTAP (age 15 refused, 16 accepted, edit refused)
-- [ ] 3.6 Mobile: sign-up (terms/privacy), sign-in, verify-email gate, forgot password, secure-store session; verify with RNTL tests for the forms and flows, plus a manual run on device
+- [x] 3.6 Mobile: sign-up (terms/privacy), sign-in, verify-email gate, forgot password, secure-store session; verify with RNTL tests for the forms and flows, plus a manual run on device
 - [ ] 3.7 Mobile: profile screen and editing (nickname, avatar to Storage, phone, language, email change); verify with RNTL tests and that the language switch re-renders
-- [ ] 3.8 Add the `player_qr_token()` and `verify_player_token()` RPCs (HMAC with a Vault secret, 120 s validity), plus the "My QR" modal with auto-refresh; verify with pgTAP (valid, expired, tampered) and an RNTL test of the refresh timer
+- [x] 3.8 Add the `player_qr_token()` and `verify_player_token()` RPCs (HMAC with a Vault secret, 120 s validity), plus the "My QR" modal with auto-refresh; verify with pgTAP (valid, expired, tampered) and an RNTL test of the refresh timer
 - [ ] 3.9 Add a data-export Edge Function (JSON in private Storage with a signed link) and an account-deletion RPC with an anonymization job ("Former player"); verify with tests that no personal fields remain after deletion
 - [ ] 3.10 Implement account suspension, enforced in the RPCs and at sign-in; verify with pgTAP that a suspended user cannot book, check in or sign in
 
@@ -96,7 +96,7 @@ Once the tasks above are done:
 
 - [x] 4.0 Migration: `audit` schema, `audit.write()` with business/security category, INSERT-only privileges and an update/delete-blocking trigger, hash chain with an advisory lock, `audit.verify_chain()`, retention job (1 year / 2 years) with checkpoints, admin read RPC; verify with pgTAP (update/delete refused even for admin, chain valid, tampering detected, retention keeps the chain verifiable, player/staff read refused)
 - [x] 4.1 Migration: `trusted_devices` (hashed token, expiry), `verified_sessions`, `device_codes` (hashed code, expiry, attempts), `rate_limits`, plus a `rate_limit()` helper writing security events to the audit log; verify with pgTAP (window counting, rejection, audit row)
-- [ ] 4.2 Build the `verify-device` Edge Function: Turnstile check, trusted-token fast path, 6-digit email code via Brevo (10 minutes, 5 attempts), session verification, issuing a new 90-day trust token, rate limits per user and per IP; verify with Deno tests for each branch
+- [x] 4.2 Build the `verify-device` Edge Function: Turnstile check, trusted-token fast path, 6-digit email code via Brevo (10 minutes, 5 attempts), session verification, issuing a new 90-day trust token, rate limits per user and per IP; verify with Deno tests for each branch
 - [ ] 4.3 Mobile: new-device code screen, trust-token storage in secure-store, "sign out of all devices"; optional TOTP enrollment, challenge and removal for players; verify with RNTL tests and on device (new device, known device, TOTP player)
 - [ ] 4.4 Enable Turnstile CAPTCHA in Supabase Auth and render the widget for sign-up, sign-in and reset in the mobile app (WebView) and the admin app; verify that a request without a token is rejected on staging
 - [ ] 4.5 Admin: enforce TOTP enrollment and the challenge for staff/admin (`aal2` middleware), backup factor enrollment, 12-hour idle check; verify with Playwright (no factor leads to enrollment, wrong code refused, idle session expired)
@@ -124,7 +124,7 @@ Once the tasks above are done:
 
 - [ ] 6.1 Migration: `display_devices` (hashed key), `visits`, and the RPCs `get_checkin_token`, `check_in`, `staff_check_in` (1 visit per visit day, opening-hours check, grace window, booking marked arrived, rate-limited); verify with pgTAP (valid, stale, forged, closed, second scan, after midnight, arrival)
 - [ ] 6.2 Admin: display-device pairing and the full-screen `/display/checkin` page with rotation and an offline state; verify with a component test of the rotation and manually on a tablet
-- [ ] 6.3 Mobile: in-app scanner routing venue tokens, `/r/<code>` links from any host in `KNOWN_LINK_HOSTS`, and player QR codes; verify with RNTL/unit tests for each code type and host
+- [x] 6.3 Mobile: in-app scanner routing venue tokens, `/r/<code>` links from any host in `KNOWN_LINK_HOSTS`, and player QR codes; verify with RNTL/unit tests for each code type and host
 - [ ] 6.4 Configure `PUBLIC_BASE_URL` and `KNOWN_LINK_HOSTS`, serve the AASA and assetlinks files from the admin app, generate temporary printable QR sheets and NFC payloads; verify that a link on the staging subdomain opens the app on the lane screen
 
 ## 7. Game scoring (spec: game-scoring)

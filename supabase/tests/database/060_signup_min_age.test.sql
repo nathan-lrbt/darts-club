@@ -1,5 +1,10 @@
 -- Minimum account age at sign-up (task 3.5).
 begin;
+-- Run as postgres, as on the local stack (on a hosted project the CLI connects as a
+-- temporary login role); pgTAP is created inside the transaction if missing.
+set local role postgres;
+create extension if not exists pgtap with schema extensions;
+set local search_path = public, extensions;
 select plan(8);
 
 create function pg_temp.signup(p_birthdate date) returns jsonb language sql as $$

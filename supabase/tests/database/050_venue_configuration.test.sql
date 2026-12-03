@@ -1,5 +1,10 @@
 -- Resources, opening hours, settings and their admin RPCs (task 5.1).
 begin;
+-- Run as postgres, as on the local stack (on a hosted project the CLI connects as a
+-- temporary login role); pgTAP is created inside the transaction if missing.
+set local role postgres;
+create extension if not exists pgtap with schema extensions;
+set local search_path = public, extensions;
 select plan(59);
 
 create schema tests;
@@ -17,7 +22,7 @@ create function tests.login(uid uuid, p_aal text default 'aal1', p_verified bool
 returns void language plpgsql as $$
 declare sid uuid := gen_random_uuid(); r text;
 begin
-  reset role;
+  set local role postgres;
   select role::text into r from public.profiles where id = uid;
   insert into auth.sessions (id, user_id, aal) values (sid, uid, p_aal::auth.aal_level);
   if p_verified then
@@ -28,7 +33,7 @@ begin
   set local role authenticated;
 end $$;
 create function tests.logout() returns void language plpgsql as $$
-begin reset role; perform set_config('request.jwt.claims', '', true); end $$;
+begin set local role postgres; perform set_config('request.jwt.claims', '', true); end $$;
 grant usage on schema tests to anon, authenticated;
 grant execute on all functions in schema tests to anon, authenticated;
 
@@ -102,7 +107,7 @@ select tests.logout();
 set local role anon;
 select throws_ok($$ select public.admin_update_setting('booking.free_cancel_minutes', '10') $$,
   '42501', null, 'anonymous callers cannot change a parameter');
-reset role;
+set local role postgres;
 select is(app.setting_int('booking.free_cancel_minutes'), 240, 'refused calls left the value unchanged');
 
 -- ---------------------------------------------------------------------------
@@ -151,7 +156,7 @@ select ok(exists(select 1 from public.resources where id = :'old_lane'), 'resour
 select tests.logout();
 set local role anon;
 select throws_ok('select * from public.resources', '42501', null, 'anonymous callers cannot read resources');
-reset role;
+set local role postgres;
 
 -- ---------------------------------------------------------------------------
 -- Opening hours and exceptions

@@ -34,7 +34,23 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     predictiveBackGestureEnabled: false,
   },
   web: { favicon: './assets/favicon.png' },
-  plugins: ['expo-router', 'expo-status-bar'],
+  plugins: [
+    'expo-router',
+    'expo-status-bar',
+    [
+      'expo-camera',
+      {
+        cameraPermission: 'The camera scans the club check-in code, lane codes and player codes.',
+        microphonePermission: false,
+        recordAudioAndroid: false,
+      },
+    ],
+    // Uploads source maps during EAS builds when SENTRY_AUTH_TOKEN is set (EAS secret).
+    [
+      '@sentry/react-native/expo',
+      { url: 'https://de.sentry.io/', organization: 'darts-club', project: 'dartclub-mobile' },
+    ],
+  ],
   experiments: { typedRoutes: true },
   extra: { appEnv: APP_ENV },
 });

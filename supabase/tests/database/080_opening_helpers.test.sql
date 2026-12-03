@@ -1,5 +1,10 @@
 -- Opening-hour helpers (task 5.3). Uses the seeded hours: Friday 17:00–02:00, Monday closed.
 begin;
+-- Run as postgres, as on the local stack (on a hosted project the CLI connects as a
+-- temporary login role); pgTAP is created inside the transaction if missing.
+set local role postgres;
+create extension if not exists pgtap with schema extensions;
+set local search_path = public, extensions;
 select plan(16);
 
 -- Friday 4 Dec 2026, 17:00–02:00 (winter, UTC+1)

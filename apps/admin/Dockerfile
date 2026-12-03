@@ -22,6 +22,9 @@ COPY packages/shared packages/shared
 COPY apps/admin apps/admin
 ARG APP_VERSION=dev
 ENV APP_VERSION=${APP_VERSION}
+# Public browser DSN (not a secret), inlined into the client bundle at build time.
+ARG NEXT_PUBLIC_SENTRY_DSN=""
+ENV NEXT_PUBLIC_SENTRY_DSN=${NEXT_PUBLIC_SENTRY_DSN}
 RUN pnpm --filter @dartclub/admin build
 
 # ---- Runtime ----------------------------------------------------------------

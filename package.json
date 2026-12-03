@@ -20,7 +20,8 @@
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
     "db:test-coverage": "tsx scripts/check-db-test-coverage.ts",
-    "test:scripts": "vitest run --coverage"
+    "test:scripts": "vitest run --coverage",
+    "functions:test": "cd supabase/functions && deno lint && deno check */*.ts && deno task test && cd ../.. && tsx scripts/check-lcov.ts supabase/functions/coverage/raw/lcov.info 80"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

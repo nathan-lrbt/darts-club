@@ -44,7 +44,9 @@ jobs:
         with:
           context: .
           file: apps/admin/Dockerfile
-          build-args: APP_VERSION=${{ github.sha }}
+          build-args: |
+            APP_VERSION=${{ github.sha }}
+            NEXT_PUBLIC_SENTRY_DSN=${{ vars.ADMIN_SENTRY_DSN }}
           tags: ${{ env.IMAGE }}:${{ github.sha }}
           load: true
           cache-from: type=gha

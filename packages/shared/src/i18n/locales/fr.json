@@ -12,9 +12,117 @@
   },
   "common": {
     "loading": "Chargement…",
-    "error": "Une erreur est survenue. Réessaie dans un instant.",
+    "error": "Une erreur est survenue. Réessayez dans un instant.",
     "save": "Enregistrer",
     "cancel": "Annuler",
     "confirm": "Confirmer"
+  },
+  "myQr": {
+    "title": "Mon code QR",
+    "open": "Mon code QR",
+    "hint": "Montrez ce code au bar ou à un autre joueur. Il se renouvelle automatiquement.",
+    "error": "Impossible d'afficher votre code. Vérifiez votre connexion.",
+    "retry": "Réessayer"
+  },
+  "display": {
+    "scan": "Scannez avec l'app pour vous enregistrer",
+    "offline": "Connexion perdue — nouvel essai en cours…",
+    "pairTitle": "Associer cet écran",
+    "pairHint": "Collez la clé d'appareil fournie par un administrateur.",
+    "pairLabel": "Clé de l'appareil",
+    "pairButton": "Associer",
+    "unregistered": "Cet écran n'est pas (ou plus) enregistré."
+  },
+  "scan": {
+    "title": "Scanner",
+    "permission": "L'accès à la caméra est nécessaire pour scanner les codes du club.",
+    "grant": "Autoriser la caméra",
+    "again": "Scanner à nouveau",
+    "welcome": "Bienvenue au 1205 !",
+    "already": "Vous êtes déjà enregistré aujourd'hui.",
+    "stale": "Scannez le code affiché sur l'écran du bar.",
+    "closed": "Le club est fermé pour le moment.",
+    "rateLimited": "Trop d'essais. Réessayez dans une minute.",
+    "error": "Une erreur est survenue. Vérifiez votre connexion.",
+    "unknown": "Ce code n'est pas reconnu.",
+    "player": "Code d'un joueur reconnu. La validation par un témoin arrive bientôt."
+  },
+  "resource": {
+    "notFound": "Ce code de piste ou de table est inconnu.",
+    "checkInFirst": "Scannez d'abord le code d'enregistrement affiché au bar.",
+    "ready": "Vous êtes enregistré. Le comptage des parties sur cette piste arrive bientôt.",
+    "lane": "Piste {{name}}",
+    "table": "{{name}}"
+  },
+  "auth": {
+    "fields": {
+      "email": "Adresse e-mail",
+      "password": "Mot de passe",
+      "newPassword": "Nouveau mot de passe",
+      "firstName": "Prénom",
+      "lastName": "Nom",
+      "birthdate": "Date de naissance (JJ.MM.AAAA)",
+      "phone": "Téléphone (facultatif)",
+      "code": "Code à 6 chiffres"
+    },
+    "titles": {
+      "signIn": "Connexion",
+      "signUp": "Créer un compte",
+      "confirmEmail": "Confirmez votre e-mail",
+      "forgotPassword": "Mot de passe oublié",
+      "verifyDevice": "Nouvel appareil"
+    },
+    "actions": {
+      "signIn": "Se connecter",
+      "signUp": "Créer mon compte",
+      "toSignUp": "Pas encore de compte ? Créer un compte",
+      "toSignIn": "Déjà un compte ? Se connecter",
+      "forgotPassword": "Mot de passe oublié ?",
+      "sendCode": "Envoyer le code",
+      "confirm": "Confirmer",
+      "resend": "Renvoyer le code",
+      "resendIn": "Renvoyer le code dans {{seconds}} s",
+      "setPassword": "Changer le mot de passe",
+      "signOut": "Se déconnecter",
+      "signOutEverywhere": "Se déconnecter de tous les appareils",
+      "otherAccount": "Utiliser un autre compte",
+      "retry": "Réessayer",
+      "pickDate": "Choisir dans le calendrier",
+      "done": "Valider"
+    },
+    "consent": {
+      "terms": "J'accepte les conditions d'utilisation",
+      "privacy": "J'accepte la politique de confidentialité"
+    },
+    "hints": {
+      "confirmEmail": "Nous avons envoyé un code à {{email}}. Saisissez-le ci-dessous.",
+      "forgotPassword": "Saisissez votre adresse : nous vous enverrons un code pour choisir un nouveau mot de passe.",
+      "resetSent": "Si un compte existe pour {{email}}, un code vient d'être envoyé.",
+      "verifyDevice": "Pour protéger votre compte, saisissez le code envoyé à {{email}}.",
+      "codeSent": "Code envoyé.",
+      "offline": "Impossible de joindre le club. Vérifiez votre connexion.",
+      "confirmResent": "Si cette adresse attend une confirmation, un nouveau code vient d'être envoyé."
+    },
+    "errors": {
+      "required": "Champ obligatoire.",
+      "invalidEmail": "Adresse e-mail invalide.",
+      "passwordTooShort": "Au moins 10 caractères.",
+      "invalidBirthdate": "Date invalide (JJ.MM.AAAA).",
+      "invalidPhone": "Numéro invalide.",
+      "underage": "Vous devez avoir au moins {{age}} ans.",
+      "consentRequired": "Vous devez accepter les conditions et la politique de confidentialité.",
+      "invalidCredentials": "E-mail ou mot de passe incorrect.",
+      "emailNotConfirmed": "Confirmez d'abord votre adresse e-mail.",
+      "weakPassword": "Mot de passe trop faible ou connu des pirates. Choisissez-en un autre.",
+      "rateLimited": "Trop d'essais. Patientez quelques minutes.",
+      "invalidCode": "Code incorrect.",
+      "invalidCodeLeft": "Code incorrect. Essais restants : {{count}}.",
+      "codeExpired": "Code incorrect ou expiré. Demandez-en un nouveau.",
+      "tooManyAttempts": "Trop d'essais. Demandez un nouveau code.",
+      "captcha": "La vérification anti-robot a échoué. Réessayez.",
+      "suspended": "Ce compte est suspendu. Contactez le club.",
+      "generic": "Une erreur est survenue. Vérifiez votre connexion.",
+      "confirmCodeExpired": "Code incorrect ou expiré. Demandez-en un nouveau, ou connectez-vous si votre adresse est déjà confirmée."
+    }
   }
 }

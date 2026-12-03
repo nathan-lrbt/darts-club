@@ -12,7 +12,8 @@
     "./theme": "./src/theme/index.ts",
     "./logging": "./src/logging/index.ts",
     "./time": "./src/time/index.ts",
-    "./content": "./src/content/index.ts"
+    "./content": "./src/content/index.ts",
+    "./observability": "./src/observability/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

@@ -12,4 +12,5 @@ void i18n.init({
   interpolation: { escapeValue: false },
 });
 
-export const t = (key: string): string => i18n.t(key);
+export const t = (key: string, options?: Record<string, unknown>): string =>
+  i18n.t(key, options ?? {});
