@@ -1,0 +1,59 @@
+# Back-office stack for one environment (staging or production).
+# Run with: docker compose --env-file /opt/dartclub/<env>/.env -p dartclub-<env> -f compose.yaml up -d
+name: dartclub
+
+x-hardening: &hardening
+  read_only: true
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: '5'
+
+services:
+  admin:
+    <<: *hardening
+    image: ${ADMIN_IMAGE:-dartclub-admin:local}
+    env_file:
+      - ${ENV_FILE:-.env}
+    environment:
+      APP_VERSION: ${APP_VERSION:-dev}
+    # Only reachable through Caddy: no published ports.
+    expose:
+      - '3000'
+    tmpfs:
+      - /tmp
+      - /app/apps/admin/.next/cache:uid=1000,gid=1000
+    networks: [backend]
+
+  caddy:
+    <<: *hardening
+    image: caddy:2.11-alpine
+    depends_on:
+      admin:
+        condition: service_healthy
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?SITE_ADDRESS must be set}
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    cap_add:
+      - NET_BIND_SERVICE
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [backend]
+
+networks:
+  backend: {}
+
+volumes:
+  caddy_data: {}
+  caddy_config: {}

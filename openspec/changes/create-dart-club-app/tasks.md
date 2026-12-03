@@ -41,13 +41,13 @@ Once the tasks above are done:
 - [x] 1.7 Initialize the Supabase CLI project with a pgTAP test folder; verify that `supabase start` and `supabase test db` run locally
 - [x] 1.8 Configure coverage thresholds of 80% (lines, branches, functions, statements) in each package's config file, with documented exclusions; verify that the test command fails when a deliberately uncovered file is added, then remove the file
 - [x] 1.9 Write `scripts/check-db-test-coverage.ts`, which lists the public/app schema functions and RLS policies and fails if any is not referenced by a pgTAP file; verify with a dummy untested function that it fails
-- [ ] 1.10 Add the GitHub Actions CI workflows:
+- [x] 1.10 Add the GitHub Actions CI workflows:
   - CI: lint, typecheck, coverage per package, pgTAP, DB test coverage check, gitleaks, dependency review
   - CodeQL (JavaScript/TypeScript and Actions)
   - hardening: `permissions: read-all`, actions pinned by SHA, no `pull_request_target`
 
   Verify a pull request shows all checks and the coverage summary.
-- [ ] 1.11 Publish the public GitHub repository and configure it:
+- [x] 1.11 Publish the public GitHub repository and configure it:
   - ruleset on `main`: pull requests only, required checks, linear history, no force-push or deletion
   - secret scanning with push protection and private vulnerability reporting
   - Dependabot alerts and weekly updates for npm and Actions
@@ -60,7 +60,7 @@ Once the tasks above are done:
 
 ## 1b. VPS hosting (design decision 25)
 
-- [ ] 1b.1 Write `apps/admin/Dockerfile` (multi-stage, standalone, non-root) and `deploy/compose.yaml` (Caddy and admin, internal network, read-only, dropped capabilities, healthcheck, log rotation); verify that `docker compose up` serves the admin app over HTTPS locally with Caddy's internal CA
+- [x] 1b.1 Write `apps/admin/Dockerfile` (multi-stage, standalone, non-root) and `deploy/compose.yaml` (Caddy and admin, internal network, read-only, dropped capabilities, healthcheck, log rotation); verify that `docker compose up` serves the admin app over HTTPS locally with Caddy's internal CA
 - [ ] 1b.2 Add CI jobs for hadolint, a Trivy image scan (fail on fixable HIGH/CRITICAL), and pushing the image to GHCR tagged with the SHA, plus Dependabot for Docker base images; verify that a deliberately vulnerable base image fails the scan
 - [ ] 1b.3 Write `deploy/bootstrap.sh` and `docs/ops/vps.md`:
   - deploy user and SSH keys only, no root login

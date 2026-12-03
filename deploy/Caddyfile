@@ -1,0 +1,31 @@
+# Reverse proxy and TLS termination for the back-office (design decision 25).
+# SITE_ADDRESS is set per environment in the server's env file, e.g. "staging.<your-domain>".
+# For local testing use "localhost" (Caddy's internal CA).
+{
+	admin off
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin"
+		X-Frame-Options "DENY"
+		-Server
+		-X-Powered-By
+	}
+
+	reverse_proxy admin:3000 {
+		header_up X-Request-Id {http.request.uuid}
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}
