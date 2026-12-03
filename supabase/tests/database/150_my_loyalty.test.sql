@@ -1,0 +1,83 @@
+-- my_loyalty: the player's overview (task 8.8).
+begin;
+set local role postgres;
+create extension if not exists pgtap with schema extensions;
+set local search_path = public, extensions;
+select plan(16);
+
+create schema tests;
+create function tests.create_user(p_email text)
+returns uuid language plpgsql as $$
+declare uid uuid := gen_random_uuid();
+begin
+  insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data, email_confirmed_at)
+  values (uid, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', p_email,
+          '{"first_name":"F","last_name":"L","birthdate":"2000-01-01","terms_version":"t","privacy_version":"p"}', now());
+  return uid;
+end $$;
+create function tests.login(uid uuid, p_verified boolean default true)
+returns void language plpgsql as $$
+declare sid uuid := gen_random_uuid();
+begin
+  set local role postgres;
+  insert into auth.sessions (id, user_id, aal) values (sid, uid, 'aal1');
+  if p_verified then
+    insert into public.verified_sessions (session_id, user_id, method) values (sid, uid, 'email_code');
+  end if;
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', uid, 'role', 'authenticated',
+    'aal', 'aal1', 'session_id', sid, 'app_role', 'player', 'app_status', 'active')::text, true);
+  set local role authenticated;
+end $$;
+create function tests.obj(p_level int, p_pos int) returns uuid language sql as $$
+  select o.id from public.objectives o join public.levels l on l.id = o.level_id
+  where l.position = p_level and o.position = p_pos and l.active and o.active
+$$;
+grant usage on schema tests to authenticated;
+grant execute on all functions in schema tests to authenticated;
+
+select tests.create_user('pia@example.test') as pia \gset
+insert into public.visits (player_id, visit_day, method) values (:'pia', app.visit_day(), 'self');
+insert into public.player_metrics (player_id, metric, value) values (:'pia', 'play_minutes', 12), (:'pia', 'triples', 2);
+-- A pending witness request (on a test objective in level 1) and a revoked self-declared claim.
+insert into public.objectives (level_id, position, title, kind, target, mode)
+select id, 11, '{"fr":"Témoin"}', 'one_off', 1, 'witnessed' from public.levels where position = 1 and active
+returning id as witnessed \gset
+insert into public.objective_claims (player_id, objective_id, kind) values (:'pia', :'witnessed', 'witnessed');
+insert into public.objective_completions (player_id, objective_id, source, revoked_at, revoke_reason)
+values (:'pia', tests.obj(1, 5), 'self_declared', now(), 'not confirmed');
+insert into public.objective_claims (player_id, objective_id, kind, status, confirmed_at)
+values (:'pia', tests.obj(1, 5), 'self_declared', 'confirmed', now());
+update public.objectives set count_since_unlock = true where id = tests.obj(2, 1);
+
+select tests.login(:'pia', false);
+select throws_ok('select public.my_loyalty()', '42501', 'not_authorized', 'my_loyalty: an unverified session is refused');
+
+select tests.login(:'pia');
+select public.my_loyalty() as overview \gset
+select is((:'overview'::jsonb ->> 'current_level_id')::uuid,
+  (select id from public.levels where position = 1 and active), 'the current level is Rookie');
+select is((:'overview'::jsonb ->> 'completed_total')::int, 2, 'completed objectives: account and first visit');
+select is((:'overview'::jsonb ->> 'objectives_total')::int, 51, 'out of every active objective (dynamic total)');
+select is(jsonb_array_length(:'overview'::jsonb -> 'levels'), 5, 'every active level is listed');
+select is(:'overview'::jsonb -> 'levels' -> 0 ->> 'unlocked', 'true', 'level 1 is unlocked');
+select is(:'overview'::jsonb -> 'levels' -> 1 ->> 'unlocked', 'false', 'level 2 is locked');
+select is((:'overview'::jsonb -> 'levels' -> 0 ->> 'completed')::int, 2, 'completed count per level');
+select is(:'overview'::jsonb -> 'levels' -> 0 -> 'objectives' -> 5 ->> 'progress', '12',
+  '"Play 30 minutes" shows its progress');
+select is(:'overview'::jsonb -> 'levels' -> 0 -> 'objectives' -> 4 ->> 'revoke_reason', 'not confirmed',
+  'a revoked objective shows the reason');
+select is(:'overview'::jsonb -> 'levels' -> 0 -> 'objectives' -> 10 -> 'pending_claim' ->> 'id',
+  (select id::text from public.objective_claims where objective_id = :'witnessed'), 'a pending witness request is shown');
+select is(:'overview'::jsonb -> 'levels' -> 1 -> 'objectives' -> 4 ->> 'progress', '2',
+  'locked levels show counters accumulating ("Hit 5 triples" at 2)');
+select is(:'overview'::jsonb -> 'levels' -> 1 -> 'objectives' -> 0 ->> 'progress', '0',
+  'objectives counted since unlock show nothing before the unlock');
+select is(:'overview'::jsonb -> 'next_objective' ->> 'id', tests.obj(1, 9)::text,
+  'next suggested objective: highest progress ratio in the current level ("Second visit" 1/2 over 12/30 minutes)');
+select is((:'overview'::jsonb ->> 'self_declared_left')::int, 2, 'self-declared claims left today');
+
+set local role postgres;
+select ok(not has_function_privilege('anon', 'public.my_loyalty()', 'execute'), 'anonymous callers have no access');
+
+select * from finish();
+rollback;

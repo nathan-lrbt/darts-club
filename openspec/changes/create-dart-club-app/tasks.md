@@ -143,7 +143,7 @@ Once the tasks above are done:
 - [ ] 8.5 Add admin structure RPCs (add, rename, reorder, remove with a target level, threshold changes, objective activation) and the batched `reevaluate_all_players()` job; verify with pgTAP (add a 6th level unlocks for eligible players, a lowered threshold unlocks, removal moves players, invalid threshold refused)
 - [x] 8.6 Seed the 5 default levels and 50 objectives in French and English, with modes from the spec catalog; verify with a seed test (10 active objectives per level)
 - [ ] 8.7 Implement referrals: a referral code at sign-up, credited on the friend's first visit; verify with pgTAP
-- [ ] 8.8 Mobile: Loyalty tab (dynamic levels, progress bars, locked state, claim and witness actions), home overview with a dynamic total and next objective, celebrations; verify with RNTL tests on seeded data
+- [x] 8.8 Mobile: Loyalty tab (dynamic levels, progress bars, locked state, claim and witness actions), home overview with a dynamic total and next objective, celebrations; verify with RNTL tests on seeded data
 - [ ] 8.9 Admin: level and objective editor (add, remove with target choice, reorder, threshold, count, French/English texts, badge upload, mode and metric); verify with Playwright
 - [ ] 8.10 Add the nightly suspicious-activity flagging into `review_items`; verify with pgTAP on fixture data
 

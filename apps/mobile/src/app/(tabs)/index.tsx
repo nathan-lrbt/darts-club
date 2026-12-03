@@ -1,13 +1,29 @@
-import { Link } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, radii, spacing } from '@dartclub/shared/theme';
-import { PlaceholderScreen } from '@/components/PlaceholderScreen';
+import { useCallback, useState } from 'react';
+import { Link, useFocusEffect, useRouter } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { colors, radii, spacing, typography } from '@dartclub/shared/theme';
+import { HomeOverview } from '@/components/HomeOverview';
 import { t } from '@/lib/i18n';
+import { loyaltyApi } from '@/lib/loyalty';
+import { useAuth } from '@/lib/session';
 
 export default function HomeScreen() {
+  const router = useRouter();
+  const { userId } = useAuth();
+  const [refreshKey, setRefreshKey] = useState(0);
+  useFocusEffect(useCallback(() => setRefreshKey((k) => k + 1), []));
   return (
-    <View style={styles.container}>
-      <PlaceholderScreen titleKey="tabs.home" />
+    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+      <Text style={styles.title} accessibilityRole="header">
+        {t('app.name')}
+      </Text>
+      <Text style={styles.tagline}>{t('app.tagline')}</Text>
+      <HomeOverview
+        api={loyaltyApi}
+        userId={userId}
+        refreshKey={refreshKey}
+        onOpen={() => router.navigate('/loyalty')}
+      />
       <View style={styles.actions}>
         <Link href="/scan" asChild>
           <Pressable accessibilityRole="button" style={styles.button}>
@@ -20,13 +36,20 @@ export default function HomeScreen() {
           </Pressable>
         </Link>
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.ink },
-  actions: { padding: spacing.lg, alignItems: 'center', gap: spacing.md },
+  screen: { flex: 1, backgroundColor: colors.ink },
+  content: { padding: spacing.lg, alignItems: 'center', gap: spacing.md },
+  title: {
+    color: colors.gold,
+    fontSize: typography.size.xl,
+    fontFamily: typography.family.heading,
+  },
+  tagline: { color: colors.cream, fontSize: typography.size.sm, letterSpacing: 3 },
+  actions: { flexDirection: 'row', gap: spacing.md, flexWrap: 'wrap', justifyContent: 'center' },
   button: {
     backgroundColor: colors.gold,
     paddingHorizontal: spacing.lg,

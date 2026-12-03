@@ -45,7 +45,7 @@
     "rateLimited": "Trop d'essais. Réessayez dans une minute.",
     "error": "Une erreur est survenue. Vérifiez votre connexion.",
     "unknown": "Ce code n'est pas reconnu.",
-    "player": "Code d'un joueur reconnu. La validation par un témoin arrive bientôt."
+    "player": "Code d'un joueur reconnu."
   },
   "resource": {
     "notFound": "Ce code de piste ou de table est inconnu.",
@@ -124,5 +124,69 @@
       "generic": "Une erreur est survenue. Vérifiez votre connexion.",
       "confirmCodeExpired": "Code incorrect ou expiré. Demandez-en un nouveau, ou connectez-vous si votre adresse est déjà confirmée."
     }
+  },
+  "loyalty": {
+    "level": "Niveau {{number}} – {{name}}",
+    "levelShort": "Niveau {{number}}",
+    "overall": "{{completed}}/{{total}} objectifs",
+    "levelProgress": "{{completed}}/{{total}} · {{threshold}} pour débloquer le niveau suivant",
+    "locked": "Verrouillé",
+    "lockedHint": "Terminez le niveau précédent pour débloquer ces objectifs. Vos compteurs continuent d'avancer.",
+    "completed": "Réussi",
+    "progress": "{{progress}}/{{target}}",
+    "mode": {
+      "automatic": "Validé automatiquement",
+      "self_declared": "À déclarer vous-même",
+      "witnessed": "Validé par un autre joueur",
+      "staff": "Validé par le staff"
+    },
+    "claim": "J'ai réussi",
+    "claimsLeft_one": "Encore {{count}} déclaration possible aujourd'hui.",
+    "claimsLeft_other": "Encore {{count}} déclarations possibles aujourd'hui.",
+    "askWitness": "Demander un témoin",
+    "witnessPending": "Montrez votre code QR à un joueur présent au club. Demande valable jusqu'à {{time}}.",
+    "showQr": "Afficher mon code QR",
+    "revoked": "Annulé par le club : {{reason}}",
+    "claimed": "Objectif réussi, bravo !",
+    "counted": "C'est noté : {{progress}}/{{target}}.",
+    "next": "Prochain objectif",
+    "allDone": "Tous les objectifs de ce niveau sont réussis.",
+    "levelUp": {
+      "title": "Nouveau niveau !",
+      "body": "Vous passez au {{level}}.",
+      "close": "Continuer"
+    },
+    "errors": {
+      "daily_limit": "Limite du jour atteinte. Revenez demain !",
+      "level_locked": "Ce niveau n'est pas encore débloqué.",
+      "already_completed": "Cet objectif est déjà réussi.",
+      "revoked": "Cet objectif a été annulé par le club. Adressez-vous au bar.",
+      "not_checked_in": "Enregistrez-vous d'abord au club en scannant l'écran du bar.",
+      "rate_limited": "Trop de demandes. Réessayez plus tard.",
+      "generic": "Une erreur est survenue. Vérifiez votre connexion."
+    }
+  },
+  "witness": {
+    "title": "Valider en tant que témoin",
+    "intro": "Demandes de {{name}} :",
+    "someone": "ce joueur",
+    "none": "Ce joueur n'a aucune demande en attente.",
+    "confirm": "Je confirme",
+    "confirmed": "Merci ! L'objectif est validé.",
+    "done": "Terminé",
+    "errors": {
+      "own_claim": "Vous ne pouvez pas valider vos propres objectifs.",
+      "not_checked_in": "Enregistrez-vous d'abord au club pour pouvoir valider.",
+      "claimant_not_checked_in": "Ce joueur doit être enregistré au club aujourd'hui.",
+      "witness_limit": "Vous avez atteint la limite de 5 validations aujourd'hui.",
+      "expired": "Cette demande a expiré. Le joueur doit en refaire une.",
+      "already_confirmed": "Cette demande est déjà validée.",
+      "invalid": "Ce code QR n'est pas valable. Demandez au joueur de le rafraîchir.",
+      "generic": "Impossible de valider. Vérifiez votre connexion."
+    }
+  },
+  "home": {
+    "progressTitle": "Ma progression",
+    "loadError": "Impossible de charger votre progression."
   }
 }
