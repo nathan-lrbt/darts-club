@@ -10,6 +10,8 @@ function RootLayout() {
       <Stack>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="my-qr" options={{ presentation: 'modal', title: t('myQr.title') }} />
+        <Stack.Screen name="scan" options={{ presentation: 'modal', title: t('scan.title') }} />
+        <Stack.Screen name="r/[code]" options={{ title: '' }} />
       </Stack>
     </>
   );

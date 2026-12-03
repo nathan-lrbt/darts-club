@@ -124,7 +124,7 @@ Once the tasks above are done:
 
 - [ ] 6.1 Migration: `display_devices` (hashed key), `visits`, and the RPCs `get_checkin_token`, `check_in`, `staff_check_in` (1 visit per visit day, opening-hours check, grace window, booking marked arrived, rate-limited); verify with pgTAP (valid, stale, forged, closed, second scan, after midnight, arrival)
 - [ ] 6.2 Admin: display-device pairing and the full-screen `/display/checkin` page with rotation and an offline state; verify with a component test of the rotation and manually on a tablet
-- [ ] 6.3 Mobile: in-app scanner routing venue tokens, `/r/<code>` links from any host in `KNOWN_LINK_HOSTS`, and player QR codes; verify with RNTL/unit tests for each code type and host
+- [x] 6.3 Mobile: in-app scanner routing venue tokens, `/r/<code>` links from any host in `KNOWN_LINK_HOSTS`, and player QR codes; verify with RNTL/unit tests for each code type and host
 - [ ] 6.4 Configure `PUBLIC_BASE_URL` and `KNOWN_LINK_HOSTS`, serve the AASA and assetlinks files from the admin app, generate temporary printable QR sheets and NFC payloads; verify that a link on the staging subdomain opens the app on the lane screen
 
 ## 7. Game scoring (spec: game-scoring)

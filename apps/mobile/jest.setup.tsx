@@ -21,3 +21,19 @@ jest.mock('react-native-qrcode-svg', () => {
   const { Text } = jest.requireActual('react-native');
   return ({ value }: { value: string }) => <Text testID="qr-value">{value}</Text>;
 });
+
+// The camera is native: tests read the CameraView props and call onBarcodeScanned.
+jest.mock('expo-camera', () => {
+  const { View } = jest.requireActual('react-native');
+  const state = {
+    permission: { granted: true } as { granted: boolean } | null,
+    request: jest.fn(),
+  };
+  return {
+    __camera: state,
+    useCameraPermissions: () => [state.permission, state.request],
+    CameraView: (props: { testID?: string; onBarcodeScanned?: (r: { data: string }) => void }) => (
+      <View testID={props.testID} onBarcodeScanned={props.onBarcodeScanned} />
+    ),
+  };
+});

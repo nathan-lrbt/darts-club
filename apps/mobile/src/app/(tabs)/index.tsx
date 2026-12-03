@@ -9,6 +9,11 @@ export default function HomeScreen() {
     <View style={styles.container}>
       <PlaceholderScreen titleKey="tabs.home" />
       <View style={styles.actions}>
+        <Link href="/scan" asChild>
+          <Pressable accessibilityRole="button" style={styles.button}>
+            <Text style={styles.buttonText}>{t('scan.title')}</Text>
+          </Pressable>
+        </Link>
         <Link href="/my-qr" asChild>
           <Pressable accessibilityRole="button" style={styles.button}>
             <Text style={styles.buttonText}>{t('myQr.open')}</Text>
@@ -21,7 +26,7 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.ink },
-  actions: { padding: spacing.lg, alignItems: 'center' },
+  actions: { padding: spacing.lg, alignItems: 'center', gap: spacing.md },
   button: {
     backgroundColor: colors.gold,
     paddingHorizontal: spacing.lg,

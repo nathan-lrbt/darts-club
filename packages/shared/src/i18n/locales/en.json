@@ -32,5 +32,26 @@
     "pairLabel": "Device key",
     "pairButton": "Pair",
     "unregistered": "This screen is not (or no longer) registered."
+  },
+  "scan": {
+    "title": "Scan",
+    "permission": "Camera access is needed to scan the club's codes.",
+    "grant": "Allow camera",
+    "again": "Scan again",
+    "welcome": "Welcome to 1205!",
+    "already": "You're already checked in today.",
+    "stale": "Scan the code shown on the screen at the bar.",
+    "closed": "The club is closed right now.",
+    "rateLimited": "Too many attempts. Try again in a minute.",
+    "error": "Something went wrong. Check your connection.",
+    "unknown": "This code isn't recognized.",
+    "player": "Player code recognized. Witness validation is coming soon."
+  },
+  "resource": {
+    "notFound": "This lane or table code is unknown.",
+    "checkInFirst": "First scan the check-in code shown at the bar.",
+    "ready": "You're checked in. Game scoring on this lane is coming soon.",
+    "lane": "Lane {{name}}",
+    "table": "{{name}}"
   }
 }

@@ -37,6 +37,14 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   plugins: [
     'expo-router',
     'expo-status-bar',
+    [
+      'expo-camera',
+      {
+        cameraPermission: 'The camera scans the club check-in code, lane codes and player codes.',
+        microphonePermission: false,
+        recordAudioAndroid: false,
+      },
+    ],
     // Uploads source maps during EAS builds when SENTRY_AUTH_TOKEN is set (EAS secret).
     [
       '@sentry/react-native/expo',

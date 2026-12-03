@@ -32,5 +32,26 @@
     "pairLabel": "Clé de l'appareil",
     "pairButton": "Associer",
     "unregistered": "Cet écran n'est pas (ou plus) enregistré."
+  },
+  "scan": {
+    "title": "Scanner",
+    "permission": "L'accès à la caméra est nécessaire pour scanner les codes du club.",
+    "grant": "Autoriser la caméra",
+    "again": "Scanner à nouveau",
+    "welcome": "Bienvenue au 1205 !",
+    "already": "Vous êtes déjà enregistré aujourd'hui.",
+    "stale": "Scannez le code affiché sur l'écran du bar.",
+    "closed": "Le club est fermé pour le moment.",
+    "rateLimited": "Trop d'essais. Réessayez dans une minute.",
+    "error": "Une erreur est survenue. Vérifiez votre connexion.",
+    "unknown": "Ce code n'est pas reconnu.",
+    "player": "Code d'un joueur reconnu. La validation par un témoin arrive bientôt."
+  },
+  "resource": {
+    "notFound": "Ce code de piste ou de table est inconnu.",
+    "checkInFirst": "Scannez d'abord le code d'enregistrement affiché au bar.",
+    "ready": "Vous êtes enregistré. Le comptage des parties sur cette piste arrive bientôt.",
+    "lane": "Piste {{name}}",
+    "table": "{{name}}"
   }
 }
