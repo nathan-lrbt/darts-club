@@ -247,10 +247,11 @@ Admin-editable text columns (`title`, `description`, etc.) are `jsonb` objects w
 - **Audit log storage:** the audit log lives in a dedicated `audit` schema that the API cannot reach directly. Entries are written only by the `audit.write(event, actor, device, target, before, after, category)` function; `category` is `business` or `security`. Admins read through a `SECURITY DEFINER` RPC with pagination and filters.
 - **Append-only:** table privileges grant `INSERT` only. A `BEFORE UPDATE OR DELETE` trigger raises an exception unless the session variable `audit.retention = on` is set, which only the retention job does.
 - **Hash chain:**
+  - Each category (`business`, `security`) is its own chain with its own `seq`, because the two expire at different ages: retention then always removes the oldest part of a chain instead of cutting holes in it.
   - `hash = sha256(prev_hash || canonical_json(entry))`, computed in the insert trigger.
-  - A transaction-level advisory lock serializes inserts, so the chain stays linear. Audit volume is low, so contention is negligible.
+  - A transaction-level advisory lock per chain serializes inserts, so each chain stays linear. Audit volume is low, so contention is negligible.
   - `audit.verify_chain()` runs nightly through pg_cron. On failure it calls `audit.write(... 'audit_chain_broken')` and enqueues alerts.
-  - The retention job deletes expired rows (1 year for business, 2 years for security) and inserts a `checkpoint` entry with the hash of the last deleted row, so verification restarts from it.
+  - The retention job deletes expired rows (1 year for business, 2 years for security) and records, in the append-only `audit.checkpoints` table, the last deleted row's `seq` and hash per chain, so verification restarts from it.
   - **Limit:** the database superuser could rewrite the whole chain. Copying the daily head hash outside the database (to the Sentry event or an email to the owner) gives a cheap external anchor.
 - **Structured logs:** `packages/shared/logging` provides `createLogger({ service })`. It writes single-line JSON with `requestId` (taken from the `x-request-id` header or generated), `userId`, `event`, `level` and `durationMs`, and runs a redaction step first: a key denylist (`password`, `token`, `secret`, `pin`, `code`, `email`, `phone`, `birthdate`, `authorization`, `cookie`...) plus pattern scrubbing of email and JWT shapes and of URL query values. The admin app (server actions, middleware) and the Edge Functions use it, and the mobile app uses it for its few local logs. Production level is `info`.
 - **Error and crash tracking:** Sentry with an EU data-region organization.

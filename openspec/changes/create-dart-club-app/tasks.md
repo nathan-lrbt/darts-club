@@ -94,7 +94,7 @@ Once the tasks above are done:
 
 ## 4. Account security (spec: account-security)
 
-- [ ] 4.0 Migration: `audit` schema, `audit.write()` with business/security category, INSERT-only privileges and an update/delete-blocking trigger, hash chain with an advisory lock, `audit.verify_chain()`, retention job (1 year / 2 years) with checkpoints, admin read RPC; verify with pgTAP (update/delete refused even for admin, chain valid, tampering detected, retention keeps the chain verifiable, player/staff read refused)
+- [x] 4.0 Migration: `audit` schema, `audit.write()` with business/security category, INSERT-only privileges and an update/delete-blocking trigger, hash chain with an advisory lock, `audit.verify_chain()`, retention job (1 year / 2 years) with checkpoints, admin read RPC; verify with pgTAP (update/delete refused even for admin, chain valid, tampering detected, retention keeps the chain verifiable, player/staff read refused)
 - [ ] 4.1 Migration: `trusted_devices` (hashed token, expiry), `verified_sessions`, `device_codes` (hashed code, expiry, attempts), `rate_limits`, plus a `rate_limit()` helper writing security events to the audit log; verify with pgTAP (window counting, rejection, audit row)
 - [ ] 4.2 Build the `verify-device` Edge Function: Turnstile check, trusted-token fast path, 6-digit email code via Brevo (10 minutes, 5 attempts), session verification, issuing a new 90-day trust token, rate limits per user and per IP; verify with Deno tests for each branch
 - [ ] 4.3 Mobile: new-device code screen, trust-token storage in secure-store, "sign out of all devices"; optional TOTP enrollment, challenge and removal for players; verify with RNTL tests and on device (new device, known device, TOTP player)
