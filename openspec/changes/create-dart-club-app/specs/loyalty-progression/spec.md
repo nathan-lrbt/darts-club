@@ -160,3 +160,18 @@ Skill objectives counted from electronic-lane summaries rely on self-reported da
 #### Scenario: Catalog count
 - **WHEN** the seed data is loaded
 - **THEN** each of the 5 default levels has exactly 10 active objectives
+
+### Requirement: Interim validation modes
+Until game scoring, training, tournaments and referrals exist, the seeded automatic objectives that depend on them SHALL use manual modes, so that players can progress through every level. Visits and account creation stay automatic. Each objective returns to its catalog mode when its feature is delivered.
+
+#### Scenario: Score feats are witnessed
+- **WHEN** a player opens "Score 20+ three times" or "Hit 5 triples" before game scoring exists
+- **THEN** it offers a witness request, and each confirmed witness adds one to the counter
+
+#### Scenario: Games, lanes and play time are self-declared
+- **WHEN** a player taps "I did it" on "Play your first game" or "Play 30 minutes"
+- **THEN** the objective completes, within the daily self-declared limit, and play time needs a single claim rather than one per minute
+
+#### Scenario: Training, tournaments, challenges and referrals need staff
+- **WHEN** a player opens "Complete a first training session"
+- **THEN** it says staff validate it, and a staff member completes it from the player's card

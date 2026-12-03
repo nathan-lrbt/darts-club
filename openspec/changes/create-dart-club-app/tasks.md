@@ -15,7 +15,7 @@ Build these tasks first, in this order (the tasks themselves stay in their group
 - **Bookings:** 10.1, 10.3, 10.4
 - **Back-office essentials:** 15.1, 15.2, 15.7
 
-Deferred until after the POC: game scoring (7), training (11), tournaments (12), notifications other than auth emails (13; booking confirmations appear only in the app during the POC), news (14), admin editors (5.4, 8.5, 8.9, 9.4), and the remaining items of groups 3, 4, 6, 8, 9, 10 and 15. Loyalty progress in the POC comes from visits, self-declared and witnessed claims, and staff validation; game-based metrics arrive with group 7.
+Deferred until after the POC: game scoring (7), training (11), tournaments (12), notifications other than auth emails (13; booking confirmations appear only in the app during the POC), news (14), admin editors (5.4, 8.5, 8.9, 9.4), and the remaining items of groups 3, 4, 6, 8, 9, 10 and 15. Loyalty progress in the POC comes from visits, self-declared and witnessed claims, and staff validation; game-based metrics arrive with group 7. Until then, the objectives counted from games, training, tournaments and referrals use interim manual modes (8.11).
 
 Once the tasks above are done:
 
@@ -146,6 +146,8 @@ Once the tasks above are done:
 - [x] 8.8 Mobile: Loyalty tab (dynamic levels, progress bars, locked state, claim and witness actions), home overview with a dynamic total and next objective, celebrations; verify with RNTL tests on seeded data
 - [ ] 8.9 Admin: level and objective editor (add, remove with target choice, reorder, threshold, count, French/English texts, badge upload, mode and metric); verify with Playwright
 - [ ] 8.10 Add the nightly suspicious-activity flagging into `review_items`; verify with pgTAP on fixture data
+- [x] 8.11 Interim POC modes: score feats witnessed; games, lanes and play time self-declared (play time as one claim); training, tournaments, club challenges and referrals validated by staff; verify with pgTAP that only visits and account creation stay automatic and that a player can claim a former game objective
+- [ ] 8.12 Switch the interim objectives back to automatic (with their metrics, kinds and targets from the spec catalog) as groups 7, 11, 12 and task 8.7 deliver their metrics, keeping completions already earned; verify with pgTAP
 
 ## 9. Rewards (spec: loyalty-rewards)
 

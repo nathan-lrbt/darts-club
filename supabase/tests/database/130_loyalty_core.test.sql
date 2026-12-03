@@ -60,8 +60,56 @@ select is((select name ->> 'en' from public.levels where position = 5 and active
 select is((select count(*)::int from public.objectives where title ->> 'en' is null or title ->> 'fr' is null), 0,
   'seed: every objective has French and English titles');
 select results_eq($$ select mode, count(*)::int from public.objectives group by mode order by mode $$,
-  $$ values ('automatic', 45), ('self_declared', 1), ('staff', 1), ('witnessed', 3) $$,
-  'seed: modes from the catalog (1 self-declared, 3 witnessed, 1 staff)');
+  $$ values ('automatic', 7), ('self_declared', 11), ('staff', 12), ('witnessed', 20) $$,
+  'seed: interim POC modes (only visits and account creation are automatic)');
+
+-- The automatic engine is tested on the catalog as seeded. Until game scoring,
+-- training and tournaments exist, most of these objectives use interim manual modes
+-- (migration 20261204170000_poc_objective_modes); this puts them back to automatic.
+update public.objectives o
+set mode = 'automatic', kind = s.kind, target = s.target, metric = s.metric,
+    metric_param = s.param, metric_length = s.len
+from (values
+    (1, 3, 'one_off', 1, 'games_played', null::int, null::int),
+    (1, 4, 'counter', 3, 'rounds_at_least', 20, null),
+    (1, 6, 'counter', 30, 'play_minutes', null, null),
+    (1, 7, 'one_off', 1, 'traditional_lane_played', null, null),
+    (1, 8, 'one_off', 1, 'electronic_lane_played', null, null),
+    (1, 10, 'one_off', 1, 'training_sessions_completed', null, null),
+    (2, 1, 'counter', 5, 'games_played', null, null),
+    (2, 3, 'one_off', 1, 'best_round_at_least', 40, null),
+    (2, 4, 'counter', 3, 'rounds_at_least', 60, null),
+    (2, 5, 'counter', 5, 'triples', null, null),
+    (2, 6, 'counter', 3, 'doubles', null, null),
+    (2, 7, 'counter', 120, 'play_minutes', null, null),
+    (2, 8, 'one_off', 1, 'friend_referred', null, null),
+    (2, 9, 'one_off', 1, 'club_challenge_completed', null, null),
+    (2, 10, 'one_off', 1, 'good_round_streak', 40, 3),
+    (3, 1, 'counter', 20, 'games_played', null, null),
+    (3, 4, 'counter', 10, 'triples', null, null),
+    (3, 5, 'counter', 5, 'doubles', null, null),
+    (3, 6, 'counter', 3, 'rounds_at_least', 60, null),
+    (3, 7, 'one_off', 1, 'both_lane_types_played', null, null),
+    (3, 8, 'one_off', 1, 'tournaments_entered', null, null),
+    (3, 9, 'counter', 5, 'training_sessions_completed', null, null),
+    (3, 10, 'one_off', 1, 'personal_best_beaten', null, null),
+    (4, 1, 'counter', 50, 'games_played', null, null),
+    (4, 4, 'counter', 20, 'triples', null, null),
+    (4, 5, 'counter', 10, 'doubles', null, null),
+    (4, 6, 'counter', 5, 'rounds_at_least', 80, null),
+    (4, 7, 'counter', 3, 'tournaments_entered', null, null),
+    (4, 8, 'one_off', 1, 'tournament_matches_won', null, null),
+    (4, 9, 'counter', 10, 'training_sessions_completed', null, null),
+    (4, 10, 'counter', 2, 'personal_best_beaten', null, null),
+    (5, 1, 'counter', 100, 'games_played', null, null),
+    (5, 4, 'counter', 50, 'triples', null, null),
+    (5, 5, 'counter', 20, 'doubles', null, null),
+    (5, 6, 'counter', 10, 'rounds_at_least', 100, null),
+    (5, 7, 'counter', 10, 'tournaments_entered', null, null),
+    (5, 8, 'one_off', 1, 'tournament_final_reached', null, null),
+    (5, 9, 'counter', 25, 'training_sessions_completed', null, null)
+  ) as s (lvl, pos, kind, target, metric, param, len), public.levels l
+where l.id = o.level_id and l.position = s.lvl and o.position = s.pos;
 
 -- ---------------------------------------------------------------------------
 -- Structure rules (8.1)
