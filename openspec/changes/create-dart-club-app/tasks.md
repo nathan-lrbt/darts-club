@@ -2,9 +2,37 @@
 
 Every task that adds code also adds its tests, and the CI coverage gate (≥ 80% per TypeScript package, plus a test for every database function and policy) must stay green when the task is merged.
 
+## POC milestone: staging demo
+
+Goal: a deployed staging environment showing the core loop end to end. A player signs up (new-device email code), checks in at the bar screen, progresses on loyalty objectives, has a reward redeemed on the staff tablet with a PIN, and books a lane; staff and admin sign in with an authenticator. The POC follows the same rules as the rest of the project: tests, the coverage gate, security checks and deployment through CI.
+
+Build these tasks first, in this order (the tasks themselves stay in their groups below):
+
+- **Foundation:** 1.1–1.14, 1b.1–1b.5, 2.1–2.3
+- **Accounts and security:** 3.1–3.8, 4.0–4.6, 4.8–4.10, 4.12
+- **Venue and check-in:** 5.1–5.3, 6.1–6.3
+- **Loyalty and rewards:** 8.1–8.4, 8.6, 8.8, 9.1, 9.2, 9.5
+- **Bookings:** 10.1, 10.3, 10.4
+- **Back-office essentials:** 15.1, 15.2, 15.7
+
+Deferred until after the POC: game scoring (7), training (11), tournaments (12), notifications other than auth emails (13; booking confirmations appear only in the app during the POC), news (14), admin editors (5.4, 8.5, 8.9, 9.4), and the remaining items of groups 3, 4, 6, 8, 9, 10 and 15. Loyalty progress in the POC comes from visits, self-declared and witnessed claims, and staff validation; game-based metrics arrive with group 7.
+
+Once the tasks above are done:
+
+- [ ] P.1 Configure an EAS `preview` profile pointing to staging and build an installable Android APK (plus an iOS build if the Apple Developer account exists); verify the app installs from the EAS link and signs in against staging
+- [ ] P.2 Run the POC demo on staging:
+  1. a new player signs up and verifies their device
+  2. they check in by scanning the bar screen
+  3. they complete Rookie objectives and level up
+  4. staff redeem the Rookie reward on the enrolled tablet with a PIN
+  5. the player books and cancels a lane, and staff see it in the calendar
+  6. an admin signs in with an authenticator
+
+  Record the run, issues found and follow-ups in `docs/poc-demo.md`.
+
 ## 1. Repository, GitHub and tooling setup
 
-- [ ] 1.1 Initialize git with a `.gitignore` that excludes `projet_bar_flechettes.md`, `.env*` except `.env.example`, Supabase local state, EAS credentials and keystores; verify with `git check-ignore projet_bar_flechettes.md` and `git status` that the file is not tracked
+- [x] 1.1 Initialize git with a `.gitignore` that excludes `projet_bar_flechettes.md`, `.env*` except `.env.example`, Supabase local state, EAS credentials and keystores; verify with `git check-ignore projet_bar_flechettes.md` and `git status` that the file is not tracked
 - [ ] 1.2 Create the pnpm workspace (`apps/mobile`, `apps/admin`, `packages/shared`, `supabase/`) with shared TypeScript, ESLint and Prettier configs; verify `pnpm install && pnpm -r typecheck` succeeds
 - [ ] 1.3 Add `LICENSE` (MIT), `NOTICE` and a README section excluding the 1205 DART CLUB name and brand assets, plus `SECURITY.md` (private reporting, secret rotation procedure), `CODEOWNERS`, and PR/issue templates; verify that GitHub detects the MIT licence on the repository page
 - [ ] 1.4 Scaffold `apps/mobile` (Expo, expo-router, TypeScript, Jest with `jest-expo` and React Native Testing Library) with five placeholder tabs; verify it boots in a development build and `pnpm --filter mobile test` runs
