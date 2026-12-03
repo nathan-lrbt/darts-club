@@ -151,6 +151,31 @@ begin
 end;
 $$;
 
+-- A session opened with an email one-time code (sign-up confirmation or password
+-- reset) has already proved access to the mailbox, like the device code. The Edge
+-- Function calls this when the JWT's amr shows such a sign-in; it verifies the session
+-- and trusts the device.
+create or replace function public.device_email_proof(p_user uuid, p_session uuid, p_label text default null)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  trust_token text := encode(extensions.gen_random_bytes(32), 'hex');
+begin
+  if not app.session_belongs_to(p_user, p_session) then
+    return jsonb_build_object('ok', false, 'error', 'invalid_session');
+  end if;
+  insert into public.verified_sessions (session_id, user_id, method)
+  values (p_session, p_user, 'email_code') on conflict (session_id) do nothing;
+  delete from public.device_codes where session_id = p_session;
+  insert into public.trusted_devices (user_id, token_hash, label)
+  values (p_user, extensions.digest(trust_token, 'sha256'), left(nullif(btrim(p_label), ''), 80));
+  return jsonb_build_object('ok', true, 'trust_token', trust_token);
+end;
+$$;
+
 -- Per-IP limits in the Edge Function use the same counters (the key holds a hash).
 create or replace function public.service_rate_limit(p_key text, p_max int, p_window_seconds int)
 returns boolean
@@ -160,10 +185,12 @@ set search_path = ''
 as $$ select app.rate_limit(p_key, p_max, make_interval(secs => p_window_seconds)) $$;
 
 revoke execute on function
+  public.device_email_proof(uuid, uuid, text),
   public.device_trust_check(uuid, uuid, text), public.device_code_issue(uuid, uuid),
   public.device_code_verify(uuid, uuid, text, text), public.service_rate_limit(text, int, int)
   from public, anon, authenticated;
 grant execute on function
+  public.device_email_proof(uuid, uuid, text),
   public.device_trust_check(uuid, uuid, text), public.device_code_issue(uuid, uuid),
   public.device_code_verify(uuid, uuid, text, text), public.service_rate_limit(text, int, int)
   to service_role;

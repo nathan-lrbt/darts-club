@@ -282,13 +282,18 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // French/English templates with a 6-digit code (entered in the app) and a link.
+      // Copy them to the staging and production projects (task 3.4).
+      "template": {
+        "confirmation": {
+          "subject": "Confirmez votre adresse e-mail / Confirm your email",
+          "content_path": "./supabase/templates/confirmation.html",
+        },
+        "recovery": {
+          "subject": "Réinitialisation du mot de passe / Password reset",
+          "content_path": "./supabase/templates/recovery.html",
+        },
+      },
 
       // Uncomment to customize notification email template
       // "notification": {

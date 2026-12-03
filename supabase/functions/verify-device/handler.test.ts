@@ -121,6 +121,41 @@ Deno.test('trust: an unknown device or missing token is untrusted', async () => 
   assertEquals(calls.filter((c) => c.fn === 'device_trust_check').length, 1);
 });
 
+Deno.test('trust: a session opened with an email code is verified and trusted', async () => {
+  const { deps, calls } = fakeDeps(
+    { getClaims: async () => ({ ...claims, amr: [{ method: 'otp' }] }) },
+    { device_email_proof: { ok: true, trust_token: 'tt' } },
+  );
+  const res = await call(deps, post({ action: 'trust', label: 'Pixel' }));
+  assertEquals([res.status, res.body], [200, { status: 'verified', trustToken: 'tt' }]);
+  assertEquals(calls.at(-1), {
+    fn: 'device_email_proof',
+    args: { p_user: 'user-1', p_session: 'session-1', p_label: 'Pixel' },
+  });
+
+  const refused = fakeDeps(
+    { getClaims: async () => ({ ...claims, amr: [{ method: 'recovery' }] }) },
+    { device_email_proof: { ok: false, error: 'invalid_session' } },
+  );
+  assertEquals((await call(refused.deps, post({ action: 'trust' }))).status, 401);
+  const odd = fakeDeps(
+    { getClaims: async () => ({ ...claims, amr: [{ method: 'otp' }] }) },
+    { device_email_proof: { ok: false, error: 'other' } },
+  );
+  assertEquals((await call(odd.deps, post({ action: 'trust' }))).status, 400);
+});
+
+Deno.test('trust: a password sign-in is not an email proof', async () => {
+  const { deps, calls } = fakeDeps({
+    getClaims: async () => ({ ...claims, amr: [{ method: 'password' }] }),
+  });
+  assertEquals((await call(deps, post({ action: 'trust' }))).body, { status: 'untrusted' });
+  assertEquals(
+    calls.some((c) => c.fn === 'device_email_proof'),
+    false,
+  );
+});
+
 Deno.test('request: refused without a valid CAPTCHA', async () => {
   const { deps, calls } = fakeDeps();
   const res = await call(deps, post({ action: 'request', captchaToken: 'nope' }));

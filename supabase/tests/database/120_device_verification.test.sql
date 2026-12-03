@@ -3,7 +3,7 @@ begin;
 set local role postgres;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(39);
+select plan(43);
 
 create schema tests;
 create function tests.create_user(p_email text, p_lang text default 'fr')
@@ -157,12 +157,26 @@ select is(public.device_code_issue(:'pia', :'s3') ->> 'error', 'invalid_session'
 set local role postgres;
 update public.profiles set status = 'active' where id = :'pia';
 
+-- device_email_proof (session opened with an email one-time code)
+select tests.new_session(:'max') as smax3 \gset
+select tests.as_service();
+select public.device_email_proof(:'max', :'smax3', 'Phone') as proof \gset
+select ok((:'proof'::jsonb ->> 'ok')::boolean and length(:'proof'::jsonb ->> 'trust_token') = 64,
+  'device_email_proof: verifies the session and returns a trust token');
+select is(public.device_email_proof(:'pia', :'smax3') ->> 'error', 'invalid_session', 'only for the session''s owner');
+set local role postgres;
+select is((select method from public.verified_sessions where session_id = :'smax3'), 'email_code',
+  'recorded as an email proof');
+select ok(exists(select 1 from public.trusted_devices where user_id = :'max'
+                 and token_hash = extensions.digest(:'proof'::jsonb ->> 'trust_token', 'sha256')), 'and the device is trusted');
+
 -- Privileges
 select ok((select bool_and(app.random_six_digits() ~ '^[0-9]{6}$') from generate_series(1, 200)),
   'random_six_digits always gives 6 digits, zero-padded');
 select ok(app.session_belongs_to(:'pia', :'s1') and not app.session_belongs_to(:'pia', :'smax'),
   'session_belongs_to matches the session to its owner');
-select ok(not has_function_privilege('authenticated', 'public.device_code_verify(uuid, uuid, text, text)', 'execute')
+select ok(not has_function_privilege('authenticated', 'public.device_email_proof(uuid, uuid, text)', 'execute')
+      and not has_function_privilege('authenticated', 'public.device_code_verify(uuid, uuid, text, text)', 'execute')
       and not has_function_privilege('authenticated', 'public.device_code_issue(uuid, uuid)', 'execute')
       and not has_function_privilege('authenticated', 'public.device_trust_check(uuid, uuid, text)', 'execute')
       and not has_function_privilege('anon', 'public.service_rate_limit(text, int, int)', 'execute'),

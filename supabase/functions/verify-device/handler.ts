@@ -2,7 +2,8 @@
  * verify-device: second step of a player's sign-in on a new device (tasks 4.2/4.3;
  * account-security "Player new-device email verification"; design decision 17).
  *
- * POST { action: 'trust', token }            -> trusted-device fast path
+ * POST { action: 'trust', token?, label? }  -> trusted-device fast path; a session
+ *                                              opened with an email code also passes
  * POST { action: 'request', captchaToken }   -> emails a 6-digit code
  * POST { action: 'verify', code, label? }    -> checks it, returns a trust token
  *
@@ -17,7 +18,11 @@ export interface Claims {
   sub: string;
   session_id: string;
   aal?: string;
+  amr?: { method: string; timestamp?: number }[];
 }
+
+/** Sign-in methods that already proved access to the mailbox (email one-time codes and links). */
+const EMAIL_PROOF_METHODS = new Set(['otp', 'recovery', 'magiclink', 'email/signup']);
 
 export interface Deps {
   getClaims(jwt: string): Promise<Claims | null>;
@@ -101,6 +106,14 @@ export function createHandler(deps: Deps): (req: Request) => Promise<Response> {
 
       switch (body.action) {
         case 'trust': {
+          if (claims.amr?.some((m) => EMAIL_PROOF_METHODS.has(m.method))) {
+            const proof = (await deps.rpc('device_email_proof', {
+              ...ids,
+              p_label: str(body.label, 80) ?? null,
+            })) as { ok: boolean; trust_token?: string; error?: string };
+            if (proof.ok) return json(200, { status: 'verified', trustToken: proof.trust_token });
+            return json(ERROR_STATUS[proof.error!] ?? 400, { error: proof.error });
+          }
           const token = str(body.token, 128);
           if (!token) return json(200, { status: 'untrusted' });
           const trusted = await deps.rpc('device_trust_check', { ...ids, p_token: token });
