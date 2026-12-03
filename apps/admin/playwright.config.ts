@@ -1,0 +1,59 @@
+import { execSync } from 'node:child_process';
+import path from 'node:path';
+import { defineConfig, devices } from '@playwright/test';
+
+/**
+ * End-to-end tests of the back-office against the local Supabase stack
+ * (`pnpm exec supabase start`). The local stack's URL and keys are read from
+ * `supabase status`; they are local development values, never real secrets.
+ */
+function localSupabase(): Record<string, string> {
+  if (process.env.API_URL && process.env.PUBLISHABLE_KEY && process.env.SECRET_KEY) {
+    return {
+      API_URL: process.env.API_URL,
+      PUBLISHABLE_KEY: process.env.PUBLISHABLE_KEY,
+      SECRET_KEY: process.env.SECRET_KEY,
+    };
+  }
+  const out = execSync('pnpm exec supabase status -o env', {
+    cwd: path.join(__dirname, '../..'),
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'ignore'],
+  });
+  const env: Record<string, string> = {};
+  for (const line of out.split('\n')) {
+    const match = /^(API_URL|PUBLISHABLE_KEY|SECRET_KEY)="?([^"]*)"?$/.exec(line.trim());
+    if (match) env[match[1]!] = match[2]!;
+  }
+  return env;
+}
+
+const supabase = localSupabase();
+Object.assign(process.env, supabase);
+const PORT = 3100;
+
+export default defineConfig({
+  testDir: './e2e',
+  fullyParallel: false,
+  workers: 1,
+  forbidOnly: Boolean(process.env.CI),
+  retries: process.env.CI ? 1 : 0,
+  reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
+  use: {
+    baseURL: `http://localhost:${PORT}`,
+    trace: 'retain-on-failure',
+    locale: 'fr-CH',
+    timezoneId: 'Europe/Zurich',
+  },
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  webServer: {
+    command: `pnpm build && pnpm start -p ${PORT}`,
+    url: `http://localhost:${PORT}/api/health`,
+    reuseExistingServer: !process.env.CI,
+    timeout: 300_000,
+    env: {
+      SUPABASE_URL: supabase.API_URL ?? '',
+      SUPABASE_PUBLISHABLE_KEY: supabase.PUBLISHABLE_KEY ?? '',
+    },
+  },
+});

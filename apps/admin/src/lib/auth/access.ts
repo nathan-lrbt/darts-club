@@ -1,6 +1,7 @@
 import 'server-only';
 import { cache } from 'react';
 import { redirect } from 'next/navigation';
+import { connection } from 'next/server';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { accessFor, pathFor, type AccessState, type SessionClaims } from './rules';
 
@@ -10,6 +11,9 @@ import { accessFor, pathFor, type AccessState, type SessionClaims } from './rule
  * claims are verified by Supabase (getClaims), never read unverified from a cookie.
  */
 export const getAccess = cache(async (): Promise<AccessState> => {
+  // Per-request only: the Supabase client reads the clock (token expiry), which Next.js
+  // refuses while prefetching a page ahead of time.
+  await connection();
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase.auth.getClaims();
   const claims = (data?.claims ?? null) as SessionClaims | null;
@@ -50,6 +54,7 @@ export interface FactorSummary {
 
 /** The signed-in user's verified authenticators. */
 export async function myFactors(): Promise<FactorSummary[]> {
+  await connection();
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase.auth.mfa.listFactors();
   return (data?.totp ?? []).map((f) => ({

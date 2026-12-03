@@ -89,7 +89,7 @@ Once the tasks above are done:
 - [x] 3.6 Mobile: sign-up (terms/privacy), sign-in, verify-email gate, forgot password, secure-store session; verify with RNTL tests for the forms and flows, plus a manual run on device
 - [ ] 3.7 Mobile: profile screen and editing (nickname, avatar to Storage, phone, language, email change); verify with RNTL tests and that the language switch re-renders
 - [x] 3.8 Add the `player_qr_token()` and `verify_player_token()` RPCs (HMAC with a Vault secret, 120 s validity), plus the "My QR" modal with auto-refresh; verify with pgTAP (valid, expired, tampered) and an RNTL test of the refresh timer
-- [ ] 3.9 Add a data-export Edge Function (JSON in private Storage with a signed link) and an account-deletion RPC with an anonymization job ("Former player"); verify with tests that no personal fields remain after deletion
+- [ ] 3.9 Add a data-export Edge Function (JSON in private Storage with a signed link) and an account-deletion RPC (requires the 5-minute re-authentication, `app.require_recent_auth()`) with an anonymization job ("Former player"); verify with tests that no personal fields remain after deletion
 - [ ] 3.10 Implement account suspension, enforced in the RPCs and at sign-in; verify with pgTAP that a suspended user cannot book, check in or sign in
 
 ## 4. Account security (spec: account-security)
@@ -99,12 +99,12 @@ Once the tasks above are done:
 - [x] 4.2 Build the `verify-device` Edge Function: Turnstile check, trusted-token fast path, 6-digit email code via Brevo (10 minutes, 5 attempts), session verification, issuing a new 90-day trust token, rate limits per user and per IP; verify with Deno tests for each branch
 - [ ] 4.3 Mobile: new-device code screen, trust-token storage in secure-store, "sign out of all devices"; optional TOTP enrollment, challenge and removal for players; verify with RNTL tests and on device (new device, known device, TOTP player)
 - [ ] 4.4 Enable Turnstile CAPTCHA in Supabase Auth and render the widget for sign-up, sign-in and reset in the mobile app (WebView) and the admin app; verify that a request without a token is rejected on staging
-- [ ] 4.5 Admin: enforce TOTP enrollment and the challenge for staff/admin (`aal2` middleware), backup factor enrollment, 12-hour idle check; verify with Playwright (no factor leads to enrollment, wrong code refused, idle session expired)
-- [ ] 4.6 Add re-authentication checks (password plus OTP/TOTP within 5 minutes) for deletion, email/password change, factor changes, role changes, factor resets and device enrollment; verify with pgTAP/Deno tests (stale session refused)
-- [ ] 4.7 Add the `admin_reset_factors` RPC and an Edge Function (Admin API: delete factors, global sign-out, audit), plus `docs/security/break-glass.md`; verify with tests and a dry run on staging
+- [x] 4.5 Admin: enforce TOTP enrollment and the challenge for staff/admin (`aal2` middleware), backup factor enrollment, 12-hour idle check; verify with Playwright (no factor leads to enrollment, wrong code refused, idle session expired)
+- [x] 4.6 Add re-authentication checks (password plus OTP/TOTP within 5 minutes) for deletion, email/password change, factor changes, role changes, factor resets and device enrollment; verify with pgTAP/Deno tests (stale session refused)
+- [ ] 4.7 Add the `admin_reset_factors` RPC (requires the 5-minute re-authentication, `app.require_recent_auth()`) and an Edge Function (Admin API: delete factors, global sign-out, audit), plus `docs/security/break-glass.md`; verify with tests and a dry run on staging
 - [ ] 4.8 Add the staff PINs: an RPC to set a PIN from an `aal2` session (bcrypt hash, trivial-PIN denylist), the `pin_attempts` lockout (5 per member, 15 minutes; 20 per device per hour suspends the device), and admin notification; verify with pgTAP
 - [ ] 4.9 Add staff-device enrollment and revocation:
-  - `staff_devices` table and admin RPCs (re-authentication required)
+  - `staff_devices` table and admin RPCs (require the 5-minute re-authentication, `app.require_recent_auth()`)
   - HttpOnly device cookie on the `/device` route group
   - server-action allowlist with an internal HMAC header checked in SQL
 
@@ -192,7 +192,7 @@ Once the tasks above are done:
 
 ## 15. Admin console (spec: admin-console)
 
-- [ ] 15.1 Admin: role-based navigation (personal `aal2` sessions only for admin pages); verify with Playwright that a player is refused and staff cannot open the settings
+- [x] 15.1 Admin: role-based navigation (personal `aal2` sessions only for admin pages); verify with Playwright that a player is refused and staff cannot open the settings
 - [ ] 15.2 Admin: scan-first screen and player card (personal and staff-device modes); verify with Playwright using an injected token, and manually on a phone
 - [ ] 15.3 Admin: member search and detail, role management, factor reset, suspension, birthdate correction, restriction lift, device list; verify with Playwright
 - [ ] 15.4 Admin: review queue with actions; verify with pgTAP for the cascade and Playwright for the UI

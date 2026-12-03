@@ -7,3 +7,7 @@ dist
 build
 supabase/.temp
 openspec
+next-env.d.ts
+test-results
+playwright-report
+blob-report
