@@ -1,0 +1,20 @@
+{
+  "app": {
+    "name": "1205 DART CLUB",
+    "tagline": "PLAY. PROGRESS. COMPETE."
+  },
+  "tabs": {
+    "home": "Accueil",
+    "book": "Réserver",
+    "loyalty": "Fidélité",
+    "training": "Entraînement",
+    "account": "Mon compte"
+  },
+  "common": {
+    "loading": "Chargement…",
+    "error": "Une erreur est survenue. Réessaie dans un instant.",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "confirm": "Confirmer"
+  }
+}

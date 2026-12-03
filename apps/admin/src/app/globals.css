@@ -1,0 +1,15 @@
+@import 'tailwindcss';
+
+/* Brand tokens, mirrored from @dartclub/shared/theme. */
+@theme {
+  --color-black: #0b0b0c;
+  --color-ink: #16181a;
+  --color-bottle-green: #0f3d2e;
+  --color-bottle-green-light: #1c5a45;
+  --color-gold: #c9a24a;
+  --color-gold-light: #e2c57f;
+  --color-cream: #f4eedf;
+  --color-burgundy: #6b1e2b;
+  --font-sans: ui-sans-serif, system-ui, sans-serif;
+  --font-serif: ui-serif, Georgia, serif;
+}

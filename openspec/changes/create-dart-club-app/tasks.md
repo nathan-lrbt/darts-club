@@ -33,35 +33,35 @@ Once the tasks above are done:
 ## 1. Repository, GitHub and tooling setup
 
 - [x] 1.1 Initialize git with a `.gitignore` that excludes `projet_bar_flechettes.md`, `.env*` except `.env.example`, Supabase local state, EAS credentials and keystores; verify with `git check-ignore projet_bar_flechettes.md` and `git status` that the file is not tracked
-- [ ] 1.2 Create the pnpm workspace (`apps/mobile`, `apps/admin`, `packages/shared`, `supabase/`) with shared TypeScript, ESLint and Prettier configs; verify `pnpm install && pnpm -r typecheck` succeeds
+- [x] 1.2 Create the pnpm workspace (`apps/mobile`, `apps/admin`, `packages/shared`, `supabase/`) with shared TypeScript, ESLint and Prettier configs; verify `pnpm install && pnpm -r typecheck` succeeds
 - [ ] 1.3 Add `LICENSE` (MIT), `NOTICE` and a README section excluding the 1205 DART CLUB name and brand assets, plus `SECURITY.md` (private reporting, secret rotation procedure), `CODEOWNERS`, and PR/issue templates; verify that GitHub detects the MIT licence on the repository page
 - [ ] 1.4 Scaffold `apps/mobile` (Expo, expo-router, TypeScript, Jest with `jest-expo` and React Native Testing Library) with five placeholder tabs; verify it boots in a development build and `pnpm --filter mobile test` runs
-- [ ] 1.5 Scaffold `apps/admin` (Next.js App Router, Tailwind, shadcn/ui, Vitest with Testing Library) with a placeholder layout; verify that `pnpm --filter admin build` and `test` succeed
-- [ ] 1.6 Set up `packages/shared` with Vitest, i18next catalogs (`fr`, `en`) and theme tokens (black, bottle green, gold); verify `pnpm --filter shared test` runs
-- [ ] 1.7 Initialize the Supabase CLI project with a pgTAP test folder; verify that `supabase start` and `supabase test db` run locally
-- [ ] 1.8 Configure coverage thresholds of 80% (lines, branches, functions, statements) in each package's config file, with documented exclusions; verify that the test command fails when a deliberately uncovered file is added, then remove the file
-- [ ] 1.9 Write `scripts/check-db-test-coverage.ts`, which lists the public/app schema functions and RLS policies and fails if any is not referenced by a pgTAP file; verify with a dummy untested function that it fails
-- [ ] 1.10 Add the GitHub Actions CI workflows:
+- [x] 1.5 Scaffold `apps/admin` (Next.js App Router, Tailwind, shadcn/ui, Vitest with Testing Library) with a placeholder layout; verify that `pnpm --filter admin build` and `test` succeed
+- [x] 1.6 Set up `packages/shared` with Vitest, i18next catalogs (`fr`, `en`) and theme tokens (black, bottle green, gold); verify `pnpm --filter shared test` runs
+- [x] 1.7 Initialize the Supabase CLI project with a pgTAP test folder; verify that `supabase start` and `supabase test db` run locally
+- [x] 1.8 Configure coverage thresholds of 80% (lines, branches, functions, statements) in each package's config file, with documented exclusions; verify that the test command fails when a deliberately uncovered file is added, then remove the file
+- [x] 1.9 Write `scripts/check-db-test-coverage.ts`, which lists the public/app schema functions and RLS policies and fails if any is not referenced by a pgTAP file; verify with a dummy untested function that it fails
+- [x] 1.10 Add the GitHub Actions CI workflows:
   - CI: lint, typecheck, coverage per package, pgTAP, DB test coverage check, gitleaks, dependency review
   - CodeQL (JavaScript/TypeScript and Actions)
   - hardening: `permissions: read-all`, actions pinned by SHA, no `pull_request_target`
 
   Verify a pull request shows all checks and the coverage summary.
-- [ ] 1.11 Publish the public GitHub repository and configure it:
+- [x] 1.11 Publish the public GitHub repository and configure it:
   - ruleset on `main`: pull requests only, required checks, linear history, no force-push or deletion
   - secret scanning with push protection and private vulnerability reporting
   - Dependabot alerts and weekly updates for npm and Actions
   - environments `staging` and `production`, with a required reviewer on production
 
   Verify that a push of a test secret is blocked and a direct push to `main` is refused.
-- [ ] 1.12 Set up `packages/shared/logging` (JSON logger, request IDs, redaction of the key denylist and email/JWT/URL-query patterns); verify with Vitest that every sensitive field and pattern is redacted
+- [x] 1.12 Set up `packages/shared/logging` (JSON logger, request IDs, redaction of the key denylist and email/JWT/URL-query patterns); verify with Vitest that every sensitive field and pattern is redacted
 - [ ] 1.13 Create the Sentry organization in the EU region with projects for mobile, admin and functions. Configure `sendDefaultPii: false`, IP storage off, `beforeSend`/`beforeBreadcrumb` redaction, release/environment tags, 10% tracing, EAS source-map upload, and alert rules (new issue, error spike); verify with a test error per app that it arrives without personal data
 - [ ] 1.14 Write `README.md`: local setup, environments, required secrets (names only), release commands, coverage and security rules for contributors; verify that a clean clone can follow it to a running local stack
 
 ## 1b. VPS hosting (design decision 25)
 
-- [ ] 1b.1 Write `apps/admin/Dockerfile` (multi-stage, standalone, non-root) and `deploy/compose.yaml` (Caddy and admin, internal network, read-only, dropped capabilities, healthcheck, log rotation); verify that `docker compose up` serves the admin app over HTTPS locally with Caddy's internal CA
-- [ ] 1b.2 Add CI jobs for hadolint, a Trivy image scan (fail on fixable HIGH/CRITICAL), and pushing the image to GHCR tagged with the SHA, plus Dependabot for Docker base images; verify that a deliberately vulnerable base image fails the scan
+- [x] 1b.1 Write `apps/admin/Dockerfile` (multi-stage, standalone, non-root) and `deploy/compose.yaml` (Caddy and admin, internal network, read-only, dropped capabilities, healthcheck, log rotation); verify that `docker compose up` serves the admin app over HTTPS locally with Caddy's internal CA
+- [x] 1b.2 Add CI jobs for hadolint, a Trivy image scan (fail on fixable HIGH/CRITICAL), and pushing the image to GHCR tagged with the SHA, plus Dependabot for Docker base images; verify that a deliberately vulnerable base image fails the scan
 - [ ] 1b.3 Write `deploy/bootstrap.sh` and `docs/ops/vps.md`:
   - deploy user and SSH keys only, no root login
   - ufw with 22/80/443, fail2ban
@@ -75,17 +75,17 @@ Once the tasks above are done:
 
 ## 2. Localization and shared helpers
 
-- [ ] 2.1 Implement the date/time helpers in `packages/shared` (Europe/Zurich, `visit_day` past midnight, DST) and the `CHF 1'234.50` formatter; verify with Vitest cases around midnight and both DST changes
-- [ ] 2.2 Implement the `{fr, en}` content type, a `t()` fallback helper and a language-detection rule (French default, English when the device is English); verify with Vitest
-- [ ] 2.3 Add the SQL `t(jsonb, lang)` helper and a CHECK constraint helper requiring `fr`; verify with pgTAP
+- [x] 2.1 Implement the date/time helpers in `packages/shared` (Europe/Zurich, `visit_day` past midnight, DST) and the `CHF 1'234.50` formatter; verify with Vitest cases around midnight and both DST changes
+- [x] 2.2 Implement the `{fr, en}` content type, a `t()` fallback helper and a language-detection rule (French default, English when the device is English); verify with Vitest
+- [x] 2.3 Add the SQL `t(jsonb, lang)` helper and a CHECK constraint helper requiring `fr`; verify with pgTAP
 
 ## 3. Accounts and access control (specs: user-accounts, access-control)
 
-- [ ] 3.1 Migration: a `profiles` table (names, nickname, avatar, birthdate, phone, language, role, status, accepted terms versions) created by a trigger on `auth.users`; verify the schema with pgTAP
-- [ ] 3.2 Add the SQL helpers `is_staff()`, `is_admin()` (role plus `aal2`) and `session_verified()`, the Custom Access Token hook (role and status claims), and a trigger protecting the last admin; verify with pgTAP (claims present, `aal1` staff refused, last-admin demotion refused)
-- [ ] 3.3 Add the RLS on profiles: owner reads and writes when the session is verified, staff/admin read, other players see nicknames only; verify with pgTAP for each role and for unverified sessions
+- [x] 3.1 Migration: a `profiles` table (names, nickname, avatar, birthdate, phone, language, role, status, accepted terms versions) created by a trigger on `auth.users`; verify the schema with pgTAP
+- [x] 3.2 Add the SQL helpers `is_staff()`, `is_admin()` (role plus `aal2`) and `session_verified()`, the Custom Access Token hook (role and status claims), and a trigger protecting the last admin; verify with pgTAP (claims present, `aal1` staff refused, last-admin demotion refused)
+- [x] 3.3 Add the RLS on profiles: owner reads and writes when the session is verified, staff/admin read, other players see nicknames only; verify with pgTAP for each role and for unverified sessions
 - [ ] 3.4 Configure Supabase Auth on staging: email/password, required verification, minimum 10 characters, leaked-password protection, French and English templates, Brevo SMTP with the verified sender, TOTP MFA enabled, 30-day inactivity timeout, redirect allow-list (staging and production subdomains, `dartclub1205://`, local); verify sign-up, verification and reset with a real inbox
-- [ ] 3.5 Add a sign-up trigger/RPC enforcing the minimum account age from settings and blocking players from editing their birthdate; verify with pgTAP (age 15 refused, 16 accepted, edit refused)
+- [x] 3.5 Add a sign-up trigger/RPC enforcing the minimum account age from settings and blocking players from editing their birthdate; verify with pgTAP (age 15 refused, 16 accepted, edit refused)
 - [ ] 3.6 Mobile: sign-up (terms/privacy), sign-in, verify-email gate, forgot password, secure-store session; verify with RNTL tests for the forms and flows, plus a manual run on device
 - [ ] 3.7 Mobile: profile screen and editing (nickname, avatar to Storage, phone, language, email change); verify with RNTL tests and that the language switch re-renders
 - [ ] 3.8 Add the `player_qr_token()` and `verify_player_token()` RPCs (HMAC with a Vault secret, 120 s validity), plus the "My QR" modal with auto-refresh; verify with pgTAP (valid, expired, tampered) and an RNTL test of the refresh timer
@@ -94,8 +94,8 @@ Once the tasks above are done:
 
 ## 4. Account security (spec: account-security)
 
-- [ ] 4.0 Migration: `audit` schema, `audit.write()` with business/security category, INSERT-only privileges and an update/delete-blocking trigger, hash chain with an advisory lock, `audit.verify_chain()`, retention job (1 year / 2 years) with checkpoints, admin read RPC; verify with pgTAP (update/delete refused even for admin, chain valid, tampering detected, retention keeps the chain verifiable, player/staff read refused)
-- [ ] 4.1 Migration: `trusted_devices` (hashed token, expiry), `verified_sessions`, `device_codes` (hashed code, expiry, attempts), `rate_limits`, plus a `rate_limit()` helper writing security events to the audit log; verify with pgTAP (window counting, rejection, audit row)
+- [x] 4.0 Migration: `audit` schema, `audit.write()` with business/security category, INSERT-only privileges and an update/delete-blocking trigger, hash chain with an advisory lock, `audit.verify_chain()`, retention job (1 year / 2 years) with checkpoints, admin read RPC; verify with pgTAP (update/delete refused even for admin, chain valid, tampering detected, retention keeps the chain verifiable, player/staff read refused)
+- [x] 4.1 Migration: `trusted_devices` (hashed token, expiry), `verified_sessions`, `device_codes` (hashed code, expiry, attempts), `rate_limits`, plus a `rate_limit()` helper writing security events to the audit log; verify with pgTAP (window counting, rejection, audit row)
 - [ ] 4.2 Build the `verify-device` Edge Function: Turnstile check, trusted-token fast path, 6-digit email code via Brevo (10 minutes, 5 attempts), session verification, issuing a new 90-day trust token, rate limits per user and per IP; verify with Deno tests for each branch
 - [ ] 4.3 Mobile: new-device code screen, trust-token storage in secure-store, "sign out of all devices"; optional TOTP enrollment, challenge and removal for players; verify with RNTL tests and on device (new device, known device, TOTP player)
 - [ ] 4.4 Enable Turnstile CAPTCHA in Supabase Auth and render the widget for sign-up, sign-in and reset in the mobile app (WebView) and the admin app; verify that a request without a token is rejected on staging
@@ -115,9 +115,9 @@ Once the tasks above are done:
 
 ## 5. Venue configuration (spec: venue-configuration)
 
-- [ ] 5.1 Migration: `resources`, `opening_hours`, `opening_exceptions` and a typed `settings` table with defaults and validation, all audited through `audit.write`; verify with pgTAP (invalid setting rejected, audit row written)
-- [ ] 5.2 Seed 7 electronic lanes, 3 traditional lanes, 6 tables, default opening hours and every default parameter; verify with a seed test that counts resources and settings
-- [ ] 5.3 Add the SQL helpers `opening_window(day)` and `is_open(ts)` (closing after midnight, exceptions); verify with pgTAP (17:00–02:00, closed day)
+- [x] 5.1 Migration: `resources`, `opening_hours`, `opening_exceptions` and a typed `settings` table with defaults and validation, all audited through `audit.write`; verify with pgTAP (invalid setting rejected, audit row written)
+- [x] 5.2 Seed 7 electronic lanes, 3 traditional lanes, 6 tables, default opening hours and every default parameter; verify with a seed test that counts resources and settings
+- [x] 5.3 Add the SQL helpers `opening_window(day)` and `is_open(ts)` (closing after midnight, exceptions); verify with pgTAP (17:00–02:00, closed day)
 - [ ] 5.4 Admin: settings, resources and opening-hours pages (admins only); verify with Playwright that editing a parameter creates an audit entry
 
 ## 6. Check-in (spec: venue-check-in)
