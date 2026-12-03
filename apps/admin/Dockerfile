@@ -34,16 +34,23 @@ ENV NODE_ENV=production \
 ARG APP_VERSION=dev
 ENV APP_VERSION=${APP_VERSION}
 
-# Standalone server, traced from the monorepo root, plus static assets.
-COPY --from=build --chown=node:node /repo/apps/admin/.next/standalone ./
-COPY --from=build --chown=node:node /repo/apps/admin/.next/static ./apps/admin/.next/static
-COPY --from=build --chown=node:node /repo/apps/admin/public ./apps/admin/public
+# Patch OS packages, and remove npm/corepack/yarn: the server only needs node, and
+# fewer tools means a smaller attack surface (and no vulnerable bundled npm deps).
+# hadolint ignore=DL3018
+RUN apk upgrade --no-cache \
+ && rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx \
+           /usr/local/bin/corepack /opt/yarn* /usr/local/bin/yarn /usr/local/bin/yarnpkg
 
-# Run as the unprivileged "node" user that ships with the image.
-USER node
+# Standalone server, traced from the monorepo root, plus static assets.
+COPY --from=build --chown=1000:1000 /repo/apps/admin/.next/standalone ./
+COPY --from=build --chown=1000:1000 /repo/apps/admin/.next/static ./apps/admin/.next/static
+COPY --from=build --chown=1000:1000 /repo/apps/admin/public ./apps/admin/public
+
+# Run as the unprivileged "node" user (uid 1000) that ships with the image.
+USER 1000:1000
 EXPOSE 3000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-  CMD node -e "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+  CMD ["node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
 
 CMD ["node", "apps/admin/server.js"]
