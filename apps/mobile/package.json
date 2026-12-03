@@ -29,6 +29,7 @@
     "@types/jest": "30.0.0",
     "@types/node": "^24.19.4",
     "@types/react": "~19.3.0",
+    "expo-doctor": "1.20.6",
     "jest": "~30.5.2",
     "jest-expo": "~58.0.16",
     "typescript": "~6.0.3"
@@ -40,7 +41,8 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "test": "jest",
-    "test:coverage": "jest --coverage"
+    "test:coverage": "jest --coverage",
+    "check:expo": "expo-doctor"
   },
   "private": true,
   "jest": {

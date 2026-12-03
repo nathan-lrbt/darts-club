@@ -8,6 +8,26 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # Versions pinned by the Expo SDK move together with it (`npx expo install --fix`
+      # during an SDK upgrade); a lone bump breaks the app at runtime (React and the
+      # React Native renderer must match exactly). React stays the same in both apps.
+      # Security alerts still report vulnerabilities in these packages.
+      - dependency-name: 'react'
+      - dependency-name: 'react-dom'
+      - dependency-name: '@types/react'
+      - dependency-name: 'react-native'
+      - dependency-name: 'react-native-*'
+      - dependency-name: '@react-native/*'
+      - dependency-name: '@react-native-community/*'
+      - dependency-name: 'expo'
+      - dependency-name: 'expo-*'
+      - dependency-name: '@expo/*'
+      - dependency-name: 'jest-expo'
+      - dependency-name: '@sentry/react-native'
+      # The runtime is Node 24 (.nvmrc): its types stay on 24.x.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule:
