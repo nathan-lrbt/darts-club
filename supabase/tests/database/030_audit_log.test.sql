@@ -1,6 +1,6 @@
 -- Append-only, hash-chained audit log (task 4.0).
 begin;
-select plan(42);
+select plan(43);
 
 -- ---------------------------------------------------------------------------
 -- Helpers (rolled back with the transaction)
@@ -54,30 +54,32 @@ select results_eq($$ select count(*)::int from cron.job where jobname in ('audit
   array[2], 'retention and verification are scheduled nightly');
 
 -- ---------------------------------------------------------------------------
--- Retention (run first, on a clean log, with back-dated entries)
+-- Retention (run first). Other migrations may already have written entries, so
+-- the job is run with a future "now" instead of back-dating entries.
 -- ---------------------------------------------------------------------------
-insert into audit.entries (category, event, occurred_at) values
-  ('business', 'old.one', now() - interval '13 months'),
-  ('business', 'old.two', now() - interval '13 months' + interval '1 day'),
-  ('security', 'old.sec_one', now() - interval '26 months'),
-  ('security', 'old.sec_two', now() - interval '25 months');
 select audit.write('recent.business', :'ada', null, null, null, '{"k":1}', 'business');
-insert into audit.entries (category, event, occurred_at) values ('security', 'kept.sec', now() - interval '18 months');
+select audit.write('recent.security', :'ada', null, null, null, null, 'security');
+select count(*) as n_business from audit.entries where category = 'business' \gset
+select max(seq) as last_business from audit.entries where category = 'business' \gset
 
-select results_eq($$ select category, deleted from audit.apply_retention() order by 1 $$,
-  $$ values ('business'::text, 2::bigint), ('security'::text, 2::bigint) $$,
-  'apply_retention deletes business entries after 1 year and security entries after 2 years');
-select results_eq($$ select event from audit.entries order by id $$,
-  $$ values ('recent.business'::text), ('kept.sec'::text) $$,
-  'recent entries and an 18-month-old security event are kept');
-select results_eq($$ select category, through_seq, deleted_count from audit.checkpoints order by category $$,
-  $$ values ('business'::text, 2::bigint, 2::bigint), ('security'::text, 2::bigint, 2::bigint) $$,
-  'retention records a checkpoint per chain');
+select results_eq($$ select category, deleted from audit.apply_retention(now() + interval '13 months') order by 1 $$,
+  format($$ values ('business'::text, %s::bigint), ('security'::text, 0::bigint) $$, :n_business),
+  'apply_retention deletes business entries older than 1 year, keeps 13-month-old security events');
+select results_eq($$ select count(*)::int from audit.entries where event = 'recent.security' $$, array[1],
+  'the security event is still present');
+select results_eq($$ select category, through_seq from audit.checkpoints $$,
+  format($$ values ('business'::text, %s::bigint) $$, :last_business),
+  'retention records a checkpoint with the last deleted entry');
 select ok((select bool_and(valid) from audit.verify_chain()), 'verify_chain: the chain stays verifiable after retention');
-select results_eq($$ select category, deleted from audit.apply_retention() order by 1 $$,
+select results_eq($$ select category, deleted from audit.apply_retention(now() + interval '13 months') order by 1 $$,
   $$ values ('business'::text, 0::bigint), ('security'::text, 0::bigint) $$,
-  'a second retention run deletes nothing');
-select results_eq('select count(*)::int from audit.checkpoints', array[2], 'and adds no checkpoint');
+  'a second run deletes nothing');
+select results_eq('select count(*)::int from audit.checkpoints', array[1], 'and adds no checkpoint');
+
+-- An out-of-order (back-dated) entry after a recent one is never deleted early.
+insert into audit.entries (category, event, occurred_at) values ('security', 'backdated.sec', now() - interval '3 years');
+select results_eq($$ select deleted from audit.apply_retention(now()) where category = 'security' $$,
+  array[0::bigint], 'retention stops at the first entry still within its retention period');
 
 -- ---------------------------------------------------------------------------
 -- Writing and chaining (audit.write, audit.chain_entry)
@@ -90,9 +92,9 @@ select results_eq(format('select category, event, actor_id::text, target from au
   format($$ values ('business'::text, 'booking.cancelled'::text, %L::text, 'booking:42'::text) $$, :'sam'),
   'audit.write stores the entry with business as the default category');
 select is((select prev_hash from audit.entries where id = :b1),
-  (select hash from audit.entries where event = 'recent.business'),
-  'chain_entry links a new entry to the head of its chain');
-select is((select seq from audit.entries where id = :b1), 4::bigint, 'seq continues the chain after the checkpoint');
+  (select last_hash from audit.checkpoints where category = 'business'),
+  'chain_entry links the first entry of an emptied chain to the checkpoint');
+select is((select seq from audit.entries where id = :b1), (:last_business + 1)::bigint, 'seq continues the chain after the checkpoint');
 select is((select prev_hash from audit.entries where id = :s2), (select hash from audit.entries where id = :s1),
   'the security chain is linked separately');
 select is((select hash from audit.entries e where id = :s1), (select audit.entry_hash(e) from audit.entries e where id = :s1),

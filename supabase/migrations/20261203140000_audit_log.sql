@@ -261,10 +261,15 @@ begin
     keep := case cat when 'business' then interval '1 year' else interval '2 years' end;
     perform pg_advisory_xact_lock(hashtext('audit.chain:' || cat));
 
-    -- Entries are time-ordered within a chain, so expired ones form its oldest part.
+    -- Delete only the oldest, contiguous run of expired entries: stop at the first
+    -- entry still within its retention period, so nothing unexpired is ever removed.
     select x.seq, x.hash into last_e
     from audit.entries x
-    where x.category = cat and x.occurred_at < p_now - keep
+    where x.category = cat
+      and x.occurred_at < p_now - keep
+      and x.seq < coalesce((select min(y.seq) from audit.entries y
+                            where y.category = cat and y.occurred_at >= p_now - keep),
+                           9223372036854775807)
     order by x.seq desc limit 1;
 
     category := cat; deleted := 0;
