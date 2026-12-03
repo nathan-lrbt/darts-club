@@ -54,7 +54,7 @@ export default function ConfirmEmailScreen() {
     try {
       await confirmSignUp(email, code);
     } catch (error) {
-      // The link in the same email uses up the code: the address may already be confirmed.
+      // An expired code may also mean the address was already confirmed: offer sign-in.
       const expired = (error as { code?: string }).code === 'otp_expired';
       setMessage({
         text: expired ? { key: 'auth.errors.confirmCodeExpired' } : authErrorMessage(error),

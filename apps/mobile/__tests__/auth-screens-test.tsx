@@ -174,9 +174,7 @@ describe('confirm email', () => {
     await render(<ConfirmEmail />);
     await type('Code à 6 chiffres', '123456');
     await press('Confirmer');
-    expect(
-      screen.getByText(/Si vous avez déjà ouvert le lien de l'e-mail, votre adresse est confirmée/),
-    ).toBeTruthy();
+    expect(screen.getByText(/connectez-vous si votre adresse est déjà confirmée/)).toBeTruthy();
     await press('Déjà un compte ? Se connecter');
     expect(mockRouter.replace).toHaveBeenCalledWith('/sign-in');
   });

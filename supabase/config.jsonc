@@ -282,7 +282,8 @@
       //   "sender_name": "Admin"
       // },
 
-      // French/English templates with a 6-digit code (entered in the app) and a link.
+      // French/English templates with a 6-digit code entered in the app (no link: links
+      // used up the code and led to the back-office address on phones).
       // Copy them to the staging and production projects (task 3.4).
       "template": {
         "confirmation": {

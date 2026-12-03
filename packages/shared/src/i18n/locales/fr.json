@@ -95,7 +95,7 @@
       "privacy": "J'accepte la politique de confidentialité"
     },
     "hints": {
-      "confirmEmail": "Nous avons envoyé un code à {{email}}. Saisissez-le ci-dessous, ou ouvrez le lien de l'e-mail puis connectez-vous.",
+      "confirmEmail": "Nous avons envoyé un code à {{email}}. Saisissez-le ci-dessous.",
       "forgotPassword": "Saisissez votre adresse : nous vous enverrons un code pour choisir un nouveau mot de passe.",
       "resetSent": "Si un compte existe pour {{email}}, un code vient d'être envoyé.",
       "verifyDevice": "Pour protéger votre compte, saisissez le code envoyé à {{email}}.",
@@ -122,7 +122,7 @@
       "captcha": "La vérification anti-robot a échoué. Réessayez.",
       "suspended": "Ce compte est suspendu. Contactez le club.",
       "generic": "Une erreur est survenue. Vérifiez votre connexion.",
-      "confirmCodeExpired": "Code incorrect ou expiré. Si vous avez déjà ouvert le lien de l'e-mail, votre adresse est confirmée : connectez-vous."
+      "confirmCodeExpired": "Code incorrect ou expiré. Demandez-en un nouveau, ou connectez-vous si votre adresse est déjà confirmée."
     }
   }
 }

@@ -29,15 +29,11 @@ The system SHALL require passwords of at least 10 characters and SHALL reject pa
 - **THEN** sign-up is rejected with a password-length message
 
 ### Requirement: Email verification
-The system SHALL require the email address to be verified before the account can use any feature other than resending the verification email and editing its email address. The verification email carries both a one-time code, entered in the app, and a link.
+The system SHALL require the email address to be verified before the account can use any feature other than resending the verification email and editing its email address. The verification email carries a one-time code, entered in the app, and no link.
 
 #### Scenario: Unverified sign-in
 - **WHEN** a user with an unverified email signs in
 - **THEN** the app shows a "verify your email" screen with an option to resend the email
-
-#### Scenario: Verification link used
-- **WHEN** the user opens a valid verification link
-- **THEN** the account becomes verified and the user can access the app
 
 #### Scenario: Verification code entered
 - **WHEN** the user enters the code from the verification email in the app
