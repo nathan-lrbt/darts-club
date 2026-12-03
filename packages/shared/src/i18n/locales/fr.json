@@ -86,7 +86,9 @@
       "signOut": "Se déconnecter",
       "signOutEverywhere": "Se déconnecter de tous les appareils",
       "otherAccount": "Utiliser un autre compte",
-      "retry": "Réessayer"
+      "retry": "Réessayer",
+      "pickDate": "Choisir dans le calendrier",
+      "done": "Valider"
     },
     "consent": {
       "terms": "J'accepte les conditions d'utilisation",
@@ -98,7 +100,8 @@
       "resetSent": "Si un compte existe pour {{email}}, un code vient d'être envoyé.",
       "verifyDevice": "Pour protéger votre compte, saisissez le code envoyé à {{email}}.",
       "codeSent": "Code envoyé.",
-      "offline": "Impossible de joindre le club. Vérifiez votre connexion."
+      "offline": "Impossible de joindre le club. Vérifiez votre connexion.",
+      "confirmResent": "Si cette adresse attend une confirmation, un nouveau code vient d'être envoyé."
     },
     "errors": {
       "required": "Champ obligatoire.",
@@ -118,7 +121,8 @@
       "tooManyAttempts": "Trop d'essais. Demandez un nouveau code.",
       "captcha": "La vérification anti-robot a échoué. Réessayez.",
       "suspended": "Ce compte est suspendu. Contactez le club.",
-      "generic": "Une erreur est survenue. Vérifiez votre connexion."
+      "generic": "Une erreur est survenue. Vérifiez votre connexion.",
+      "confirmCodeExpired": "Code incorrect ou expiré. Si vous avez déjà ouvert le lien de l'e-mail, votre adresse est confirmée : connectez-vous."
     }
   }
 }

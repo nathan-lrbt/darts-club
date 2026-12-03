@@ -86,7 +86,9 @@
       "signOut": "Sign out",
       "signOutEverywhere": "Sign out of all devices",
       "otherAccount": "Use another account",
-      "retry": "Try again"
+      "retry": "Try again",
+      "pickDate": "Pick from the calendar",
+      "done": "Done"
     },
     "consent": {
       "terms": "I accept the terms of use",
@@ -98,7 +100,8 @@
       "resetSent": "If an account exists for {{email}}, a code has just been sent.",
       "verifyDevice": "To protect your account, enter the code sent to {{email}}.",
       "codeSent": "Code sent.",
-      "offline": "Can't reach the club. Check your connection."
+      "offline": "Can't reach the club. Check your connection.",
+      "confirmResent": "If this address is awaiting confirmation, a new code has just been sent."
     },
     "errors": {
       "required": "Required.",
@@ -118,7 +121,8 @@
       "tooManyAttempts": "Too many attempts. Ask for a new code.",
       "captcha": "The anti-bot check failed. Try again.",
       "suspended": "This account is suspended. Contact the club.",
-      "generic": "Something went wrong. Check your connection."
+      "generic": "Something went wrong. Check your connection.",
+      "confirmCodeExpired": "Incorrect or expired code. If you already opened the link in the email, your address is confirmed: sign in."
     }
   }
 }

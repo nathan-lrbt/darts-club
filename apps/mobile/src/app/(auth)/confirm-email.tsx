@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
   FormMessage,
   FormScreen,
@@ -16,6 +16,7 @@ import { validateCode } from '@/lib/validation';
 /** Enter the sign-up code. Confirming signs in; the session provider takes over. */
 export default function ConfirmEmailScreen() {
   const { email = '', resend } = useLocalSearchParams<{ email?: string; resend?: string }>();
+  const router = useRouter();
   const [code, setCode] = useState('');
   const [codeError, setCodeError] = useState<string | undefined>();
   const [message, setMessage] = useState<{ text: ErrorMessage; tone: 'error' | 'info' } | null>(
@@ -29,7 +30,8 @@ export default function ConfirmEmailScreen() {
     cooldown.start();
     try {
       await resendSignUp(email);
-      setMessage({ text: { key: 'auth.hints.codeSent' }, tone: 'info' });
+      // Supabase answers the same whether or not the address still awaits confirmation.
+      setMessage({ text: { key: 'auth.hints.confirmResent' }, tone: 'info' });
     } catch (error) {
       setMessage({ text: authErrorMessage(error), tone: 'error' });
     }
@@ -52,7 +54,12 @@ export default function ConfirmEmailScreen() {
     try {
       await confirmSignUp(email, code);
     } catch (error) {
-      setMessage({ text: authErrorMessage(error), tone: 'error' });
+      // The link in the same email uses up the code: the address may already be confirmed.
+      const expired = (error as { code?: string }).code === 'otp_expired';
+      setMessage({
+        text: expired ? { key: 'auth.errors.confirmCodeExpired' } : authErrorMessage(error),
+        tone: 'error',
+      });
     } finally {
       setBusy(false);
     }
@@ -84,6 +91,7 @@ export default function ConfirmEmailScreen() {
         onPress={() => void sendAgain()}
         disabled={cooldown.left > 0}
       />
+      <TextLink label={t('auth.actions.toSignIn')} onPress={() => router.replace('/sign-in')} />
     </FormScreen>
   );
 }

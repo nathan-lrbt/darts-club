@@ -37,3 +37,14 @@ jest.mock('expo-camera', () => {
     ),
   };
 });
+
+// The native date picker: the iOS component is a stand-in whose onChange tests call;
+// the Android dialog is a mock recording its options.
+jest.mock('@react-native-community/datetimepicker', () => {
+  const { View } = jest.requireActual('react-native');
+  return {
+    __esModule: true,
+    default: (props: { testID?: string }) => <View {...props} />,
+    DateTimePickerAndroid: { open: jest.fn() },
+  };
+});

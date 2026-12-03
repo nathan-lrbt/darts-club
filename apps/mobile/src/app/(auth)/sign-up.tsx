@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
+import { BirthdateField } from '@/components/BirthdateField';
 import {
   CheckboxRow,
   FormMessage,
@@ -86,13 +87,10 @@ export default function SignUpScreen() {
         autoComplete="new-password"
         textContentType="newPassword"
       />
-      <TextField
-        label={t('auth.fields.birthdate')}
+      <BirthdateField
         value={values.birthdate}
-        onChangeText={set('birthdate')}
+        onChange={set('birthdate')}
         error={errors.birthdate}
-        keyboardType="numbers-and-punctuation"
-        autoComplete="birthdate-full"
       />
       <TextField
         label={t('auth.fields.phone')}

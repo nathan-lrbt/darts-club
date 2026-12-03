@@ -73,3 +73,30 @@ export function validateSignUp(
 }
 
 export const hasErrors = (errors: object): boolean => Object.keys(errors).length > 0;
+
+/**
+ * Formats typed digits as DD.MM.YYYY. A dot is added only once the next digit is
+ * typed, so backspace never gets stuck on a separator.
+ */
+export function formatBirthdateInput(text: string): string {
+  const digits = text.replace(/\D/g, '').slice(0, 8);
+  if (digits.length <= 2) return digits;
+  if (digits.length <= 4) return `${digits.slice(0, 2)}.${digits.slice(2)}`;
+  return `${digits.slice(0, 2)}.${digits.slice(2, 4)}.${digits.slice(4)}`;
+}
+
+/** A picked calendar date (device time zone) as DD.MM.YYYY. */
+export function formatDate(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${pad(date.getDate())}.${pad(date.getMonth() + 1)}.${date.getFullYear()}`;
+}
+
+/** Where the calendar opens: the typed date if valid, else 1 January 25 years ago. */
+export function pickerStartDate(text: string, today: Date = new Date()): Date {
+  const iso = parseBirthdate(text, today);
+  if (iso) {
+    const [y, m, d] = iso.split('-').map(Number);
+    return new Date(y!, m! - 1, d!);
+  }
+  return new Date(today.getFullYear() - 25, 0, 1);
+}

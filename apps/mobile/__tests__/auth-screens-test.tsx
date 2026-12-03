@@ -87,7 +87,7 @@ describe('sign-up', () => {
     await type('Nom', 'Rossi');
     await type('Adresse e-mail', 'pia@example.test');
     await type('Mot de passe', 'correct horse');
-    await type('Date de naissance (JJ.MM.AAAA)', '31.12.2000');
+    await type('Date de naissance (JJ.MM.AAAA)', '31122000');
     await type('Téléphone (facultatif)', '+41 79 123 45 67');
   }
 
@@ -174,7 +174,20 @@ describe('confirm email', () => {
     await render(<ConfirmEmail />);
     await type('Code à 6 chiffres', '123456');
     await press('Confirmer');
-    expect(screen.getByText('Code incorrect ou expiré. Demandez-en un nouveau.')).toBeTruthy();
+    expect(
+      screen.getByText(/Si vous avez déjà ouvert le lien de l'e-mail, votre adresse est confirmée/),
+    ).toBeTruthy();
+    await press('Déjà un compte ? Se connecter');
+    expect(mockRouter.replace).toHaveBeenCalledWith('/sign-in');
+  });
+
+  it('reports other confirmation errors as usual', async () => {
+    m.confirmSignUp.mockRejectedValueOnce({ code: 'over_request_rate_limit' });
+    mockParams = { email: 'pia@example.test' };
+    await render(<ConfirmEmail />);
+    await type('Code à 6 chiffres', '123456');
+    await press('Confirmer');
+    expect(screen.getByText("Trop d'essais. Patientez quelques minutes.")).toBeTruthy();
   });
 
   it('sends a new code once when coming from sign-in, then counts down', async () => {
@@ -182,7 +195,11 @@ describe('confirm email', () => {
     await render(<ConfirmEmail />);
     await act(async () => {});
     expect(m.resendSignUp).toHaveBeenCalledTimes(1);
-    expect(screen.getByText('Code envoyé.')).toBeTruthy();
+    expect(
+      screen.getByText(
+        "Si cette adresse attend une confirmation, un nouveau code vient d'être envoyé.",
+      ),
+    ).toBeTruthy();
     expect(screen.getByText('Renvoyer le code dans 60 s')).toBeTruthy();
     for (let i = 0; i < 60; i++) await act(async () => jest.advanceTimersByTime(1_000));
     await press('Renvoyer le code');
