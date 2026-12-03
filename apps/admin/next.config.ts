@@ -12,6 +12,12 @@ const nextConfig: NextConfig = {
   // The shared workspace package ships TypeScript sources.
   transpilePackages: ['@dartclub/shared'],
   poweredByHeader: false,
+  // Development only: extra hostnames allowed to load dev scripts, e.g. the laptop's
+  // network address for a tablet on the same Wi-Fi. Set in .env.local, never committed.
+  allowedDevOrigins: (process.env.ADMIN_DEV_ORIGINS ?? '')
+    .split(',')
+    .map((host) => host.trim())
+    .filter(Boolean),
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
