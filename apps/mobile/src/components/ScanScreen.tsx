@@ -29,10 +29,13 @@ export function ScanScreen({
   knownHosts,
   checkIn,
   onResource,
+  onPlayer,
 }: {
   knownHosts: readonly string[];
   checkIn: (token: string) => Promise<CheckInResult>;
   onResource: (code: string) => void;
+  /** Another player's code: confirm their witness requests. */
+  onPlayer?: (token: string) => void;
 }) {
   const [permission, requestPermission] = useCameraPermissions();
   const [state, setState] = useState<State>({ status: 'scanning' });
@@ -60,7 +63,8 @@ export function ScanScreen({
         onResource(code.code);
         return;
       case 'player':
-        finish({ key: 'scan.player', tone: 'info' });
+        if (onPlayer) onPlayer(code.token);
+        else finish({ key: 'scan.player', tone: 'info' });
         return;
       default:
         finish({ key: 'scan.unknown', tone: 'error' });

@@ -103,6 +103,21 @@ describe('ScanScreen', () => {
     expect(screen.getByText(/Code d'un joueur reconnu/)).toBeTruthy();
   });
 
+  it("hands a player's code to the witness flow", async () => {
+    const onPlayer = jest.fn();
+    const player = `dcp1.11111111-1111-1111-1111-111111111111.1700000000.${sig}`;
+    await render(
+      <ScanScreen
+        knownHosts={hosts}
+        checkIn={jest.fn()}
+        onResource={jest.fn()}
+        onPlayer={onPlayer}
+      />,
+    );
+    await scan(player);
+    expect(onPlayer).toHaveBeenCalledWith(player);
+  });
+
   it('rejects unknown codes', async () => {
     await render(setup().ui);
     await scan('https://evil.example.test/r/abcd1234');

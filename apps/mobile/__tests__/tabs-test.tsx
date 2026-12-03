@@ -25,6 +25,49 @@ jest.mock('@/lib/api', () => ({
   })),
 }));
 
+jest.mock('@/lib/loyalty', () => {
+  const actual = jest.requireActual('@/lib/loyalty');
+  const { objective, overview } = jest.requireActual('./fixtures/loyalty');
+  const data = overview();
+  data.levels[0].objectives[3] = objective({
+    id: 'witness',
+    mode: 'witnessed',
+    pending_claim: { id: 'c1', expires_at: '2026-12-04T21:30:00Z' },
+  });
+  return {
+    ...actual,
+    loyaltyApi: {
+      overview: jest.fn(async () => data),
+      claimSelfDeclared: jest.fn(),
+      requestWitness: jest.fn(),
+      witnessLookup: jest.fn(async () => ({ ok: true, nickname: 'Pia', claims: [] })),
+      witnessConfirm: jest.fn(),
+    },
+  };
+});
+
+jest.mock('@/lib/rewards', () => ({
+  ...jest.requireActual('@/lib/rewards'),
+  rewardsApi: {
+    wallet: jest.fn(async () => ({
+      badges: [],
+      statuses: [{ id: 's1', title: { fr: '1205 VIP' } }],
+      available: [
+        {
+          id: 'v1',
+          title: { fr: 'Boisson offerte' },
+          description: null,
+          alcohol_category: 'none',
+          expires_at: null,
+          available_from: null,
+        },
+      ],
+      redeemed: [],
+      expired: [],
+    })),
+  },
+}));
+
 describe('tab navigation', () => {
   it('opens on the home tab in French by default', async () => {
     await renderRouter(appDir, { initialUrl: '/' });
@@ -43,13 +86,52 @@ describe('tab navigation', () => {
 
   it.each([
     ['/book', 'Réserver'],
-    ['/loyalty', 'Fidélité'],
     ['/training', 'Entraînement'],
     ['/account', 'Mon compte'],
   ])('renders the %s placeholder', async (url, title) => {
     await renderRouter(appDir, { initialUrl: url });
     expect(screen).toHavePathname(url);
     expect(screen.getByRole('header', { name: title })).toBeTruthy();
+  });
+
+  it('shows loyalty progress on the home tab and opens the Loyalty tab from it', async () => {
+    await renderRouter(appDir, { initialUrl: '/' });
+    expect(await screen.findByText('Ma progression')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Ma progression'));
+    await waitFor(() => expect(screen).toHavePathname('/loyalty'));
+  });
+
+  it('opens My QR code from a pending witness request in the Loyalty tab', async () => {
+    await renderRouter(appDir, { initialUrl: '/loyalty' });
+    await fireEvent.press(await screen.findByText('Afficher mon code QR'));
+    await waitFor(() => expect(screen).toHavePathname('/my-qr'));
+  });
+
+  it("opens the witness screen from a scanned player's code, then goes back", async () => {
+    await renderRouter(appDir, { initialUrl: '/' });
+    await fireEvent.press(screen.getByText('Scanner'));
+    const camera = await screen.findByTestId('camera');
+    const player = `dcp1.11111111-1111-1111-1111-111111111111.1700000000.${'A'.repeat(43)}`;
+    await act(async () => camera.props.onBarcodeScanned({ data: player }));
+    expect(await screen.findByText("Ce joueur n'a aucune demande en attente.")).toBeTruthy();
+    await fireEvent.press(screen.getByText('Terminé'));
+    await waitFor(() => expect(screen).toHavePathname('/'));
+  });
+
+  it('shows the badges on the account tab and opens the wallet from it', async () => {
+    await renderRouter(appDir, { initialUrl: '/account' });
+    expect(await screen.findByText('★ 1205 VIP')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Mes récompenses'));
+    await waitFor(() => expect(screen).toHavePathname('/wallet'));
+    expect(await screen.findByText('Boisson offerte')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Afficher mon code QR'));
+    await waitFor(() => expect(screen).toHavePathname('/my-qr'));
+  });
+
+  it('opens the wallet from the Loyalty tab', async () => {
+    await renderRouter(appDir, { initialUrl: '/loyalty' });
+    await fireEvent.press(await screen.findByText('Mes récompenses'));
+    await waitFor(() => expect(screen).toHavePathname('/wallet'));
   });
 
   it('opens My QR code from the home tab', async () => {

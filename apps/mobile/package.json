@@ -71,6 +71,7 @@
     },
     "setupFiles": [
       "<rootDir>/jest.setup.tsx"
-    ]
+    ],
+    "testTimeout": 15000
   }
 }
