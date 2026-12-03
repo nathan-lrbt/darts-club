@@ -1,0 +1,32 @@
+schema: spec-driven
+
+# Project context: permanent constraints for every change.
+context: |
+  Write all OpenSpec artifacts in English. The app UI ships in French (default, fr-CH) and English.
+  Public open-source repository on GitHub under the MIT licence; the "1205 DART CLUB" name, logo and brand assets are not licensed.
+  Never commit secrets, real customer data, or projet_bar_flechettes.md (business financials and supplier contacts).
+  Test coverage must stay at or above 80% (lines, branches, functions, statements) in every TypeScript package, and every database function and RLS policy must have at least one pgTAP test; CI blocks merges otherwise.
+  Security is a priority: authorization is enforced server-side (RLS and RPCs), never only in the UI. Staff and admin access requires an authenticator app (TOTP, aal2); players verify each new device by email code, with an optional authenticator.
+  Raise security-relevant questions with the user as early as possible instead of assuming.
+  Logging: never log personal data or secrets (user ID only, redaction via the shared logger); audit/security events go to the append-only, hash-chained audit log (business 1 year, security 2 years); errors go to Sentry (EU, no PII, 30 days).
+  Temporary domain: prototype and staging use subdomains of the owner's personal domain until the club buys its own; public URLs, email sender and link hosts are configuration (PUBLIC_BASE_URL, KNOWN_LINK_HOSTS), never hard-coded, and the owner's domain is never committed.
+  Business parameters, levels, objectives and rewards are admin-editable data with seeded defaults, not code constants.
+  Prefer managed services and low maintenance; stack is Expo + Supabase (managed cloud) + Next.js in a pnpm monorepo. The Next.js back-office runs in Docker Compose behind Caddy on a hardened VPS, deployed from GitHub Actions via GHCR; no Vercel. Times are Europe/Zurich, amounts in CHF; comply with the Swiss nLPD.
+
+# Per-artifact rules
+rules:
+  specs:
+    - For any capability that exposes data or actions, include at least one scenario showing an unauthorized caller being refused.
+  design:
+    - Include a security consideration for every new data store, endpoint, or external service.
+  tasks:
+    - Each task that adds code also adds its tests and keeps the 80% coverage gate and the database test check green.
+    - Include negative authorization tests (pgTAP) for every new function or RLS policy.
+
+# Per-operation guidance
+operations:
+  apply:
+    guidance:
+      - Work on a feature branch and merge to main only through a pull request with all required checks passing.
+      - Do not lower coverage thresholds or add coverage exclusions without the user's explicit approval.
+      - Never commit secrets; use .env.example with placeholder values only.

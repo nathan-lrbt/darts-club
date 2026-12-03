@@ -1,0 +1,43 @@
+# Business planning source: financials and supplier contacts. Never publish.
+projet_bar_flechettes.md
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p8
+*.p12
+*.jks
+*.keystore
+*.mobileprovision
+credentials.json
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+.next/
+out/
+coverage/
+.turbo/
+
+# Expo / React Native
+.expo/
+.expo-shared/
+ios/
+android/
+web-build/
+
+# Supabase local state
+supabase/.branches/
+supabase/.temp/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.log
