@@ -206,5 +206,55 @@
     "badges": "Mes badges",
     "noBadges": "Pas encore de badge.",
     "loadError": "Impossible de charger vos récompenses."
+  },
+  "backoffice": {
+    "title": "Back-office",
+    "signIn": {
+      "title": "Connexion du personnel",
+      "email": "Adresse e-mail",
+      "password": "Mot de passe",
+      "submit": "Se connecter",
+      "invalid": "Adresse e-mail ou mot de passe incorrect.",
+      "rateLimited": "Trop de tentatives. Réessayez dans quelques minutes.",
+      "idle": "Votre session a expiré après 12 heures d'inactivité. Reconnectez-vous.",
+      "error": "Connexion impossible. Vérifiez votre connexion et réessayez."
+    },
+    "mfa": {
+      "enrollTitle": "Configurer l'application d'authentification",
+      "enrollIntro": "L'accès au back-office demande une application d'authentification (par exemple Google Authenticator, Microsoft Authenticator ou 1Password).",
+      "enrollStart": "Commencer la configuration",
+      "enrollScan": "Scannez ce code avec l'application, puis saisissez le code à 6 chiffres qu'elle affiche.",
+      "enrollSecret": "Ou saisissez cette clé dans l'application :",
+      "challengeTitle": "Code de vérification",
+      "challengeIntro": "Saisissez le code à 6 chiffres affiché par votre application d'authentification.",
+      "factor": "Application",
+      "code": "Code à 6 chiffres",
+      "verify": "Valider",
+      "invalidCode": "Code incorrect.",
+      "codeFormat": "Le code comporte 6 chiffres.",
+      "expired": "La vérification a expiré. Saisissez un nouveau code.",
+      "locked": "Trop de codes incorrects. Réessayez après {{time}}.",
+      "error": "Vérification impossible. Réessayez dans un instant."
+    },
+    "noAccess": {
+      "title": "Accès réservé au personnel",
+      "player": "Ce compte est un compte joueur. Utilisez l'application 1205 DART CLUB.",
+      "suspended": "Ce compte est suspendu. Contactez un administrateur."
+    },
+    "nav": {
+      "home": "Accueil",
+      "scan": "Scanner un joueur",
+      "settings": "Paramètres",
+      "devices": "Appareils",
+      "audit": "Journal d'audit",
+      "security": "Sécurité du compte"
+    },
+    "home": {
+      "welcome": "Bonjour",
+      "roleStaff": "Personnel",
+      "roleAdmin": "Administrateur",
+      "comingSoon": "Les pages du back-office arrivent progressivement."
+    },
+    "signOut": "Se déconnecter"
   }
 }

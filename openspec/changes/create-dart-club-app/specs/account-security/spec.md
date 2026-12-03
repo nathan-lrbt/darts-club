@@ -24,6 +24,10 @@ Staff and admin accounts SHALL enter a valid authenticator code at every back-of
 - **WHEN** an admin enters an invalid authenticator code
 - **THEN** sign-in is not completed, and after 5 consecutive failures further attempts are delayed for 15 minutes
 
+#### Scenario: Codes tried outside the back-office
+- **WHEN** someone holding a staff password requests many authenticator challenges directly from the authentication service (6 unverified within an hour by default)
+- **THEN** the account's sessions are revoked, the account is suspended until an admin reactivates it (the last active admin is only signed out), and a security audit entry is written
+
 ### Requirement: Staff factor recovery
 A staff or admin account SHALL be able to enroll a second authenticator as a backup. An admin SHALL be able to reset another account's factors. The reset is audited and the account must enroll again at its next sign-in. A documented break-glass procedure MUST exist for the case where the last admin loses all factors.
 

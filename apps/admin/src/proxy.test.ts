@@ -1,0 +1,91 @@
+// @vitest-environment node
+import { NextRequest } from 'next/server';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CHALLENGE_COOKIE, IDLE_COOKIE, IDLE_LIMIT_MS } from '@/lib/auth/rules';
+
+type Adapter = {
+  getAll: () => unknown;
+  setAll: (l: { name: string; value: string; options?: object }[]) => void;
+};
+const state = vi.hoisted(() => ({
+  claims: null as unknown,
+  adapter: null as unknown as Adapter,
+  refresh: [] as { name: string; value: string }[],
+  signOut: vi.fn(),
+}));
+vi.mock('@supabase/ssr', () => ({
+  createServerClient: (_u: string, _k: string, o: { cookies: Adapter }) => {
+    state.adapter = o.cookies;
+    return {
+      auth: {
+        getClaims: async () => {
+          if (state.refresh.length) o.cookies.setAll(state.refresh);
+          return { data: state.claims && { claims: state.claims } };
+        },
+        signOut: state.signOut,
+      },
+    };
+  },
+}));
+
+const { proxy, config } = await import('./proxy');
+
+const request = (path: string, cookies: Record<string, string> = {}) => {
+  const req = new NextRequest(`http://localhost${path}`);
+  for (const [k, v] of Object.entries(cookies)) req.cookies.set(k, v);
+  return req;
+};
+
+beforeEach(() => {
+  vi.stubEnv('SUPABASE_URL', 'http://127.0.0.1:54321');
+  vi.stubEnv('SUPABASE_PUBLISHABLE_KEY', 'pk');
+  state.claims = null;
+  state.refresh = [];
+  state.signOut.mockClear();
+});
+afterEach(() => vi.unstubAllEnvs());
+
+describe('proxy', () => {
+  it('does nothing without Supabase settings', async () => {
+    vi.stubEnv('SUPABASE_URL', '');
+    const res = await proxy(request('/'));
+    expect(res.headers.get('location')).toBeNull();
+  });
+  it('sends signed-out visitors to the sign-in page, and lets them see it', async () => {
+    expect(new URL((await proxy(request('/settings'))).headers.get('location')!).pathname).toBe(
+      '/login',
+    );
+    expect((await proxy(request('/login'))).headers.get('location')).toBeNull();
+  });
+  it('keeps refreshed session cookies, also on a redirect', async () => {
+    state.refresh = [{ name: 'sb-auth', value: 'fresh' }];
+    const res = await proxy(request('/'));
+    expect(res.headers.get('location')).toContain('/login');
+    expect(res.cookies.get('sb-auth')?.value).toBe('fresh');
+    expect(state.adapter.getAll()).toEqual(
+      expect.arrayContaining([{ name: 'sb-auth', value: 'fresh' }]),
+    );
+  });
+  it('signs out a session idle for 12 hours', async () => {
+    state.claims = { sub: 'u1' };
+    const old = String(Date.now() - IDLE_LIMIT_MS - 1000);
+    const res = await proxy(request('/', { [IDLE_COOKIE]: old, [CHALLENGE_COOKIE]: 'x' }));
+    expect(state.signOut).toHaveBeenCalledWith({ scope: 'local' });
+    const target = new URL(res.headers.get('location')!);
+    expect(target.pathname + target.search).toBe('/login?reason=idle');
+    const onLogin = await proxy(request('/login', { [IDLE_COOKIE]: old }));
+    expect(onLogin.headers.get('location')).toBeNull();
+  });
+  it('renews the idle window of an active session', async () => {
+    state.claims = { sub: 'u1' };
+    const res = await proxy(request('/mfa', { [IDLE_COOKIE]: String(Date.now() - 1000) }));
+    expect(res.headers.get('location')).toBeNull();
+    expect(Number(res.cookies.get(IDLE_COOKIE)?.value)).toBeGreaterThan(Date.now() - 1000);
+  });
+  it('leaves the bar display and the health check alone', () => {
+    const re = new RegExp(`^${config.matcher[0]}$`);
+    expect(re.test('/display/checkin')).toBe(false);
+    expect(re.test('/api/health')).toBe(false);
+    expect(re.test('/settings')).toBe(true);
+  });
+});
