@@ -109,8 +109,8 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # The back-office needs Postgres and Auth; the other local services are skipped.
-      - run: pnpm exec supabase start -x studio,imgproxy,logflare,vector,supavisor,edge-runtime,postgres-meta,storage-api,realtime
+      # The back-office needs Postgres, Auth and Realtime (live calendar); the other local services are skipped.
+      - run: pnpm exec supabase start -x studio,imgproxy,logflare,vector,supavisor,edge-runtime,postgres-meta,storage-api
       - run: pnpm --filter @dartclub/admin exec playwright install --with-deps chromium
       # Builds and serves the back-office, then drives it in Chromium (see playwright.config.ts).
       - run: pnpm --filter @dartclub/admin test:e2e

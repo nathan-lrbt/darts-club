@@ -109,7 +109,7 @@ Once the tasks above are done:
   - server-action allowlist with an internal HMAC header checked in SQL
 
   Verify with pgTAP and Playwright: a revoked device is rejected, an admin route is unavailable on a device, and a forged acting-staff id is rejected.
-- [ ] 4.10 Admin staff-device UI: lock screen (pick name, enter PIN), 60-second idle lock that hides data, PIN confirmation on every write, and the scan screen and player card (15.2) on devices; verify with Playwright (redeem on device attributed to the right staff member, idle lock)
+- [ ] 4.10 Admin staff-device UI: lock screen (pick name, enter PIN), 60-second idle lock that hides data, PIN confirmation on every write, and the scan screen, the player card (15.2) and the staff calendar (10.4) on devices; verify with Playwright (redeem on device attributed to the right staff member, idle lock)
 - [ ] 4.11 Wire the security alerts (PIN or device lockouts, revoked device used, 5 failed staff sign-ins in 15 minutes, factor reset, chain failure) to the outbox for admins and `OWNER_ALERT_EMAIL`, plus the nightly external anchor of the head hash; verify with pgTAP that each event enqueues an alert
 - [x] 4.12 Add the security headers (CSP with nonces, HSTS, frame-ancestors, Referrer-Policy, Permissions-Policy camera on scan pages); verify with a test asserting the headers on key routes
 
@@ -122,7 +122,7 @@ Once the tasks above are done:
 
 ## 6. Check-in (spec: venue-check-in)
 
-- [ ] 6.1 Migration: `display_devices` (hashed key), `visits`, and the RPCs `get_checkin_token`, `check_in`, `staff_check_in` (1 visit per visit day, opening-hours check, grace window, booking marked arrived, rate-limited); verify with pgTAP (valid, stale, forged, closed, second scan, after midnight, arrival)
+- [x] 6.1 Migration: `display_devices` (hashed key), `visits`, and the RPCs `get_checkin_token`, `check_in`, `staff_check_in` (1 visit per visit day, opening-hours check, grace window, booking marked arrived, rate-limited); verify with pgTAP (valid, stale, forged, closed, second scan, after midnight, arrival)
 - [x] 6.2 Admin: display-device pairing (Devices page: add with a one-time link, QR code and key; revoke) and the full-screen `/display/checkin` page with rotation and an offline state; verify with a component test of the rotation and manually on a tablet
 - [x] 6.3 Mobile: in-app scanner routing venue tokens, `/r/<code>` links from any host in `KNOWN_LINK_HOSTS`, and player QR codes; verify with RNTL/unit tests for each code type and host
 - [ ] 6.4 Configure `PUBLIC_BASE_URL` and `KNOWN_LINK_HOSTS`, serve the AASA and assetlinks files from the admin app, generate temporary printable QR sheets and NFC payloads; verify that a link on the staging subdomain opens the app on the lane screen
@@ -159,10 +159,10 @@ Once the tasks above are done:
 
 ## 10. Bookings (spec: bookings)
 
-- [ ] 10.1 Migration: `bookings` and `resource_blocks` with `tstzrange` and a GiST exclusion constraint, `available_slots()`, and the booking RPCs (rate-limited); verify with pgTAP (concurrent overlap, horizon, notice, limit, late cancellation, atomic modify)
+- [x] 10.1 Migration: `bookings` and `resource_blocks` with `tstzrange` and a GiST exclusion constraint, `available_slots()`, and the booking RPCs (rate-limited); verify with pgTAP (concurrent overlap, horizon, notice, limit, late cancellation, atomic modify)
 - [ ] 10.2 Add the no-show job and restriction logic; verify with pgTAP
-- [ ] 10.3 Mobile: Book tab and My bookings; verify with RNTL tests including the race message with alternatives
-- [ ] 10.4 Admin: staff calendar (also in staff-device mode) with blocks and Realtime, and today's bookings on the player card (15.2); verify with Playwright (phone booking, block with overlap cancellation)
+- [x] 10.3 Mobile: Book tab and My bookings; verify with RNTL tests including the race message with alternatives
+- [x] 10.4 Admin: staff calendar (also in staff-device mode) with blocks and Realtime, and today's bookings on the player card (15.2); verify with Playwright (phone booking, block with overlap cancellation)
 
 ## 11. Training (spec: training)
 

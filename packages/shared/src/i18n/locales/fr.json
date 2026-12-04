@@ -247,7 +247,8 @@
       "settings": "Paramètres",
       "devices": "Appareils",
       "audit": "Journal d'audit",
-      "security": "Sécurité du compte"
+      "security": "Sécurité du compte",
+      "calendar": "Calendrier"
     },
     "home": {
       "welcome": "Bonjour",
@@ -318,7 +319,8 @@
         "progress": "{{progress}}/{{target}}",
         "claims": "Demandes de témoin en attente",
         "claimUntil": "jusqu'à {{time}}",
-        "bookings": "Les réservations du jour apparaîtront ici avec le module de réservation."
+        "bookings": "Les réservations du jour apparaîtront ici avec le module de réservation.",
+        "today": "Réservations du jour"
       }
     },
     "devices": {
@@ -464,9 +466,139 @@
         "invalid_note": "Le message en anglais a besoin d'un message en français.",
         "invalid_exception": "Choisissez une date."
       }
+    },
+    "calendar": {
+      "title": "Calendrier",
+      "day": "Jour",
+      "week": "Semaine",
+      "previous": "Précédent",
+      "next": "Suivant",
+      "today": "Aujourd'hui",
+      "live": "Mis à jour en direct",
+      "nothing": "Rien de prévu.",
+      "inactive": "désactivée",
+      "party": "{{count}} pers.",
+      "guest": "Invité",
+      "status": {
+        "confirmed": "Confirmée",
+        "arrived": "Arrivé",
+        "completed": "Terminée",
+        "cancelled": "Annulée",
+        "no_show": "Absent"
+      },
+      "noShowCandidate": "Pas encore arrivé",
+      "markArrived": "Arrivé",
+      "markNoShow": "Absent",
+      "cancel": "Annuler",
+      "blocked": "Bloqué {{from}}–{{to}}",
+      "reasons": {
+        "maintenance": "Maintenance",
+        "private_event": "Événement privé",
+        "tournament": "Tournoi",
+        "other": "Autre"
+      },
+      "removeBlock": "Débloquer",
+      "newBooking": "Nouvelle réservation (téléphone ou sur place)",
+      "resource": "Piste ou table",
+      "start": "Début",
+      "minutes": "Durée (min)",
+      "partySize": "Personnes",
+      "guestName": "Nom de l'invité",
+      "guestPhone": "Téléphone",
+      "member": "Ou membre (pseudo, ou prénom et nom)",
+      "note": "Remarque",
+      "book": "Réserver",
+      "newBlock": "Bloquer des pistes ou tables",
+      "resources": "Pistes et tables",
+      "from": "De",
+      "to": "À",
+      "reason": "Motif",
+      "blockSubmit": "Bloquer",
+      "overlaps": "Ce blocage chevauche {{count}} réservation(s). Les annuler ? Les joueurs verront « Annulée par le club ».",
+      "confirmBlock": "Bloquer et annuler ces réservations",
+      "done": {
+        "booked": "Réservation enregistrée.",
+        "status": "Réservation mise à jour.",
+        "blocked": "Blocage enregistré.",
+        "blockedCancelled": "Blocage enregistré, {{count}} réservation(s) annulée(s).",
+        "unblocked": "Blocage retiré."
+      },
+      "errors": {
+        "invalid": "Vérifiez les champs : un nom d'invité ou un membre, une heure et une durée valides.",
+        "unavailable": "Cette piste ou table est déjà occupée ou bloquée à ce moment-là.",
+        "party_size": "{{min}} à {{max}} personnes sur cette piste ou table.",
+        "member_not_found": "Aucun membre ne correspond.",
+        "member_ambiguous": "Plusieurs membres correspondent : utilisez le pseudo ou le nom complet.",
+        "invalid_change": "Ce changement n'est plus possible (statut ou délai de grâce).",
+        "already_blocked": "Une partie de ce créneau est déjà bloquée.",
+        "generic": "L'opération a échoué. Réessayez."
+      },
+      "keepBookings": "Ne pas bloquer"
     }
   },
   "language": {
     "label": "Langue"
+  },
+  "booking": {
+    "types": {
+      "electronic_lane": "Piste électronique",
+      "traditional_lane": "Piste traditionnelle",
+      "table": "Table"
+    },
+    "what": "Quoi",
+    "day": "Jour",
+    "party": "Personnes",
+    "fewer": "Une personne de moins",
+    "more": "Une personne de plus",
+    "duration": "Durée",
+    "minutes": "{{count}} min",
+    "times": "Heures disponibles",
+    "noTimes": "Plus rien de libre ce jour-là. Essayez un autre jour ou une autre durée.",
+    "partyTooLarge": "{{max}} personnes au maximum par réservation. Pour un groupe plus grand, contactez le club : nous réservons plusieurs pistes pour vous.",
+    "which": "Piste ou table",
+    "anyResource": "Peu importe",
+    "note": "Remarque (facultatif)",
+    "price": "Prix indicatif : CHF {{price}}, à payer sur place",
+    "paidOnSite": "À payer sur place",
+    "confirm": "Réserver",
+    "confirmChange": "Enregistrer le changement",
+    "summary": "{{day}} à {{time}}, {{duration}} min, {{party}} pers.",
+    "booked": "C'est réservé !",
+    "changed": "Réservation modifiée",
+    "bookAnother": "Nouvelle réservation",
+    "myBookings": "Mes réservations",
+    "errors": {
+      "unavailable": "Ce créneau vient d'être pris.",
+      "alternatives": "Autres heures libres :",
+      "limit_reached": "Vous avez déjà {{max}} réservations à venir, le maximum. Annulez-en une pour réserver à nouveau.",
+      "party_too_large": "{{max}} personnes au maximum par réservation.",
+      "not_bookable": "Cette heure n'est plus réservable. Choisissez-en une autre.",
+      "too_late": "Il est trop tard pour modifier cette réservation.",
+      "not_found": "Cette réservation ne peut plus être changée.",
+      "rate_limited": "Trop d'essais. Réessayez dans une minute.",
+      "generic": "Impossible de joindre le club. Réessayez."
+    },
+    "loadError": "Impossible de charger les réservations.",
+    "upcoming": "À venir",
+    "past": "Passées",
+    "none": "Aucune réservation pour l'instant.",
+    "status": {
+      "confirmed": "Confirmée",
+      "arrived": "Arrivé",
+      "completed": "Terminée",
+      "cancelled": "Annulée",
+      "cancelledByClub": "Annulée par le club",
+      "lateCancel": "Annulation tardive",
+      "no_show": "Absence"
+    },
+    "modify": "Modifier",
+    "cancel": "Annuler la réservation",
+    "keep": "Garder",
+    "confirmCancel": "Oui, annuler",
+    "cancelFree": "L'annulation est gratuite.",
+    "cancelLate": "Moins de {{hours}} h avant le début : c'est une annulation tardive, qui compte comme une demi-absence.",
+    "cancelled": "Réservation annulée.",
+    "backToList": "Retour à mes réservations",
+    "summaryParty": "{{count}} pers."
   }
 }

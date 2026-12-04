@@ -65,7 +65,11 @@ export function sentryReportUri(dsn: string | undefined): string | null {
 }
 
 export function contentSecurityPolicy(nonce: string, settings: HeaderSettings): string {
-  const connect = ["'self'", originOf(settings.supabaseUrl), originOf(settings.sentryDsn)];
+  const supabase = originOf(settings.supabaseUrl);
+  // Realtime (the live calendar) uses the same host over WebSocket: ws for http,
+  // wss for https.
+  const realtime = supabase?.replace(/^http/, 'ws') ?? null;
+  const connect = ["'self'", supabase, realtime, originOf(settings.sentryDsn)];
   const report = sentryReportUri(settings.sentryDsn);
   const directives = [
     "default-src 'self'",

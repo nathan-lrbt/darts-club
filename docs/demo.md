@@ -125,14 +125,37 @@ computer running the back-office (its webcam), not with a phone on the Wi-Fi add
    - **Validate** "Complete a first training session", or **+1** on a counter.
 4. **Scan another player** starts over.
 
-## 7. Not in the demo yet
+## 7. Bookings
 
-| Feature                                                    | Task     |
-| ---------------------------------------------------------- | -------- |
-| Bookings (and today's bookings on the player card)         | 10.x     |
-| Staff PINs and shared staff devices (scan on a bar tablet) | 4.7–4.10 |
+The weekly opening hours set the bookable times (**Paramètres** > **Horaires**, as in section 5): the app offers
+starts every 30 minutes that end before closing, from 1 hour ahead to 30 days ahead.
 
-## 8. Full test run (what CI runs)
+1. In the app, open **Réserver**: choose the type, day, number of people and duration,
+   then a time and, if you like, a lane. **Réserver** confirms with the indicative
+   price, paid on site.
+2. In the back-office, open **Calendrier** and keep it open: the booking appears
+   within a second, without reloading.
+3. In the app, **Mes réservations** lists it; **Modifier** moves it, **Annuler la
+   réservation** cancels it (less than 2 hours before the start, it warns that it is a
+   late cancellation). The calendar follows.
+4. In **Calendrier** (day view), staff can:
+   - take a phone booking under a guest name, or for a member by nickname or name;
+   - mark a booking arrived, or a no-show 15 minutes after its start;
+   - block lanes for an event: if bookings overlap, they are listed first, and
+     **Bloquer et annuler ces réservations** cancels them (players see "Annulée par le
+     club").
+5. Checking in at the bar screen marks a booking starting within 30 minutes arrived, and
+   the player card (section 6) lists the player's bookings of the day.
+
+## 8. Not in the demo yet
+
+| Feature                                                                 | Task     |
+| ----------------------------------------------------------------------- | -------- |
+| Staff PINs and shared staff devices (scan and calendar on a bar tablet) | 4.8–4.10 |
+| Booking emails and reminders (bookings show only in the app)            | 13.x     |
+| Automatic no-shows at closing and the booking restriction               | 10.2     |
+
+## 9. Full test run (what CI runs)
 
 ```bash
 pnpm lint && pnpm format:check && pnpm typecheck

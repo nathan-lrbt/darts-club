@@ -55,7 +55,25 @@ describe('openCard', () => {
     const result = await openCard(TOKEN);
     expect(state.requireStaff).toHaveBeenCalled();
     expect(sb.rpc).toHaveBeenCalledWith('staff_player_card', { p_player_token: TOKEN });
-    expect(result).toEqual({ ok: true, card: playerCard() });
+    expect(result).toEqual({ ok: true, card: { ...playerCard(), today_bookings: [] } });
+  });
+  it("adds the player's bookings of the club day", async () => {
+    const today = [
+      {
+        id: 'b1',
+        resource_name: 'T1',
+        starts_at: '2026-12-04T18:00:00Z',
+        ends_at: '2026-12-04T19:30:00Z',
+        party_size: 4,
+        status: 'confirmed',
+      },
+    ];
+    answers.staff_player_bookings_today = today;
+    const result = await openCard(TOKEN);
+    expect(sb.rpc).toHaveBeenCalledWith('staff_player_bookings_today', {
+      p_player: playerCard().player.id,
+    });
+    expect(result).toMatchObject({ ok: true, card: { today_bookings: today } });
   });
   it('refuses anything that is not a player code without calling the database', async () => {
     expect(await openCard('https://evil.test')).toMatchObject({ ok: false, rescan: true });

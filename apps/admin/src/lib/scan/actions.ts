@@ -22,7 +22,14 @@ async function loadCard(supabase: Supabase, token: string, notice?: string): Pro
   if (error || !result) return cardError('generic');
   if (!result.ok) return cardError(result.error, result);
   const { ok: _ok, ...card } = result;
-  return { ok: true, card: card as PlayerCard, ...(notice ? { notice } : {}) };
+  const today = await supabase.rpc('staff_player_bookings_today', {
+    p_player: (card as PlayerCard).player.id,
+  });
+  const withToday = {
+    ...(card as PlayerCard),
+    today_bookings: Array.isArray(today.data) ? (today.data as PlayerCard['today_bookings']) : [],
+  };
+  return { ok: true, card: withToday, ...(notice ? { notice } : {}) };
 }
 
 /**

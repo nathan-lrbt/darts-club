@@ -58,6 +58,7 @@ export function RootNavigator() {
         <Stack.Screen name="scan" options={{ presentation: 'modal', title: t('scan.title') }} />
         <Stack.Screen name="r/[code]" options={{ title: '' }} />
         <Stack.Screen name="wallet" options={{ title: t('wallet.title') }} />
+        <Stack.Screen name="my-bookings" options={{ title: t('booking.myBookings') }} />
       </Stack.Protected>
     </Stack>
   );

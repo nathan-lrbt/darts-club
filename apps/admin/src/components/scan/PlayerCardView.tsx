@@ -136,6 +136,21 @@ export function PlayerCardView({
         </ul>
       </section>
 
+      {!!card.today_bookings?.length && (
+        <section className={section} aria-label={bo.scan.card.today}>
+          <h3 className="font-semibold">{bo.scan.card.today}</h3>
+          <ul className="flex flex-col gap-1 text-sm">
+            {card.today_bookings.map((b) => (
+              <li key={b.id}>
+                {zurichTime(b.starts_at)}–{zurichTime(b.ends_at)} · {b.resource_name} ·{' '}
+                {fill(bo.calendar.party, { count: String(b.party_size) })} ·{' '}
+                <span className="text-xs text-cream/70">{bo.calendar.status[b.status]}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {card.pending_claims.length > 0 && (
         <section className={section} aria-label={bo.scan.card.claims}>
           <h3 className="font-semibold">{bo.scan.card.claims}</h3>

@@ -100,13 +100,14 @@ export function pathFor(state: AccessState): string {
 
 export interface NavItem {
   href: string;
-  key: 'scan' | 'settings' | 'devices' | 'audit' | 'security';
+  key: 'scan' | 'calendar' | 'settings' | 'devices' | 'audit' | 'security';
   adminOnly: boolean;
 }
 
 /** Back-office navigation: staff see staff pages; admin pages need the admin role. */
 export const NAV: readonly NavItem[] = [
   { href: '/scan', key: 'scan', adminOnly: false },
+  { href: '/calendar', key: 'calendar', adminOnly: false },
   { href: '/settings', key: 'settings', adminOnly: true },
   { href: '/devices', key: 'devices', adminOnly: true },
   { href: '/audit', key: 'audit', adminOnly: true },

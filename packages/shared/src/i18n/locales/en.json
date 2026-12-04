@@ -247,7 +247,8 @@
       "settings": "Settings",
       "devices": "Devices",
       "audit": "Audit log",
-      "security": "Account security"
+      "security": "Account security",
+      "calendar": "Calendar"
     },
     "home": {
       "welcome": "Hello",
@@ -318,7 +319,8 @@
         "progress": "{{progress}}/{{target}}",
         "claims": "Pending witness requests",
         "claimUntil": "until {{time}}",
-        "bookings": "Today's bookings will appear here with the booking module."
+        "bookings": "Today's bookings will appear here with the booking module.",
+        "today": "Today's bookings"
       }
     },
     "devices": {
@@ -464,9 +466,139 @@
         "invalid_note": "The English message needs a French message.",
         "invalid_exception": "Choose a date."
       }
+    },
+    "calendar": {
+      "title": "Calendar",
+      "day": "Day",
+      "week": "Week",
+      "previous": "Previous",
+      "next": "Next",
+      "today": "Today",
+      "live": "Updated live",
+      "nothing": "Nothing planned.",
+      "inactive": "inactive",
+      "party": "{{count}} people",
+      "guest": "Guest",
+      "status": {
+        "confirmed": "Confirmed",
+        "arrived": "Arrived",
+        "completed": "Completed",
+        "cancelled": "Cancelled",
+        "no_show": "No-show"
+      },
+      "noShowCandidate": "Not arrived yet",
+      "markArrived": "Arrived",
+      "markNoShow": "No-show",
+      "cancel": "Cancel",
+      "blocked": "Blocked {{from}}–{{to}}",
+      "reasons": {
+        "maintenance": "Maintenance",
+        "private_event": "Private event",
+        "tournament": "Tournament",
+        "other": "Other"
+      },
+      "removeBlock": "Unblock",
+      "newBooking": "New booking (phone or walk-in)",
+      "resource": "Lane or table",
+      "start": "Start",
+      "minutes": "Duration (min)",
+      "partySize": "People",
+      "guestName": "Guest name",
+      "guestPhone": "Phone",
+      "member": "Or member (nickname, or first and last name)",
+      "note": "Note",
+      "book": "Book",
+      "newBlock": "Block lanes or tables",
+      "resources": "Lanes and tables",
+      "from": "From",
+      "to": "To",
+      "reason": "Reason",
+      "blockSubmit": "Block",
+      "overlaps": "This block overlaps {{count}} booking(s). Cancel them? Players will see \"Cancelled by the club\".",
+      "confirmBlock": "Block and cancel these bookings",
+      "done": {
+        "booked": "Booking saved.",
+        "status": "Booking updated.",
+        "blocked": "Block saved.",
+        "blockedCancelled": "Block saved, {{count}} booking(s) cancelled.",
+        "unblocked": "Block removed."
+      },
+      "errors": {
+        "invalid": "Check the fields: a guest name or a member, a valid time and duration.",
+        "unavailable": "This lane or table is already taken or blocked at that time.",
+        "party_size": "{{min}} to {{max}} people on this lane or table.",
+        "member_not_found": "No member matches.",
+        "member_ambiguous": "Several members match: use the nickname or the full name.",
+        "invalid_change": "This change is no longer possible (status or grace period).",
+        "already_blocked": "Part of this time is already blocked.",
+        "generic": "That didn't work. Try again."
+      },
+      "keepBookings": "Don't block"
     }
   },
   "language": {
     "label": "Language"
+  },
+  "booking": {
+    "types": {
+      "electronic_lane": "Electronic lane",
+      "traditional_lane": "Traditional lane",
+      "table": "Table"
+    },
+    "what": "What",
+    "day": "Day",
+    "party": "People",
+    "fewer": "One person fewer",
+    "more": "One more person",
+    "duration": "Duration",
+    "minutes": "{{count}} min",
+    "times": "Available times",
+    "noTimes": "Nothing free that day. Try another day or duration.",
+    "partyTooLarge": "{{max}} people at most per booking. For a larger group, contact the club: we'll book several lanes for you.",
+    "which": "Lane or table",
+    "anyResource": "Any",
+    "note": "Note (optional)",
+    "price": "Indicative price: CHF {{price}}, paid on site",
+    "paidOnSite": "Paid on site",
+    "confirm": "Book",
+    "confirmChange": "Save the change",
+    "summary": "{{day}} at {{time}}, {{duration}} min, {{party}} people",
+    "booked": "You're booked!",
+    "changed": "Booking changed",
+    "bookAnother": "New booking",
+    "myBookings": "My bookings",
+    "errors": {
+      "unavailable": "This slot was just taken.",
+      "alternatives": "Other free times:",
+      "limit_reached": "You already have {{max}} upcoming bookings, the maximum. Cancel one to book again.",
+      "party_too_large": "{{max}} people at most per booking.",
+      "not_bookable": "This time can no longer be booked. Choose another.",
+      "too_late": "It's too late to change this booking.",
+      "not_found": "This booking can no longer be changed.",
+      "rate_limited": "Too many attempts. Try again in a minute.",
+      "generic": "Can't reach the club. Try again."
+    },
+    "loadError": "Couldn't load the bookings.",
+    "upcoming": "Upcoming",
+    "past": "Past",
+    "none": "No bookings yet.",
+    "status": {
+      "confirmed": "Confirmed",
+      "arrived": "Arrived",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "cancelledByClub": "Cancelled by the club",
+      "lateCancel": "Late cancellation",
+      "no_show": "No-show"
+    },
+    "modify": "Change",
+    "cancel": "Cancel booking",
+    "keep": "Keep it",
+    "confirmCancel": "Yes, cancel",
+    "cancelFree": "Cancelling is free.",
+    "cancelLate": "Less than {{hours}} h before the start: this is a late cancellation, which counts as half a no-show.",
+    "cancelled": "Booking cancelled.",
+    "backToList": "Back to my bookings",
+    "summaryParty": "{{count}} people"
   }
 }
