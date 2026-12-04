@@ -14,7 +14,13 @@ vi.mock('@/lib/auth/access', () => ({ requireAdmin: () => state.requireAdmin() }
 vi.mock('next/navigation', () => ({ redirect: redirectMock }));
 vi.mock('next/cache', () => ({ refresh: () => state.refresh() }));
 
-const { registerDisplay, revokeDisplay } = await import('./actions');
+const {
+  registerDisplay,
+  revokeDisplay,
+  enrollStaffDevice,
+  revokeStaffDevice,
+  reactivateStaffDevice,
+} = await import('./actions');
 
 const ID = '0b9f3b0e-8a52-4a4b-9a43-1f6c2c3d4e5f';
 const KEY = 'ab'.repeat(32);
@@ -30,6 +36,9 @@ beforeEach(() => {
     my_reauth_status: { data: { fresh_until: '2099-01-01T00:00:00Z' } },
     admin_register_display_device: { data: { id: ID, device_key: KEY } },
     admin_revoke_display_device: { data: null },
+    admin_enroll_staff_device: { data: { id: ID, code: KEY, expires_at: '2026-12-05T17:15:00Z' } },
+    admin_revoke_staff_device: { data: null },
+    admin_reactivate_staff_device: { data: null },
   };
   sb.rpc.mockImplementation(async (name: string) => ({
     data: answers[name]?.data ?? null,
@@ -110,5 +119,73 @@ describe('revokeDisplay', () => {
     expect(await revoke('not-an-id')).toBe('/devices?done=error');
     answers.admin_revoke_display_device = { error: { message: 'unknown_device' } };
     expect(await revoke(ID)).toBe('/devices?done=error');
+  });
+});
+
+describe('enrollStaffDevice', () => {
+  it('adds a named tablet and returns its pairing code once', async () => {
+    expect(await enrollStaffDevice(undefined, form({ name: ' Bar tablet ' }))).toEqual({
+      created: { name: 'Bar tablet', code: KEY, expiresAt: '2026-12-05T17:15:00Z' },
+    });
+    expect(sb.rpc).toHaveBeenCalledWith('admin_enroll_staff_device', { p_name: 'Bar tablet' });
+    expect(state.refresh).toHaveBeenCalled();
+  });
+  it('checks the name first', async () => {
+    for (const name of ['', 'x'.repeat(41)]) {
+      expect(await enrollStaffDevice(undefined, form({ name }))).toEqual({
+        error: bo.devices.staffNameInvalid,
+      });
+    }
+    expect(sb.rpc).not.toHaveBeenCalledWith('admin_enroll_staff_device', expect.anything());
+  });
+  it('needs a recent re-authentication', async () => {
+    answers.my_reauth_status = { data: { fresh_until: null } };
+    expect(await enrollStaffDevice(undefined, form({ name: 'Bar' }))).toEqual({
+      error: bo.devices.staffNeedReauth,
+      needReauth: true,
+    });
+    answers.my_reauth_status = { data: { fresh_until: '2099-01-01T00:00:00Z' } };
+    answers.admin_enroll_staff_device = { error: { message: 'reauth_required' } };
+    expect(await enrollStaffDevice(undefined, form({ name: 'Bar' }))).toEqual({
+      error: bo.devices.staffNeedReauth,
+      needReauth: true,
+    });
+  });
+  it('reports other failures', async () => {
+    answers.admin_enroll_staff_device = { error: { message: 'boom' } };
+    expect(await enrollStaffDevice(undefined, form({ name: 'Bar' }))).toEqual({
+      error: bo.devices.error,
+    });
+    answers.admin_enroll_staff_device = { data: { id: ID } };
+    expect(await enrollStaffDevice(undefined, form({ name: 'Bar' }))).toEqual({
+      error: bo.devices.error,
+    });
+  });
+});
+
+describe('revokeStaffDevice and reactivateStaffDevice', () => {
+  const run = async (action: (f: FormData) => Promise<void>, id: string) => {
+    try {
+      await action(form({ id }));
+    } catch (e) {
+      if (e instanceof Redirect) return e.path;
+      throw e;
+    }
+    return null;
+  };
+  it('revoke or re-activate a tablet', async () => {
+    expect(await run(revokeStaffDevice, ID)).toBe('/devices?done=staffRevoked');
+    expect(sb.rpc).toHaveBeenCalledWith('admin_revoke_staff_device', { p_id: ID });
+    expect(await run(reactivateStaffDevice, ID)).toBe('/devices?done=reactivated');
+    expect(sb.rpc).toHaveBeenCalledWith('admin_reactivate_staff_device', { p_id: ID });
+  });
+  it('need a recent re-authentication and a valid id', async () => {
+    expect(await run(revokeStaffDevice, 'nope')).toBe('/devices?done=error');
+    answers.admin_reactivate_staff_device = { error: { message: 'reauth_required' } };
+    expect(await run(reactivateStaffDevice, ID)).toBe('/reauth?next=/devices');
+    answers.admin_revoke_staff_device = { error: { message: 'unknown_device' } };
+    expect(await run(revokeStaffDevice, ID)).toBe('/devices?done=error');
+    answers.my_reauth_status = { data: { fresh_until: null } };
+    expect(await run(revokeStaffDevice, ID)).toBe('/reauth?next=/devices');
   });
 });

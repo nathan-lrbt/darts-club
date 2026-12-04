@@ -31,6 +31,14 @@ Both files are ignored by git; never commit them.
   ```bash
   SUPABASE_URL=http://127.0.0.1:54321
   SUPABASE_PUBLISHABLE_KEY=<publishable key from `supabase status`>
+  STAFF_DEVICE_HMAC_KEY=<staff tablet key, see below>
+  ```
+
+  The staff tablet key is created in the local database's Vault by the migrations. This
+  copies it into the file without showing it (once, after `pnpm db:start`):
+
+  ```bash
+  echo "STAFF_DEVICE_HMAC_KEY=$(docker exec supabase_db_darts-club psql -U postgres -At -c "select decrypted_secret from vault.decrypted_secrets where name = 'staff_device_hmac_key'")" >> apps/admin/.env.local
   ```
 
 - `apps/mobile/.env.local`
@@ -147,15 +155,32 @@ starts every 30 minutes that end before closing, from 1 hour ahead to 30 days ah
 5. Checking in at the bar screen marks a booking starting within 30 minutes arrived, and
    the player card (section 6) lists the player's bookings of the day.
 
-## 8. Not in the demo yet
+## 8. Staff tablet
 
-| Feature                                                                   | Task     |
-| ------------------------------------------------------------------------- | -------- |
-| Shared staff devices (PIN lock screen, scan and calendar on a bar tablet) | 4.9–4.10 |
-| Booking emails and reminders (bookings show only in the app)              | 13.x     |
-| Automatic no-shows at closing and the booking restriction                 | 10.2     |
+A staff tablet (for example the one at the bar) works without anyone signing in on it.
+Staff unlock it with their personal PIN; this lock screen comes with task 4.10.
 
-## 9. Full test run (what CI runs)
+1. Each staff member sets their PIN: **Sécurité du compte** > **Code PIN (tablettes du bar)**
+   (after confirming their identity).
+2. As an admin, on **Appareils** > **Tablettes du personnel**, add a tablet. You get a
+   single-use link and QR code, valid 15 minutes.
+3. On the tablet, scan the QR code with the camera or open the link. In development, open
+   the back-office at your computer's Wi-Fi address (see section 5), so the link works from
+   the tablet. The tablet shows "Tablette verrouillée" and the names of staff who have a PIN.
+4. The tablet never reaches the back-office pages: opening `/settings` on it shows the
+   sign-in page.
+5. **Révoquer** stops it at once. After 20 wrong PINs within an hour, a tablet is suspended
+   and **Réactiver** lifts the suspension (task 4.10 brings PIN entry).
+
+## 9. Not in the demo yet
+
+| Feature                                                      | Task |
+| ------------------------------------------------------------ | ---- |
+| PIN lock screen, scan and calendar on a staff tablet         | 4.10 |
+| Booking emails and reminders (bookings show only in the app) | 13.x |
+| Automatic no-shows at closing and the booking restriction    | 10.2 |
+
+## 10. Full test run (what CI runs)
 
 ```bash
 pnpm lint && pnpm format:check && pnpm typecheck
