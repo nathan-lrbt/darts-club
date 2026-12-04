@@ -340,6 +340,130 @@
       "revoke": "Revoke",
       "revoked": "Screen revoked: it now asks to be paired.",
       "error": "Something went wrong. Try again."
+    },
+    "config": {
+      "tabs": {
+        "settings": "Settings",
+        "resources": "Lanes and tables",
+        "hours": "Opening hours"
+      },
+      "settingsIntro": "Each change applies at once and is recorded in the audit log.",
+      "groups": {
+        "accounts": "Accounts",
+        "alcohol": "Alcohol",
+        "booking": "Bookings",
+        "checkin": "Check-in",
+        "loyalty": "Loyalty",
+        "notifications": "Notifications",
+        "player_qr": "Player QR code",
+        "prices": "Displayed prices",
+        "security": "Security",
+        "tournaments": "Tournaments",
+        "visits": "Visits"
+      },
+      "params": {
+        "accounts": {
+          "min_age": "Minimum age to create an account"
+        },
+        "alcohol": {
+          "min_age_distilled": "Minimum age, spirits",
+          "min_age_fermented": "Minimum age, beer and wine"
+        },
+        "booking": {
+          "durations_minutes": "Booking durations offered",
+          "free_cancel_minutes": "Free cancellation up to how long before the start",
+          "horizon_days": "How many days ahead players can book, at most",
+          "max_active_per_player": "Upcoming bookings per player, at most",
+          "min_notice_minutes": "Latest booking, how long before the start",
+          "no_show_grace_minutes": "Lateness allowed before a no-show",
+          "no_show_threshold": "No-shows before a restriction",
+          "no_show_window_days": "Period for counting no-shows",
+          "restriction_days": "Restriction length",
+          "slot_minutes": "Slot grid"
+        },
+        "checkin": {
+          "qr_rotation_seconds": "Bar screen QR code change"
+        },
+        "loyalty": {
+          "objectives_to_unlock": "Objectives to reach the next level",
+          "self_declared_per_day": "Objectives a player declares, per day"
+        },
+        "notifications": {
+          "reminder_lead_minutes": "Reminder before a booking"
+        },
+        "player_qr": {
+          "validity_seconds": "Player QR code validity"
+        },
+        "prices": {
+          "electronic_lane": "Electronic lane",
+          "traditional_lane": "Traditional lane, by duration"
+        },
+        "security": {
+          "mfa_challenges_per_hour": "Authenticator code requests per hour, at most"
+        },
+        "tournaments": {
+          "default_fee": "Default tournament entry fee"
+        },
+        "visits": {
+          "per_day": "Visits counted per day"
+        }
+      },
+      "units": {
+        "minutes": "min",
+        "days": "days",
+        "seconds": "s",
+        "chf": "CHF"
+      },
+      "range": "between {{min}} and {{max}}",
+      "listHint": "Separate values with commas, for example 60, 90, 120.",
+      "rateEvery": "CHF per person, every",
+      "byMinutesHint": "One line per duration; leave a line empty to remove it.",
+      "minutes": "Minutes",
+      "price": "Price (CHF)",
+      "save": "Save",
+      "saved": "Saved.",
+      "invalidValue": "Value refused: {{range}}.",
+      "error": "Something went wrong. Try again.",
+      "types": {
+        "electronic_lane": "Electronic lanes",
+        "traditional_lane": "Traditional lanes",
+        "table": "Tables"
+      },
+      "resourcesIntro": "A deactivated lane is no longer offered for booking; existing bookings stay visible.",
+      "resourceName": "Name",
+      "type": "Type",
+      "capacity": "People (min – max)",
+      "minCapacity": "Minimum people",
+      "maxCapacity": "Maximum people",
+      "order": "Order",
+      "active": "Active",
+      "inactive": "deactivated",
+      "code": "Sticker code: {{code}}",
+      "addResource": "Add a lane or a table",
+      "add": "Add",
+      "resourceInvalid": "Check the name (1 to 40 characters) and the numbers of people (1 to 40, minimum ≤ maximum).",
+      "resourceDuplicate": "This name already exists for this type.",
+      "weekTitle": "Weekly hours",
+      "hoursIntro": "Geneva time. A closing time before the opening time (17:00 – 02:00) ends the next day. Leave a day empty to close it.",
+      "weekdays": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+      "opens": "Opens",
+      "closes": "Closes",
+      "closedDay": "Closed",
+      "exceptionsTitle": "Closures and special hours",
+      "exceptionsNone": "No upcoming dates.",
+      "day": "Date",
+      "closedAllDay": "Closed all day",
+      "noteFr": "Message to players (French, optional)",
+      "noteEn": "Message to players (English, optional)",
+      "addException": "Add the date",
+      "remove": "Remove",
+      "rangesErrors": {
+        "invalid_ranges": "Each range needs different opening and closing times.",
+        "overlapping_ranges": "The ranges overlap.",
+        "too_many_ranges": "At most four ranges per day.",
+        "invalid_note": "The English message needs a French message.",
+        "invalid_exception": "Choose a date."
+      }
     }
   },
   "language": {
