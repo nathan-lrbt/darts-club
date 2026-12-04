@@ -101,7 +101,7 @@ Once the tasks above are done:
 - [ ] 4.4 Enable Turnstile CAPTCHA in Supabase Auth and render the widget for sign-up, sign-in and reset in the mobile app (WebView) and the admin app; verify that a request without a token is rejected on staging
 - [x] 4.5 Admin: enforce TOTP enrollment and the challenge for staff/admin (`aal2` middleware), backup factor enrollment, 12-hour idle check; verify with Playwright (no factor leads to enrollment, wrong code refused, idle session expired)
 - [x] 4.6 Add re-authentication checks (password plus OTP/TOTP within 5 minutes) for deletion, email/password change, factor changes, role changes, factor resets and device enrollment; verify with pgTAP/Deno tests (stale session refused)
-- [ ] 4.7 Add the `admin_reset_factors` RPC (requires the 5-minute re-authentication, `app.require_recent_auth()`) and an Edge Function (Admin API: delete factors, global sign-out, audit), plus `docs/security/break-glass.md`; verify with tests and a dry run on staging
+- [ ] 4.7 Add the `admin_reset_factors` RPC (requires the 5-minute re-authentication, `app.require_recent_auth()`; deletes factors and sessions in the database, audited) and the owner-only `app.break_glass_reset_factors`, plus `docs/security/break-glass.md`; verify with pgTAP and a dry run on staging. The reset button comes with the member detail page
 - [ ] 4.8 Add the staff PINs: an RPC to set a PIN from an `aal2` session (bcrypt hash, trivial-PIN denylist), the `pin_attempts` lockout (5 per member, 15 minutes; 20 per device per hour suspends the device), and admin notification; verify with pgTAP
 - [ ] 4.9 Add staff-device enrollment and revocation:
   - `staff_devices` table and admin RPCs (require the 5-minute re-authentication, `app.require_recent_auth()`)
@@ -123,7 +123,7 @@ Once the tasks above are done:
 ## 6. Check-in (spec: venue-check-in)
 
 - [ ] 6.1 Migration: `display_devices` (hashed key), `visits`, and the RPCs `get_checkin_token`, `check_in`, `staff_check_in` (1 visit per visit day, opening-hours check, grace window, booking marked arrived, rate-limited); verify with pgTAP (valid, stale, forged, closed, second scan, after midnight, arrival)
-- [ ] 6.2 Admin: display-device pairing (Devices page: add with a one-time link, QR code and key; revoke) and the full-screen `/display/checkin` page with rotation and an offline state; verify with a component test of the rotation and manually on a tablet
+- [x] 6.2 Admin: display-device pairing (Devices page: add with a one-time link, QR code and key; revoke) and the full-screen `/display/checkin` page with rotation and an offline state; verify with a component test of the rotation and manually on a tablet
 - [x] 6.3 Mobile: in-app scanner routing venue tokens, `/r/<code>` links from any host in `KNOWN_LINK_HOSTS`, and player QR codes; verify with RNTL/unit tests for each code type and host
 - [ ] 6.4 Configure `PUBLIC_BASE_URL` and `KNOWN_LINK_HOSTS`, serve the AASA and assetlinks files from the admin app, generate temporary printable QR sheets and NFC payloads; verify that a link on the staging subdomain opens the app on the lane screen
 
