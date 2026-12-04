@@ -158,7 +158,7 @@ starts every 30 minutes that end before closing, from 1 hour ahead to 30 days ah
 ## 8. Staff tablet
 
 A staff tablet (for example the one at the bar) works without anyone signing in on it.
-Staff unlock it with their personal PIN; this lock screen comes with task 4.10.
+Staff unlock it with their personal PIN.
 
 1. Each staff member sets their PIN: **Sécurité du compte** > **Code PIN (tablettes du bar)**
    (after confirming their identity).
@@ -167,10 +167,17 @@ Staff unlock it with their personal PIN; this lock screen comes with task 4.10.
 3. On the tablet, scan the QR code with the camera or open the link. In development, open
    the back-office at your computer's Wi-Fi address (see section 5), so the link works from
    the tablet. The tablet shows "Tablette verrouillée" and the names of staff who have a PIN.
-4. The tablet never reaches the back-office pages: opening `/settings` on it shows the
-   sign-in page.
-5. **Révoquer** stops it at once. After 20 wrong PINs within an hour, a tablet is suspended
-   and **Réactiver** lifts the suspension (task 4.10 brings PIN entry).
+4. Tap your name and enter your PIN. Five wrong PINs lock that PIN for 15 minutes.
+5. **Scanner un joueur** opens the camera; scanning a player's code shows their card,
+   read-only for now. The audit log credits the view to you and the tablet.
+6. After 60 seconds without a touch, the card disappears and the tablet locks again.
+   **Verrouiller** locks it at once.
+7. The tablet never reaches the back-office pages: opening `/settings` on it shows the
+   sign-in page. **Révoquer** stops it at once; after 20 wrong PINs within an hour, a
+   tablet is suspended and **Réactiver** lifts the suspension.
+
+Phones and tablets only allow the camera over `https://` (or on `localhost`), so scanning on
+a real tablet needs staging; locally, try it in a laptop browser.
 
 ## 9. Not in the demo yet
 

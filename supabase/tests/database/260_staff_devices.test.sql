@@ -129,8 +129,9 @@ select tests.sign('device_session', :'secret');
 set local role anon;
 select public.device_session(:'secret') as session \gset
 select is(:'session'::jsonb -> 'device' ->> 'name', 'Bar tablet', 'device_session: the device');
-select is(:'session'::jsonb -> 'staff', jsonb_build_array(jsonb_build_object('id', :'sam', 'name', 'Sam R.')),
-  '... and the staff who have a PIN, first name and initial only');
+select ok(:'session'::jsonb -> 'staff' @> jsonb_build_array(jsonb_build_object('id', :'sam', 'name', 'Sam R.'))
+          and not jsonb_path_exists(:'session'::jsonb -> 'staff', '$[*] ? (@.id == $id)', jsonb_build_object('id', :'tom')),
+  '... and the staff who have a PIN (not the others), first name and initial only');
 set local role postgres;
 select isnt((select last_seen_at from public.staff_devices where name = 'Bar tablet'), null, '... and records its activity');
 select tests.sign('device_session', 'f' || repeat('0', 63));

@@ -39,12 +39,16 @@ describe('deviceRpc', () => {
     });
     expect(state.rpc).toHaveBeenCalledWith('device_session', { p_secret: 'secret' });
   });
-  it('passes the credential in the function argument and signs the acting staff member', async () => {
+  it('passes the credential and the signed staff member as function arguments', async () => {
     await deviceRpc('device_pair', 'code', { extra: 1 }, 'staff-1');
     expect(state.createClient.mock.calls[0]![2].global.headers['x-dartclub-device']).toBe(
       'signed:device_pair:code:staff-1',
     );
-    expect(state.rpc).toHaveBeenCalledWith('device_pair', { extra: 1, p_code: 'code' });
+    expect(state.rpc).toHaveBeenCalledWith('device_pair', {
+      extra: 1,
+      p_code: 'code',
+      p_staff: 'staff-1',
+    });
   });
   it('refuses functions outside the allowlist', async () => {
     await expect(deviceRpc('admin_staff_devices' as never, 'secret')).rejects.toThrow(

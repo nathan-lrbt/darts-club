@@ -381,14 +381,26 @@
       "locked": "Tablette verrouillée",
       "pickName": "Choisissez votre nom pour déverrouiller (code PIN).",
       "noStaff": "Aucun membre du personnel n'a encore défini de code PIN (Sécurité du compte).",
-      "unlockSoon": "Le déverrouillage par code PIN arrive bientôt.",
       "notEnrolled": "Cette tablette n'est pas enregistrée. Un administrateur peut l'ajouter depuis la page Appareils du back-office.",
       "revoked": "Cette tablette a été révoquée. Demandez à un administrateur de l'ajouter à nouveau.",
       "suspended": "Cette tablette est suspendue après trop de codes PIN faux. Un administrateur peut la réactiver depuis la page Appareils.",
       "unavailable": "La tablette ne peut pas joindre le serveur. Réessayez dans un instant.",
       "pairing": "Association de la tablette…",
       "pairingFailed": "Ce lien d'association n'est plus valable (déjà utilisé ou expiré). Demandez un nouveau lien à un administrateur.",
-      "paired": "Tablette « {{name}} » associée."
+      "paired": "Tablette « {{name}} » associée.",
+      "unlockedAs": "Déverrouillée : {{name}}",
+      "scan": "Scanner un joueur",
+      "lock": "Verrouiller",
+      "home": "Accueil de la tablette",
+      "pinFor": "Code PIN de {{name}}",
+      "unlock": "Déverrouiller",
+      "otherName": "Choisir un autre nom",
+      "pinWrong": "Code PIN incorrect.",
+      "pinLocked": "Trop de codes faux : ce code PIN est bloqué pendant 15 minutes.",
+      "pinNone": "Ce membre n'a pas encore de code PIN.",
+      "pinFormat": "Le code PIN compte 6 chiffres.",
+      "lockedOut": "La tablette s'est verrouillée. Déverrouillez-la à nouveau.",
+      "readOnly": "Sur la tablette, la fiche est pour l'instant en lecture seule : les actions (arrivée, bons, objectifs) arrivent bientôt."
     },
     "config": {
       "tabs": {

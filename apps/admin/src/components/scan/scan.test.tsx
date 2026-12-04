@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CardResult } from '@/lib/scan/card';
 import { COUNTER, OBJ, playerCard, SHOT, TOKEN, VOUCHER } from '@/lib/scan/scan-fixtures';
@@ -255,6 +255,15 @@ describe('ScanScreen', () => {
 
     fireEvent.click(screen.getByRole('button', { name: bo.scan.again }));
     expect(screen.getByText('fake scan')).toBeDefined();
+  });
+  it('shows a read-only card without action buttons (staff tablets)', async () => {
+    const open = vi.fn(async (): Promise<CardResult> => ({ ok: true, card }));
+    render(<ScanScreen open={open} act={null} Scanner={scanner(TOKEN)} />);
+    fireEvent.click(screen.getByText('fake scan'));
+    const shown = await screen.findByRole('article');
+    expect(within(shown).queryAllByRole('button')).toHaveLength(0);
+    expect(within(shown).getByText(bo.scan.card.notCheckedIn)).toBeDefined();
+    expect(screen.getByRole('button', { name: bo.scan.again })).toBeDefined();
   });
   it('keeps the card when an action is refused', async () => {
     const act = vi.fn(async (): Promise<CardResult> => ({
