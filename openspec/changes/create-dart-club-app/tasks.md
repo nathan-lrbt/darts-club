@@ -195,7 +195,7 @@ Once the tasks above are done:
 ## 15. Admin console (spec: admin-console)
 
 - [x] 15.1 Admin: role-based navigation (personal `aal2` sessions only for admin pages); verify with Playwright that a player is refused and staff cannot open the settings
-- [ ] 15.2 Admin: scan-first screen and player card in personal mode (the back-office opens on it; check-in, redeem, staff validation and counters from the card); verify with Playwright using an injected token, and manually on a phone. The staff-device mode of the card comes with 4.10, and today's bookings on the card with 10.4
+- [x] 15.2 Admin: scan-first screen and player card in personal mode (the back-office opens on it; check-in, redeem, staff validation and counters from the card); verify with Playwright using an injected token, and manually on a phone. The staff-device mode of the card comes with 4.10, and today's bookings on the card with 10.4
 - [ ] 15.3 Admin: member search and detail, role management, factor reset, suspension, birthdate correction, restriction lift, device list; verify with Playwright
 - [ ] 15.4 Admin: review queue with actions; verify with pgTAP for the cascade and Playwright for the UI
 - [ ] 15.5 Admin: statistics dashboard with CSV export; verify the figures against fixture data
