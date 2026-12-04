@@ -25,6 +25,24 @@ jest.mock('@/lib/api', () => ({
   })),
 }));
 
+jest.mock('@/lib/bookings', () => {
+  const actual = jest.requireActual('@/lib/bookings');
+  return {
+    ...actual,
+    bookingsApi: {
+      options: jest.fn(async () => ({
+        resources: [{ id: 't1', name: 'T1', type: 'traditional_lane', max_capacity: 8 }],
+        durations: [60],
+        horizonDays: 7,
+        freeCancelMinutes: 120,
+        prices: {},
+      })),
+      slots: jest.fn(async () => []),
+      mine: jest.fn(async () => []),
+    },
+  };
+});
+
 jest.mock('@/lib/loyalty', () => {
   const actual = jest.requireActual('@/lib/loyalty');
   const { objective, overview } = jest.requireActual('./fixtures/loyalty');
@@ -89,8 +107,15 @@ describe('tab navigation', () => {
     await waitFor(() => expect(screen).toHavePathname('/book'));
   });
 
+  it('opens the booking form on the Book tab, and My bookings from it', async () => {
+    await renderRouter(appDir, { initialUrl: '/book' });
+    expect(await screen.findByText(/Plus rien de libre ce jour-là/)).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Mes réservations' }));
+    await waitFor(() => expect(screen).toHavePathname('/my-bookings'));
+    expect(await screen.findByText("Aucune réservation pour l'instant.")).toBeTruthy();
+  });
+
   it.each([
-    ['/book', 'Réserver'],
     ['/training', 'Entraînement'],
     ['/account', 'Mon compte'],
   ])('renders the %s placeholder', async (url, title) => {

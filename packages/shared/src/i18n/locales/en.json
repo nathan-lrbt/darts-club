@@ -468,5 +468,67 @@
   },
   "language": {
     "label": "Language"
+  },
+  "booking": {
+    "types": {
+      "electronic_lane": "Electronic lane",
+      "traditional_lane": "Traditional lane",
+      "table": "Table"
+    },
+    "what": "What",
+    "day": "Day",
+    "party": "People",
+    "fewer": "One person fewer",
+    "more": "One more person",
+    "duration": "Duration",
+    "minutes": "{{count}} min",
+    "times": "Available times",
+    "noTimes": "Nothing free that day. Try another day or duration.",
+    "partyTooLarge": "{{max}} people at most per booking. For a larger group, contact the club: we'll book several lanes for you.",
+    "which": "Lane or table",
+    "anyResource": "Any",
+    "note": "Note (optional)",
+    "price": "Indicative price: CHF {{price}}, paid on site",
+    "paidOnSite": "Paid on site",
+    "confirm": "Book",
+    "confirmChange": "Save the change",
+    "summary": "{{day}} at {{time}}, {{duration}} min, {{party}} people",
+    "booked": "You're booked!",
+    "changed": "Booking changed",
+    "bookAnother": "New booking",
+    "myBookings": "My bookings",
+    "errors": {
+      "unavailable": "This slot was just taken.",
+      "alternatives": "Other free times:",
+      "limit_reached": "You already have {{max}} upcoming bookings, the maximum. Cancel one to book again.",
+      "party_too_large": "{{max}} people at most per booking.",
+      "not_bookable": "This time can no longer be booked. Choose another.",
+      "too_late": "It's too late to change this booking.",
+      "not_found": "This booking can no longer be changed.",
+      "rate_limited": "Too many attempts. Try again in a minute.",
+      "generic": "Can't reach the club. Try again."
+    },
+    "loadError": "Couldn't load the bookings.",
+    "upcoming": "Upcoming",
+    "past": "Past",
+    "none": "No bookings yet.",
+    "status": {
+      "confirmed": "Confirmed",
+      "arrived": "Arrived",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "cancelledByClub": "Cancelled by the club",
+      "lateCancel": "Late cancellation",
+      "no_show": "No-show"
+    },
+    "modify": "Change",
+    "cancel": "Cancel booking",
+    "keep": "Keep it",
+    "confirmCancel": "Yes, cancel",
+    "cancelFree": "Cancelling is free.",
+    "cancelLate": "Less than {{hours}} h before the start: this is a late cancellation, which counts as half a no-show.",
+    "cancelled": "Booking cancelled.",
+    "backToList": "Back to my bookings",
+    "summaryParty": "{{count}} people"
   }
 }

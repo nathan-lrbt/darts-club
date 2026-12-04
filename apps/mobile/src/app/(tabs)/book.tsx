@@ -1,5 +1,8 @@
-import { PlaceholderScreen } from '@/components/PlaceholderScreen';
+import { useRouter } from 'expo-router';
+import { BookingFlow } from '@/components/Booking';
+import { bookingsApi } from '@/lib/bookings';
 
 export default function BookScreen() {
-  return <PlaceholderScreen titleKey="tabs.book" />;
+  const router = useRouter();
+  return <BookingFlow api={bookingsApi} onShowBookings={() => router.push('/my-bookings')} />;
 }

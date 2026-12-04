@@ -468,5 +468,67 @@
   },
   "language": {
     "label": "Langue"
+  },
+  "booking": {
+    "types": {
+      "electronic_lane": "Piste électronique",
+      "traditional_lane": "Piste traditionnelle",
+      "table": "Table"
+    },
+    "what": "Quoi",
+    "day": "Jour",
+    "party": "Personnes",
+    "fewer": "Une personne de moins",
+    "more": "Une personne de plus",
+    "duration": "Durée",
+    "minutes": "{{count}} min",
+    "times": "Heures disponibles",
+    "noTimes": "Plus rien de libre ce jour-là. Essayez un autre jour ou une autre durée.",
+    "partyTooLarge": "{{max}} personnes au maximum par réservation. Pour un groupe plus grand, contactez le club : nous réservons plusieurs pistes pour vous.",
+    "which": "Piste ou table",
+    "anyResource": "Peu importe",
+    "note": "Remarque (facultatif)",
+    "price": "Prix indicatif : CHF {{price}}, à payer sur place",
+    "paidOnSite": "À payer sur place",
+    "confirm": "Réserver",
+    "confirmChange": "Enregistrer le changement",
+    "summary": "{{day}} à {{time}}, {{duration}} min, {{party}} pers.",
+    "booked": "C'est réservé !",
+    "changed": "Réservation modifiée",
+    "bookAnother": "Nouvelle réservation",
+    "myBookings": "Mes réservations",
+    "errors": {
+      "unavailable": "Ce créneau vient d'être pris.",
+      "alternatives": "Autres heures libres :",
+      "limit_reached": "Vous avez déjà {{max}} réservations à venir, le maximum. Annulez-en une pour réserver à nouveau.",
+      "party_too_large": "{{max}} personnes au maximum par réservation.",
+      "not_bookable": "Cette heure n'est plus réservable. Choisissez-en une autre.",
+      "too_late": "Il est trop tard pour modifier cette réservation.",
+      "not_found": "Cette réservation ne peut plus être changée.",
+      "rate_limited": "Trop d'essais. Réessayez dans une minute.",
+      "generic": "Impossible de joindre le club. Réessayez."
+    },
+    "loadError": "Impossible de charger les réservations.",
+    "upcoming": "À venir",
+    "past": "Passées",
+    "none": "Aucune réservation pour l'instant.",
+    "status": {
+      "confirmed": "Confirmée",
+      "arrived": "Arrivé",
+      "completed": "Terminée",
+      "cancelled": "Annulée",
+      "cancelledByClub": "Annulée par le club",
+      "lateCancel": "Annulation tardive",
+      "no_show": "Absence"
+    },
+    "modify": "Modifier",
+    "cancel": "Annuler la réservation",
+    "keep": "Garder",
+    "confirmCancel": "Oui, annuler",
+    "cancelFree": "L'annulation est gratuite.",
+    "cancelLate": "Moins de {{hours}} h avant le début : c'est une annulation tardive, qui compte comme une demi-absence.",
+    "cancelled": "Réservation annulée.",
+    "backToList": "Retour à mes réservations",
+    "summaryParty": "{{count}} pers."
   }
 }
