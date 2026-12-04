@@ -400,7 +400,9 @@
       "pinNone": "This member has no PIN yet.",
       "pinFormat": "The PIN has 6 digits.",
       "lockedOut": "The tablet locked itself. Unlock it again.",
-      "readOnly": "On the tablet, the card is read-only for now: actions (arrival, vouchers, objectives) are coming soon."
+      "confirmPin": "Confirm with your PIN",
+      "confirm": "Confirm",
+      "cancel": "Cancel"
     },
     "config": {
       "tabs": {

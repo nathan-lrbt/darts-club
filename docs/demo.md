@@ -168,8 +168,9 @@ Staff unlock it with their personal PIN.
    the back-office at your computer's Wi-Fi address (see section 5), so the link works from
    the tablet. The tablet shows "Tablette verrouillée" and the names of staff who have a PIN.
 4. Tap your name and enter your PIN. Five wrong PINs lock that PIN for 15 minutes.
-5. **Scanner un joueur** opens the camera; scanning a player's code shows their card,
-   read-only for now. The audit log credits the view to you and the tablet.
+5. **Scanner un joueur** opens the camera; scanning a player's code shows their card. Each
+   action (check-in, redeem a voucher, validate an objective, add to a counter) asks for
+   your PIN again. The audit log credits the view and each action to you and the tablet.
 6. After 60 seconds without a touch, the card disappears and the tablet locks again.
    **Verrouiller** locks it at once.
 7. The tablet never reaches the back-office pages: opening `/settings` on it shows the
@@ -183,7 +184,7 @@ a real tablet needs staging; locally, try it in a laptop browser.
 
 | Feature                                                      | Task |
 | ------------------------------------------------------------ | ---- |
-| PIN lock screen, scan and calendar on a staff tablet         | 4.10 |
+| The calendar on a staff tablet                               | 4.10 |
 | Booking emails and reminders (bookings show only in the app) | 13.x |
 | Automatic no-shows at closing and the booking restriction    | 10.2 |
 
