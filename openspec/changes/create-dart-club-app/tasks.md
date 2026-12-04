@@ -10,12 +10,12 @@ Build these tasks first, in this order (the tasks themselves stay in their group
 
 - **Foundation:** 1.1–1.14, 1b.1–1b.5, 2.1–2.3
 - **Accounts and security:** 3.1–3.8, 4.0–4.6, 4.8–4.10, 4.12
-- **Venue and check-in:** 5.1–5.3, 6.1–6.3
+- **Venue and check-in:** 5.1–5.4, 6.1–6.3
 - **Loyalty and rewards:** 8.1–8.4, 8.6, 8.8, 9.1, 9.2, 9.5
 - **Bookings:** 10.1, 10.3, 10.4
 - **Back-office essentials:** 15.1, 15.2, 15.7
 
-Deferred until after the POC: game scoring (7), training (11), tournaments (12), notifications other than auth emails (13; booking confirmations appear only in the app during the POC), news (14), admin editors (5.4, 8.5, 8.9, 9.4), and the remaining items of groups 3, 4, 6, 8, 9, 10 and 15. Loyalty progress in the POC comes from visits, self-declared and witnessed claims, and staff validation; game-based metrics arrive with group 7. Until then, the objectives counted from games, training, tournaments and referrals use interim manual modes (8.11).
+Deferred until after the POC: game scoring (7), training (11), tournaments (12), notifications other than auth emails (13; booking confirmations appear only in the app during the POC), news (14), admin editors (8.5, 8.9, 9.4), and the remaining items of groups 3, 4, 6, 8, 9, 10 and 15. Loyalty progress in the POC comes from visits, self-declared and witnessed claims, and staff validation; game-based metrics arrive with group 7. Until then, the objectives counted from games, training, tournaments and referrals use interim manual modes (8.11).
 
 Once the tasks above are done:
 
