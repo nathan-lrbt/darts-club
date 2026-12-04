@@ -616,5 +616,41 @@
     "cancelled": "Réservation annulée.",
     "backToList": "Retour à mes réservations",
     "summaryParty": "{{count}} pers."
+  },
+  "profile": {
+    "title": "Mon profil",
+    "edit": "Modifier mon profil",
+    "changeEmail": "Changer d'e-mail",
+    "continue": "Continuer",
+    "avatar": "Photo de profil",
+    "noAvatar": "Pas de photo de profil",
+    "pickAvatar": "Choisir une photo",
+    "removeAvatar": "Retirer la photo",
+    "avatarSaved": "Photo enregistrée.",
+    "nicknameShown": "Pseudo : {{nickname}}",
+    "noNickname": "Pas encore de pseudo",
+    "loadError": "Impossible de charger votre profil. Vérifiez votre connexion.",
+    "fields": {
+      "nickname": "Pseudo (facultatif)",
+      "birthdate": "Date de naissance",
+      "newEmail": "Nouvelle adresse e-mail",
+      "currentPassword": "Mot de passe actuel"
+    },
+    "hints": {
+      "nickname": "Affiché aux autres joueurs à la place de votre nom (2 à 24 lettres, chiffres, espaces, . _ ' -).",
+      "birthdate": "Seul le club peut corriger votre date de naissance.",
+      "changeEmail": "Votre adresse actuelle est {{email}}. Pour protéger votre compte, confirmez votre mot de passe, puis le code que nous vous enverrons par e-mail.",
+      "reauthCode": "Saisissez le code envoyé à {{email}}.",
+      "reauthCodeSent": "Code envoyé.",
+      "emailChangeSent": "Presque fini : ouvrez les liens de confirmation envoyés à votre adresse actuelle et à {{email}}. D'ici là, continuez à vous connecter avec votre adresse actuelle."
+    },
+    "errors": {
+      "invalidNickname": "2 à 24 caractères : lettres, chiffres, espaces et . _ ' -",
+      "nicknameTaken": "Ce pseudo est déjà pris.",
+      "nameTooLong": "80 caractères au maximum.",
+      "sameEmail": "C'est déjà votre adresse.",
+      "saveFailed": "Impossible d'enregistrer votre profil. Réessayez.",
+      "avatarFailed": "Impossible d'enregistrer la photo. Essayez-en une autre."
+    }
   }
 }

@@ -120,6 +120,38 @@ export async function verifyDeviceCode(userId: string, code: string): Promise<vo
   if (result.trustToken) await secureStorage.setItem(trustKey(userId), result.trustToken);
 }
 
+/**
+ * Re-authentication, step 1 (task 4.6, design decision 17): signs in again with the
+ * password, which opens a new session, ends the previous one and emails a fresh code.
+ * Callers hold the session redirects meanwhile (see `holdRedirects`).
+ */
+export async function startReauthentication(email: string, password: string): Promise<void> {
+  const previous = (await supabase.auth.getClaims()).data?.claims?.session_id as string | undefined;
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) throw error;
+  if (previous) await supabase.rpc('end_my_other_session', { p_session: previous });
+  await requestReauthCode();
+}
+
+/** Emails a re-authentication code (again), even on an already verified session. */
+export async function requestReauthCode(): Promise<void> {
+  await verifyDevice({ action: 'reauth' });
+}
+
+/** Re-authentication, step 2: the emailed code. The session is then fresh for 5 minutes. */
+export async function finishReauthentication(userId: string, code: string): Promise<void> {
+  await verifyDeviceCode(userId, code);
+}
+
+/**
+ * Asks Supabase Auth to change the address (run right after re-authenticating). Both
+ * addresses receive a confirmation link; the old one stays in use until then.
+ */
+export async function requestEmailChange(email: string): Promise<void> {
+  const { error } = await supabase.auth.updateUser({ email: email.trim() });
+  if (error) throw error;
+}
+
 export async function signOut(): Promise<void> {
   await supabase.auth.signOut({ scope: 'local' });
 }

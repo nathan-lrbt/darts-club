@@ -69,6 +69,23 @@ jest.mock('@/lib/supabase', () => ({
   supabase: { from: () => ({ update: (v: unknown) => mockProfileUpdate(v) }) },
 }));
 
+jest.mock('@/lib/profile', () => ({
+  ...jest.requireActual('@/lib/profile'),
+  profileApi: {
+    load: jest.fn(async () => ({
+      firstName: 'Pia',
+      lastName: 'Muster',
+      nickname: 'piaM',
+      phone: null,
+      language: 'fr',
+      avatarPath: null,
+      birthdate: '2000-01-31',
+    })),
+    avatarUrl: jest.fn(async () => null),
+    save: jest.fn(async () => undefined),
+  },
+}));
+
 jest.mock('@/lib/rewards', () => ({
   ...jest.requireActual('@/lib/rewards'),
   rewardsApi: {
@@ -158,6 +175,23 @@ describe('tab navigation', () => {
     await waitFor(() => expect(screen).toHavePathname('/my-qr'));
   });
 
+  it('opens the profile editor from the account tab and comes back after saving', async () => {
+    await renderRouter(appDir, { initialUrl: '/account' });
+    expect(await screen.findByText('Pia Muster')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('link', { name: 'Modifier mon profil' }));
+    await waitFor(() => expect(screen).toHavePathname('/profile'));
+    await fireEvent.changeText(await screen.findByLabelText('Pseudo (facultatif)'), 'Pia180');
+    await fireEvent.press(screen.getByRole('button', { name: 'Enregistrer' }));
+    await waitFor(() => expect(screen).toHavePathname('/account'));
+  });
+
+  it('opens the email change from the account tab', async () => {
+    await renderRouter(appDir, { initialUrl: '/account' });
+    await fireEvent.press(await screen.findByRole('link', { name: "Changer d'e-mail" }));
+    await waitFor(() => expect(screen).toHavePathname('/change-email'));
+    expect(screen.getByLabelText('Nouvelle adresse e-mail')).toBeTruthy();
+  });
+
   it('opens the wallet from the Loyalty tab', async () => {
     await renderRouter(appDir, { initialUrl: '/loyalty' });
     await fireEvent.press(await screen.findByText('Mes récompenses'));
@@ -200,6 +234,8 @@ describe('tab navigation', () => {
       expect(screen).toHavePathname('/account');
       expect(screen.getByRole('header', { name: 'My account' })).toBeTruthy();
       expect(screen.getByText('Sign out')).toBeTruthy();
+      expect(await screen.findByText('Nickname: piaM')).toBeTruthy();
+      expect(screen.getByRole('link', { name: 'Edit my profile' })).toBeTruthy();
       expect(mockProfileUpdate).toHaveBeenCalledWith({ language: 'en' });
     } finally {
       await act(async () => {

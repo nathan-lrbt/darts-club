@@ -616,5 +616,41 @@
     "cancelled": "Booking cancelled.",
     "backToList": "Back to my bookings",
     "summaryParty": "{{count}} people"
+  },
+  "profile": {
+    "title": "My profile",
+    "edit": "Edit my profile",
+    "changeEmail": "Change email",
+    "continue": "Continue",
+    "avatar": "Profile picture",
+    "noAvatar": "No profile picture",
+    "pickAvatar": "Choose a picture",
+    "removeAvatar": "Remove the picture",
+    "avatarSaved": "Picture saved.",
+    "nicknameShown": "Nickname: {{nickname}}",
+    "noNickname": "No nickname yet",
+    "loadError": "Your profile could not be loaded. Check your connection.",
+    "fields": {
+      "nickname": "Nickname (optional)",
+      "birthdate": "Date of birth",
+      "newEmail": "New email address",
+      "currentPassword": "Current password"
+    },
+    "hints": {
+      "nickname": "Shown to other players instead of your name (2 to 24 letters, digits, spaces, . _ ' -).",
+      "birthdate": "Only the club can correct your date of birth.",
+      "changeEmail": "Your current address is {{email}}. To protect your account, confirm your password, then the code we will email you.",
+      "reauthCode": "Enter the code sent to {{email}}.",
+      "reauthCodeSent": "Code sent.",
+      "emailChangeSent": "Almost done: open the confirmation links sent to your current address and to {{email}}. Until then, keep signing in with your current address."
+    },
+    "errors": {
+      "invalidNickname": "2 to 24 characters: letters, digits, spaces and . _ ' -",
+      "nicknameTaken": "This nickname is already taken.",
+      "nameTooLong": "80 characters at most.",
+      "sameEmail": "This is already your address.",
+      "saveFailed": "Your profile could not be saved. Try again.",
+      "avatarFailed": "The picture could not be saved. Try another one."
+    }
   }
 }
