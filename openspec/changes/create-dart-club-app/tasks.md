@@ -10,12 +10,12 @@ Build these tasks first, in this order (the tasks themselves stay in their group
 
 - **Foundation:** 1.1–1.14, 1b.1–1b.5, 2.1–2.3
 - **Accounts and security:** 3.1–3.8, 4.0–4.6, 4.8–4.10, 4.12
-- **Venue and check-in:** 5.1–5.3, 6.1–6.3
+- **Venue and check-in:** 5.1–5.4, 6.1–6.3
 - **Loyalty and rewards:** 8.1–8.4, 8.6, 8.8, 9.1, 9.2, 9.5
 - **Bookings:** 10.1, 10.3, 10.4
 - **Back-office essentials:** 15.1, 15.2, 15.7
 
-Deferred until after the POC: game scoring (7), training (11), tournaments (12), notifications other than auth emails (13; booking confirmations appear only in the app during the POC), news (14), admin editors (5.4, 8.5, 8.9, 9.4), and the remaining items of groups 3, 4, 6, 8, 9, 10 and 15. Loyalty progress in the POC comes from visits, self-declared and witnessed claims, and staff validation; game-based metrics arrive with group 7. Until then, the objectives counted from games, training, tournaments and referrals use interim manual modes (8.11).
+Deferred until after the POC: game scoring (7), training (11), tournaments (12), notifications other than auth emails (13; booking confirmations appear only in the app during the POC), news (14), admin editors (8.5, 8.9, 9.4), and the remaining items of groups 3, 4, 6, 8, 9, 10 and 15. Loyalty progress in the POC comes from visits, self-declared and witnessed claims, and staff validation; game-based metrics arrive with group 7. Until then, the objectives counted from games, training, tournaments and referrals use interim manual modes (8.11).
 
 Once the tasks above are done:
 
@@ -101,7 +101,7 @@ Once the tasks above are done:
 - [ ] 4.4 Enable Turnstile CAPTCHA in Supabase Auth and render the widget for sign-up, sign-in and reset in the mobile app (WebView) and the admin app; verify that a request without a token is rejected on staging
 - [x] 4.5 Admin: enforce TOTP enrollment and the challenge for staff/admin (`aal2` middleware), backup factor enrollment, 12-hour idle check; verify with Playwright (no factor leads to enrollment, wrong code refused, idle session expired)
 - [x] 4.6 Add re-authentication checks (password plus OTP/TOTP within 5 minutes) for deletion, email/password change, factor changes, role changes, factor resets and device enrollment; verify with pgTAP/Deno tests (stale session refused)
-- [ ] 4.7 Add the `admin_reset_factors` RPC (requires the 5-minute re-authentication, `app.require_recent_auth()`; deletes factors and sessions in the database, audited) and the owner-only `app.break_glass_reset_factors`, plus `docs/security/break-glass.md`; verify with pgTAP and a dry run on staging. The reset button comes with the member detail page
+- [x] 4.7 Add the `admin_reset_factors` RPC (requires the 5-minute re-authentication, `app.require_recent_auth()`; deletes factors and sessions in the database, audited) and the owner-only `app.break_glass_reset_factors`, plus `docs/security/break-glass.md`; verify with pgTAP and a dry run on staging. The reset button comes with the member detail page
 - [ ] 4.8 Add the staff PINs: an RPC to set a PIN from an `aal2` session (bcrypt hash, trivial-PIN denylist), the `pin_attempts` lockout (5 per member, 15 minutes; 20 per device per hour suspends the device), and admin notification; verify with pgTAP
 - [ ] 4.9 Add staff-device enrollment and revocation:
   - `staff_devices` table and admin RPCs (require the 5-minute re-authentication, `app.require_recent_auth()`)
@@ -195,7 +195,7 @@ Once the tasks above are done:
 ## 15. Admin console (spec: admin-console)
 
 - [x] 15.1 Admin: role-based navigation (personal `aal2` sessions only for admin pages); verify with Playwright that a player is refused and staff cannot open the settings
-- [ ] 15.2 Admin: scan-first screen and player card in personal mode (the back-office opens on it; check-in, redeem, staff validation and counters from the card); verify with Playwright using an injected token, and manually on a phone. The staff-device mode of the card comes with 4.10, and today's bookings on the card with 10.4
+- [x] 15.2 Admin: scan-first screen and player card in personal mode (the back-office opens on it; check-in, redeem, staff validation and counters from the card); verify with Playwright using an injected token, and manually on a phone. The staff-device mode of the card comes with 4.10, and today's bookings on the card with 10.4
 - [ ] 15.3 Admin: member search and detail, role management, factor reset, suspension, birthdate correction, restriction lift, device list; verify with Playwright
 - [ ] 15.4 Admin: review queue with actions; verify with pgTAP for the cascade and Playwright for the UI
 - [ ] 15.5 Admin: statistics dashboard with CSV export; verify the figures against fixture data
