@@ -86,7 +86,7 @@ Open http://localhost:3000 and try:
 
 ## 5. Bar screen and check-in
 
-Opening hours come with the settings screen (4.11). Until then, this opens the club all
+Opening hours get an admin page with the settings screen (5.4, after the POC). Until then, this opens the club all
 day today, so check-in works at any time:
 
 ```bash
