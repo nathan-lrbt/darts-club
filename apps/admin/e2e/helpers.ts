@@ -122,7 +122,7 @@ const checkedId = (user: TestUser) => {
 };
 
 /** Runs SQL as postgres in the local database container (local stack only). */
-function sql(query: string): string {
+export function sql(query: string): string {
   return execFileSync(
     'docker',
     [

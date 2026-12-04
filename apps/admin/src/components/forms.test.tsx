@@ -54,7 +54,10 @@ describe('EnrollForm', () => {
     const { container } = render(<EnrollForm begin={begin} action={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: bo.mfa.enrollStart }));
     expect((await screen.findByRole('alert')).textContent).toBe('nope');
-    fireEvent.click(screen.getByRole('button', { name: bo.mfa.enrollStart }));
+    const start = screen.getByRole('button', { name: bo.mfa.enrollStart }) as HTMLButtonElement;
+    // The button is disabled until the first attempt has fully settled.
+    await waitFor(() => expect(start.disabled).toBe(false));
+    fireEvent.click(start);
     await waitFor(() => expect(screen.getByText('SECRET')).toBeDefined());
     expect(container.querySelector('img')?.getAttribute('src')).toBe('data:image/svg+xml;q');
     expect((container.querySelector('input[name=factorId]') as HTMLInputElement).value).toBe('f1');

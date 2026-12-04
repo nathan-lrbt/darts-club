@@ -28,7 +28,7 @@
     "scan": "Scannez avec l'app pour vous enregistrer",
     "offline": "Connexion perdue — nouvel essai en cours…",
     "pairTitle": "Associer cet écran",
-    "pairHint": "Collez la clé d'appareil fournie par un administrateur.",
+    "pairHint": "Ouvrez sur cet écran le lien d'association donné par un administrateur, ou collez ici la clé de l'appareil.",
     "pairLabel": "Clé de l'appareil",
     "pairButton": "Associer",
     "unregistered": "Cet écran n'est pas (ou plus) enregistré."
@@ -320,6 +320,26 @@
         "claimUntil": "jusqu'à {{time}}",
         "bookings": "Les réservations du jour apparaîtront ici avec le module de réservation."
       }
+    },
+    "devices": {
+      "displaysTitle": "Écrans du bar",
+      "displaysIntro": "L'écran du bar affiche le code QR d'enregistrement. Chaque écran a sa propre clé : révoquez-la si l'écran est perdu ou remplacé.",
+      "none": "Aucun écran enregistré.",
+      "name": "Nom de l'écran",
+      "add": "Ajouter un écran",
+      "nameInvalid": "Donnez un nom de 1 à 60 caractères.",
+      "needReauth": "Pour ajouter ou révoquer un écran, confirmez d'abord votre identité.",
+      "created": "Écran « {{name}} » ajouté. Sur l'écran, scannez ce code QR avec l'appareil photo (ou ouvrez le lien) : il sera associé directement.",
+      "keyOnce": "Ce code, ce lien et cette clé ne seront plus affichés. Ne les partagez pas : ils donnent accès à l'écran.",
+      "link": "Lien d'association",
+      "key": "Clé de l'appareil (à coller si le lien ne peut pas être ouvert)",
+      "addedOn": "ajouté le {{date}}",
+      "lastSeen": "vu le {{date}}",
+      "neverSeen": "jamais connecté",
+      "revokedOn": "révoqué le {{date}}",
+      "revoke": "Révoquer",
+      "revoked": "Écran révoqué : il affiche maintenant la demande d'association.",
+      "error": "Une erreur est survenue. Réessayez."
     }
   },
   "language": {
