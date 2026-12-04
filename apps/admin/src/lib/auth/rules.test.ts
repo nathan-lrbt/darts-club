@@ -94,7 +94,7 @@ describe('accessFor and pathFor', () => {
 
 describe('navFor', () => {
   it('hides admin pages from staff', () => {
-    expect(navFor('staff').map((i) => i.href)).toEqual(['/scan', '/security']);
+    expect(navFor('staff').map((i) => i.href)).toEqual(['/scan', '/calendar', '/security']);
     expect(navFor('admin').map((i) => i.href)).toContain('/settings');
   });
 });

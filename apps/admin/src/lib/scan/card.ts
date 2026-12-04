@@ -32,6 +32,15 @@ export interface PlayerCard {
     level: number;
   }[];
   pending_claims: { id: string; title: LocalizedText; expires_at: string }[];
+  /** The player's bookings of the club day (added by the server after the card). */
+  today_bookings?: {
+    id: string;
+    resource_name: string;
+    starts_at: string;
+    ends_at: string;
+    party_size: number;
+    status: 'confirmed' | 'arrived' | 'no_show';
+  }[];
 }
 
 export type CardAction = 'check_in' | 'validate' | 'increment' | 'redeem';

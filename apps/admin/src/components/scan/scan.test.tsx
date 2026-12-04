@@ -187,6 +187,31 @@ describe('PlayerCardView', () => {
     expect(screen.getByText(bo.scan.card.noVouchers)).toBeDefined();
     expect(screen.getByText(bo.scan.card.noObjectives)).toBeDefined();
     expect(screen.queryByText(bo.scan.card.claims)).toBeNull();
+    expect(screen.queryByText(bo.scan.card.today)).toBeNull();
+  });
+  it("lists the player's bookings of the day", () => {
+    render(
+      <PlayerCardView
+        card={{
+          ...playerCard(),
+          today_bookings: [
+            {
+              id: 'b1',
+              resource_name: 'T2',
+              starts_at: '2026-12-04T18:00:00Z',
+              ends_at: '2026-12-04T19:30:00Z',
+              party_size: 4,
+              status: 'arrived',
+            },
+          ],
+        }}
+        busy={false}
+        onAction={vi.fn()}
+      />,
+    );
+    const today = screen.getByRole('region', { name: bo.scan.card.today });
+    expect(today.textContent).toContain('19:00–20:30 · T2 · 4 pers.');
+    expect(today.textContent).toContain(bo.calendar.status.arrived);
   });
 });
 

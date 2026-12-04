@@ -3,7 +3,7 @@ begin;
 set local role postgres;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(73);
+select plan(77);
 
 create schema tests;
 create function tests.create_user(p_email text, p_role public.user_role default 'player')
@@ -300,6 +300,13 @@ values ('aaaaaaaa-0000-0000-0000-000000000005', (:'lanes'::uuid[])[3], :'pia',
 select app.record_visit(:'pia', 'self', null);
 select is((select status::text from public.bookings where id = 'aaaaaaaa-0000-0000-0000-000000000005'), 'confirmed',
   'a booking later in the day is left as it is');
+select tests.login(:'pia');
+select throws_ok(format($$ select public.staff_player_bookings_today(%L) $$, :'lou'), '42501', 'not_authorized',
+  'staff_player_bookings_today: players cannot read another player''s day');
+select tests.login(:'sam', 'aal2');
+select is((select jsonb_agg(e ->> 'status') from jsonb_array_elements(public.staff_player_bookings_today(:'lou')) e),
+  '["arrived", "arrived"]'::jsonb, 'staff see the player''s bookings of the club day for the card');
+set local role postgres;
 
 
 -- Helpers
@@ -308,6 +315,13 @@ select ok(app.bookable_start(tests.at('18:30'), 60) and not app.bookable_start(t
   'app.bookable_start: only starts that end by closing');
 select is((select count(*)::int from app.free_resources('traditional_lane', tstzrange(tests.at('21:00'), tests.at('22:00')), 2)), 3,
   'app.free_resources: every lane is free at 21:00');
+
+-- Live calendar: a change sends a signal with no booking data.
+select is((select count(*)::int from realtime.messages where topic = 'calendar' and event = 'changed'
+           and payload - 'id' = '{}'::jsonb and not private) > 0, true,
+  'app.signal_calendar_change: changes send an empty public signal on the calendar topic');
+select is_empty($$ select 1 from realtime.messages where topic = 'calendar' and payload - 'id' <> '{}'::jsonb $$,
+  '... which never carries booking data');
 
 select * from finish();
 rollback;

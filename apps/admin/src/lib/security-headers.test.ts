@@ -47,11 +47,15 @@ describe('contentSecurityPolicy', () => {
       sentryDsn: DSN,
     });
     expect(csp).toContain(
-      "connect-src 'self' https://db.example.test https://o42.ingest.de.sentry.io;",
+      "connect-src 'self' https://db.example.test wss://db.example.test https://o42.ingest.de.sentry.io;",
     );
     expect(csp).toContain(
       'report-uri https://o42.ingest.de.sentry.io/api/4507/security/?sentry_key=abc123',
     );
+  });
+  it('allows the local Supabase WebSocket over ws', () => {
+    const csp = contentSecurityPolicy('N', { ...base, supabaseUrl: 'http://127.0.0.1:54321' });
+    expect(csp).toContain("connect-src 'self' http://127.0.0.1:54321 ws://127.0.0.1:54321;");
   });
   it('ignores addresses that are not http(s)', () => {
     const csp = contentSecurityPolicy('N', {

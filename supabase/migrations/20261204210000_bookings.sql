@@ -474,6 +474,28 @@ begin
 end;
 $$;
 
+-- The player's bookings on the current club day, for the player card (15.2).
+create or replace function public.staff_player_bookings_today(p_player uuid)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if not app.is_staff() then
+    raise exception 'not_authorized' using errcode = '42501';
+  end if;
+  return (
+    select coalesce(jsonb_agg(jsonb_build_object(
+             'id', b.id, 'resource_name', r.name, 'starts_at', lower(b.period), 'ends_at', upper(b.period),
+             'party_size', b.party_size, 'status', b.status) order by lower(b.period)), '[]')
+    from public.bookings b join public.resources r on r.id = b.resource_id
+    where b.player_id = p_player and b.status in ('confirmed', 'arrived', 'no_show')
+      and app.visit_day(lower(b.period)) = app.visit_day());
+end;
+$$;
+
 -- ---------------------------------------------------------------------------
 -- Check-in marks the booking arrived (6.1): one starting within 30 minutes or
 -- already in progress.
@@ -507,7 +529,8 @@ revoke execute on function
   public.staff_book(uuid, timestamptz, int, int, uuid, text, text, text),
   public.staff_set_booking_status(uuid, public.booking_status),
   public.staff_block_resources(uuid[], timestamptz, timestamptz, text, text, boolean),
-  public.staff_remove_block(uuid)
+  public.staff_remove_block(uuid),
+  public.staff_player_bookings_today(uuid)
   from public, anon;
 grant execute on function
   public.available_slots(public.resource_type, date, int, int),
@@ -518,5 +541,29 @@ grant execute on function
   public.staff_book(uuid, timestamptz, int, int, uuid, text, text, text),
   public.staff_set_booking_status(uuid, public.booking_status),
   public.staff_block_resources(uuid[], timestamptz, timestamptz, text, text, boolean),
-  public.staff_remove_block(uuid)
+  public.staff_remove_block(uuid),
+  public.staff_player_bookings_today(uuid)
   to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Live staff calendar: a change signal without data. The back-office keeps the
+-- staff session in HttpOnly cookies, so the browser holds no token to read rows
+-- through Realtime. It listens to this public broadcast, which says only that
+-- something changed, and reloads the calendar through the server.
+-- ---------------------------------------------------------------------------
+create or replace function app.signal_calendar_change()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  perform realtime.send('{}'::jsonb, 'changed', 'calendar', false);
+  return null;
+end;
+$$;
+revoke execute on function app.signal_calendar_change() from public, anon, authenticated;
+create trigger bookings_signal_calendar after insert or update or delete on public.bookings
+  for each statement execute function app.signal_calendar_change();
+create trigger resource_blocks_signal_calendar after insert or update or delete on public.resource_blocks
+  for each statement execute function app.signal_calendar_change();
