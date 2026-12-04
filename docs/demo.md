@@ -77,7 +77,8 @@ Open http://localhost:3000 and try:
    back-office then opens on the scan screen (see section 6).
 2. **Wrong code.** One wrong code is refused; after 5 wrong codes in 15 minutes the form
    locks for 15 minutes.
-3. **Navigation.** An admin sees Settings, Devices and Audit log (still placeholders).
+3. **Navigation.** An admin sees Settings, Devices and Audit log (Settings and Audit
+   log are still placeholders).
 4. **Account security.** "Confirmer mon identité" asks for your password and a code;
    then add a backup authenticator app or remove one.
 5. **Staff view.** Sign up a second account in the app and promote it with
@@ -85,22 +86,28 @@ Open http://localhost:3000 and try:
 
 ## 5. Bar screen and check-in
 
-This creates a bar screen key and opens the club all day today, so check-in works at
-any time:
+Opening hours come with the settings screen (4.11). Until then, this opens the club all
+day today, so check-in works at any time:
 
 ```bash
 docker exec -i supabase_db_darts-club psql -U postgres -v ON_ERROR_STOP=1 -q <<'EOF'
-select encode(extensions.gen_random_bytes(32), 'hex') as key \gset
-insert into public.display_devices (name, key_hash) values ('Demo bar screen', extensions.digest(:'key', 'sha256'));
-\echo Device key: :key
 delete from public.opening_exceptions where day = (now() at time zone 'Europe/Zurich')::date;
 insert into public.opening_exceptions (day, closed, opens, closes)
 values ((now() at time zone 'Europe/Zurich')::date, false, '00:00', '23:59:59.999999');
 EOF
 ```
 
-1. Open http://localhost:3000/display/checkin (ideally on a second screen or tablet) and
-   paste the printed key.
+1. Pair the bar screen. As admin, open **Appareils** (Devices), confirm your identity if
+   asked, give the screen a name and click **Ajouter un écran**. Then open the pairing
+   link on the screen, ideally a second monitor or a tablet. You can also scan the QR
+   code with the tablet's camera, or paste the key on the screen's page. The link, code
+   and key are shown only once. **Révoquer** (Revoke) unpairs a screen.
+
+   The link uses the address you opened the back-office with. For a tablet, open the
+   back-office at the laptop's Wi-Fi address (the one in `.env.local`), and make sure
+   `ADMIN_DEV_ORIGINS` in `apps/admin/.env.local` holds that same address, then restart
+   `pnpm dev`. In development, Next refuses to run the page for any other address.
+
 2. In the app, scan the screen's QR code to check in.
 3. The visit counts toward the loyalty objectives: progress moves and the level-up
    animation plays when a level is complete.
@@ -128,7 +135,6 @@ computer running the back-office (its webcam), not with a phone on the Wi-Fi add
 
 | Feature                                                    | Task     |
 | ---------------------------------------------------------- | -------- |
-| Pairing a bar screen from the back-office (no SQL)         | 6.2      |
 | Bookings (and today's bookings on the player card)         | 10.x     |
 | Staff PINs and shared staff devices (scan on a bar tablet) | 4.7–4.10 |
 

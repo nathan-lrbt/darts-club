@@ -6,6 +6,7 @@ import { resources } from '@dartclub/shared/i18n';
 import {
   deviceKeyStore,
   fetchCheckinToken,
+  takeKeyFromLink,
   type CheckinTokenResult,
   type SupabasePublicConfig,
 } from '@/lib/checkin-display';
@@ -67,6 +68,8 @@ export function CheckinDisplay({
   }, [config, fetchToken]);
 
   useEffect(() => {
+    // Opened from an admin's pairing link: pair at once.
+    takeKeyFromLink();
     void load();
     return () => {
       if (timer.current) clearTimeout(timer.current);

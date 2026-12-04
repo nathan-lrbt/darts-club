@@ -36,3 +36,27 @@ export const deviceKeyStore = {
   set: (key: string): void => window.localStorage.setItem(DEVICE_KEY_STORAGE, key.trim()),
   clear: (): void => window.localStorage.removeItem(DEVICE_KEY_STORAGE),
 };
+
+/**
+ * Pairing link for a new screen. The key travels after '#', which browsers never
+ * send to the server, so it stays out of server and proxy logs.
+ */
+export const pairingLink = (origin: string, key: string): string =>
+  `${origin}/display/checkin#key=${key}`;
+
+const LINK_KEY = /^#key=([0-9a-f]{64})$/;
+
+/**
+ * On a screen opened from a pairing link: saves the key and removes it from the
+ * address bar (and from the browser history entry). Returns whether a key was taken.
+ */
+export function takeKeyFromLink(
+  location: Location = window.location,
+  history: History = window.history,
+): boolean {
+  const match = LINK_KEY.exec(location.hash);
+  if (!match) return false;
+  deviceKeyStore.set(match[1]!);
+  history.replaceState(null, '', location.pathname + location.search);
+  return true;
+}

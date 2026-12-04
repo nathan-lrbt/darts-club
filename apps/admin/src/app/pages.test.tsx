@@ -49,6 +49,7 @@ const { MfaStep, default: MfaPage } = await import('./mfa/page');
 const { NoAccess, default: NoAccessPage } = await import('./no-access/page');
 const { ReauthStep, default: ReauthPage } = await import('./reauth/page');
 const { Panel: SecurityContent } = await import('./security/page');
+const { Panel: DevicesContent } = await import('./devices/page');
 const { BackOfficePage, Guarded } = await import('@/components/BackOfficePage');
 const { default: HomePage } = await import('./page');
 const sections = await Promise.all(
@@ -149,6 +150,15 @@ describe('account security page', () => {
       searchParams: Promise.resolve({ done: 'removed' }),
     })) as ReactElement<{ done?: string }>;
     expect(el.props.done).toBe('removed');
+  });
+});
+
+describe('devices page', () => {
+  it('passes the outcome of the last change to the screen list', async () => {
+    const el = (await DevicesContent({
+      searchParams: Promise.resolve({ done: 'revoked' }),
+    })) as ReactElement<{ done?: string }>;
+    expect(el.props.done).toBe('revoked');
   });
 });
 

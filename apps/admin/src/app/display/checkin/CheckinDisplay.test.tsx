@@ -40,6 +40,17 @@ describe('CheckinDisplay', () => {
     expect(shownToken()).toBe('dcv1.1.sig');
   });
 
+  it('pairs at once when opened from an admin pairing link', async () => {
+    const key = 'cd'.repeat(32);
+    window.history.replaceState(null, '', `/display/checkin#key=${key}`);
+    const fetchToken = vi.fn(async () => ok(1));
+    render(<CheckinDisplay config={config} fetchToken={fetchToken} />);
+    await flush();
+    expect(fetchToken).toHaveBeenCalledWith(config, key);
+    expect(shownToken()).toBe('dcv1.1.sig');
+    expect(window.location.hash).toBe('');
+  });
+
   it('ignores an empty pairing form', async () => {
     render(<CheckinDisplay config={config} fetchToken={vi.fn()} />);
     await flush();

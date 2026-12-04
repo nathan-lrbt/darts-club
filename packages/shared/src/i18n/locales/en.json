@@ -28,7 +28,7 @@
     "scan": "Scan with the app to check in",
     "offline": "Connection lost — retrying…",
     "pairTitle": "Pair this screen",
-    "pairHint": "Paste the device key provided by an admin.",
+    "pairHint": "Open the pairing link an admin gave you on this screen, or paste the device key here.",
     "pairLabel": "Device key",
     "pairButton": "Pair",
     "unregistered": "This screen is not (or no longer) registered."
@@ -320,6 +320,26 @@
         "claimUntil": "until {{time}}",
         "bookings": "Today's bookings will appear here with the booking module."
       }
+    },
+    "devices": {
+      "displaysTitle": "Bar screens",
+      "displaysIntro": "The bar screen shows the check-in QR code. Each screen has its own key: revoke it if the screen is lost or replaced.",
+      "none": "No screen registered.",
+      "name": "Screen name",
+      "add": "Add a screen",
+      "nameInvalid": "Give a name of 1 to 60 characters.",
+      "needReauth": "To add or revoke a screen, confirm your identity first.",
+      "created": "Screen \"{{name}}\" added. On the screen, scan this QR code with the camera (or open the link): it pairs straight away.",
+      "keyOnce": "This code, link and key will not be shown again. Do not share them: they give access to the screen.",
+      "link": "Pairing link",
+      "key": "Device key (to paste if the link cannot be opened)",
+      "addedOn": "added on {{date}}",
+      "lastSeen": "seen on {{date}}",
+      "neverSeen": "never connected",
+      "revokedOn": "revoked on {{date}}",
+      "revoke": "Revoke",
+      "revoked": "Screen revoked: it now asks to be paired.",
+      "error": "Something went wrong. Try again."
     }
   },
   "language": {
