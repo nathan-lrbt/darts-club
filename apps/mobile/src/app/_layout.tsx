@@ -59,6 +59,8 @@ export function RootNavigator() {
         <Stack.Screen name="r/[code]" options={{ title: '' }} />
         <Stack.Screen name="wallet" options={{ title: t('wallet.title') }} />
         <Stack.Screen name="my-bookings" options={{ title: t('booking.myBookings') }} />
+        <Stack.Screen name="profile" options={{ title: '' }} />
+        <Stack.Screen name="change-email" options={{ title: '' }} />
       </Stack.Protected>
     </Stack>
   );

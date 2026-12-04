@@ -3,7 +3,9 @@ import {
   isEmail,
   parseBirthdate,
   validateCode,
+  validateEmailChange,
   validatePassword,
+  validateProfile,
   validateSignIn,
   validateSignUp,
   type SignUpValues,
@@ -91,5 +93,43 @@ describe('small validators', () => {
     expect(isEmail(' a@b.ch ')).toBe(true);
     expect(hasErrors({})).toBe(false);
     expect(hasErrors({ a: 'x' })).toBe(true);
+  });
+});
+
+describe('validateProfile', () => {
+  const base = { firstName: 'Pia', lastName: 'Rossi', nickname: '', phone: '' };
+  it('accepts names with an optional nickname and phone', () => {
+    expect(validateProfile(base)).toEqual({});
+    expect(
+      validateProfile({ ...base, nickname: "Zoé O'Neil_2.0", phone: '+41 79 123 45 67' }),
+    ).toEqual({});
+  });
+  it('requires the names, at most 80 characters', () => {
+    expect(validateProfile({ ...base, firstName: ' ', lastName: 'x'.repeat(81) })).toEqual({
+      firstName: 'auth.errors.required',
+      lastName: 'profile.errors.nameTooLong',
+    });
+  });
+  it('checks the nickname and phone like the database', () => {
+    for (const nickname of ['a', 'x'.repeat(25), '<b>', 'pia@club']) {
+      expect(validateProfile({ ...base, nickname }).nickname).toBe(
+        'profile.errors.invalidNickname',
+      );
+    }
+    expect(validateProfile({ ...base, phone: '12ab' }).phone).toBe('auth.errors.invalidPhone');
+  });
+});
+
+describe('validateEmailChange', () => {
+  it('needs a new valid address and the password', () => {
+    expect(validateEmailChange('pia@example.test', 'new@example.test', 'pw')).toEqual({});
+    expect(validateEmailChange('pia@example.test', 'nope', '')).toEqual({
+      email: 'auth.errors.invalidEmail',
+      password: 'auth.errors.required',
+    });
+    expect(validateEmailChange('pia@example.test', ' PIA@example.test ', 'pw')).toEqual({
+      email: 'profile.errors.sameEmail',
+    });
+    expect(validateEmailChange(null, 'new@example.test', 'pw')).toEqual({});
   });
 });

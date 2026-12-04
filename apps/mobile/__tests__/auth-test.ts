@@ -18,6 +18,7 @@ jest.mock('@/lib/supabase', () => {
         resetPasswordForEmail: jest.fn(),
         updateUser: jest.fn(),
         signOut: jest.fn(),
+        getClaims: jest.fn(),
       },
       functions: { invoke: jest.fn() },
       rpc: jest.fn(),
@@ -195,6 +196,51 @@ describe('device verification', () => {
 
     invoke.mockResolvedValueOnce({ data: null, error: fail });
     await expect(auth.requestDeviceCode()).rejects.toBe(fail);
+  });
+});
+
+describe('re-authentication and email change', () => {
+  it('signs in again, ends the previous session and emails a code', async () => {
+    a.getClaims!.mockResolvedValueOnce({ data: { claims: { session_id: 'old-session' } } });
+    a.signInWithPassword!.mockResolvedValueOnce(ok);
+    rpc.mockResolvedValueOnce(ok);
+    invoke.mockResolvedValueOnce({ data: { status: 'code_sent' }, error: null });
+    await auth.startReauthentication('pia@example.test', 'pw');
+    expect(a.signInWithPassword).toHaveBeenCalledWith({
+      email: 'pia@example.test',
+      password: 'pw',
+    });
+    expect(rpc).toHaveBeenCalledWith('end_my_other_session', { p_session: 'old-session' });
+    expect(invoke).toHaveBeenCalledWith('verify-device', { body: { action: 'reauth' } });
+  });
+
+  it('stops at a wrong password, and skips ending an unknown session', async () => {
+    a.getClaims!.mockResolvedValueOnce({ data: null });
+    a.signInWithPassword!.mockResolvedValueOnce({ error: fail });
+    await expect(auth.startReauthentication('e', 'p')).rejects.toBe(fail);
+    expect(invoke).not.toHaveBeenCalled();
+
+    a.getClaims!.mockResolvedValueOnce({ data: { claims: {} } });
+    a.signInWithPassword!.mockResolvedValueOnce(ok);
+    invoke.mockResolvedValueOnce({ data: { status: 'code_sent' }, error: null });
+    await auth.startReauthentication('e', 'p');
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it('checks the code like a device code', async () => {
+    invoke.mockResolvedValueOnce({ data: { status: 'verified' }, error: null });
+    await auth.finishReauthentication('user-1', '123456');
+    expect(invoke).toHaveBeenCalledWith('verify-device', {
+      body: { action: 'verify', code: '123456', label },
+    });
+  });
+
+  it('asks Auth for the new address', async () => {
+    a.updateUser!.mockResolvedValueOnce(ok);
+    await auth.requestEmailChange(' new@example.test ');
+    expect(a.updateUser).toHaveBeenCalledWith({ email: 'new@example.test' });
+    a.updateUser!.mockResolvedValueOnce({ error: fail });
+    await expect(auth.requestEmailChange('x@example.test')).rejects.toBe(fail);
   });
 });
 

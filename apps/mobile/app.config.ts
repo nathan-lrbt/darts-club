@@ -9,6 +9,7 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
  */
 const APP_IDENTIFIER = process.env.APP_IDENTIFIER ?? 'ch.dartclub1205.app';
 const APP_ENV = process.env.APP_ENV ?? 'development';
+const CAMERA_PERMISSION = 'The camera scans the club check-in code, lane codes and player codes.';
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
@@ -40,9 +41,19 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       'expo-camera',
       {
-        cameraPermission: 'The camera scans the club check-in code, lane codes and player codes.',
+        cameraPermission: CAMERA_PERMISSION,
         microphonePermission: false,
         recordAudioAndroid: false,
+      },
+    ],
+    // Profile picture from the photo library. The camera text repeats expo-camera's
+    // (false here would block the camera permission that QR scanning needs).
+    [
+      'expo-image-picker',
+      {
+        photosPermission: 'Your photos are used only to choose your profile picture.',
+        cameraPermission: CAMERA_PERMISSION,
+        microphonePermission: false,
       },
     ],
     // Uploads source maps during EAS builds when SENTRY_AUTH_TOKEN is set (EAS secret).

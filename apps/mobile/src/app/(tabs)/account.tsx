@@ -4,10 +4,12 @@ import { ScrollView, StyleSheet, Text } from 'react-native';
 import { colors, spacing, typography } from '@dartclub/shared/theme';
 import { FormMessage, PrimaryButton, TextLink } from '@/components/form';
 import { LanguageSwitch } from '@/components/LanguageSwitch';
+import { ProfileSummary } from '@/components/Profile';
 import { ProfileBadges } from '@/components/Wallet';
 import { signOut, signOutEverywhere } from '@/lib/auth';
 import { authErrorMessage, type ErrorMessage } from '@/lib/authErrors';
 import { t } from '@/lib/i18n';
+import { profileApi } from '@/lib/profile';
 import { rewardsApi } from '@/lib/rewards';
 import { useAuth } from '@/lib/session';
 
@@ -35,7 +37,14 @@ export default function AccountScreen() {
       <Text style={styles.title} accessibilityRole="header">
         {t('tabs.account')}
       </Text>
-      <Text style={styles.email}>{email}</Text>
+      <ProfileSummary
+        api={profileApi}
+        userId={userId!}
+        email={email}
+        refreshKey={refreshKey}
+        onEdit={() => router.push('/profile')}
+        onChangeEmail={() => router.push('/change-email')}
+      />
       <ProfileBadges api={rewardsApi} refreshKey={refreshKey} />
       <TextLink label={t('wallet.open')} onPress={() => router.push('/wallet')} />
       <LanguageSwitch userId={userId} />
@@ -65,5 +74,4 @@ const styles = StyleSheet.create({
     fontFamily: typography.family.heading,
     textAlign: 'center',
   },
-  email: { color: colors.cream, textAlign: 'center' },
 });

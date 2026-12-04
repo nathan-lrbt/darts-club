@@ -100,3 +100,46 @@ export function pickerStartDate(text: string, today: Date = new Date()): Date {
   }
   return new Date(today.getFullYear() - 25, 0, 1);
 }
+
+export interface ProfileValues {
+  firstName: string;
+  lastName: string;
+  nickname: string;
+  phone: string;
+}
+
+/** Letters (any alphabet), digits, spaces and . _ ' - ; 2 to 24 characters (as in the database). */
+const NICKNAME = /^[\p{L}\p{N} ._'-]{2,24}$/u;
+const MAX_NAME_LENGTH = 80;
+
+const validateName = (value: string): string | undefined => {
+  const name = value.trim();
+  if (!name) return 'auth.errors.required';
+  return name.length > MAX_NAME_LENGTH ? 'profile.errors.nameTooLong' : undefined;
+};
+
+export function validateProfile(values: ProfileValues): FieldErrors<ProfileValues> {
+  const errors: FieldErrors<ProfileValues> = {};
+  const firstName = validateName(values.firstName);
+  if (firstName) errors.firstName = firstName;
+  const lastName = validateName(values.lastName);
+  if (lastName) errors.lastName = lastName;
+  const nickname = values.nickname.trim();
+  if (nickname && !NICKNAME.test(nickname)) errors.nickname = 'profile.errors.invalidNickname';
+  const phone = values.phone.trim();
+  if (phone && !PHONE.test(phone)) errors.phone = 'auth.errors.invalidPhone';
+  return errors;
+}
+
+export function validateEmailChange(
+  current: string | null,
+  email: string,
+  password: string,
+): FieldErrors<{ email: string; password: string }> {
+  const errors: FieldErrors<{ email: string; password: string }> = {};
+  if (!isEmail(email)) errors.email = 'auth.errors.invalidEmail';
+  else if (email.trim().toLowerCase() === current?.toLowerCase())
+    errors.email = 'profile.errors.sameEmail';
+  if (!password) errors.password = 'auth.errors.required';
+  return errors;
+}
