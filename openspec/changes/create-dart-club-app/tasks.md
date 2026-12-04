@@ -118,7 +118,7 @@ Once the tasks above are done:
 - [x] 5.1 Migration: `resources`, `opening_hours`, `opening_exceptions` and a typed `settings` table with defaults and validation, all audited through `audit.write`; verify with pgTAP (invalid setting rejected, audit row written)
 - [x] 5.2 Seed 7 electronic lanes, 3 traditional lanes, 6 tables, default opening hours and every default parameter; verify with a seed test that counts resources and settings
 - [x] 5.3 Add the SQL helpers `opening_window(day)` and `is_open(ts)` (closing after midnight, exceptions); verify with pgTAP (17:00–02:00, closed day)
-- [ ] 5.4 Admin: settings, resources and opening-hours pages (admins only); verify with Playwright that editing a parameter creates an audit entry
+- [x] 5.4 Admin: settings, resources and opening-hours pages (admins only); verify with Playwright that editing a parameter creates an audit entry
 
 ## 6. Check-in (spec: venue-check-in)
 

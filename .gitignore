@@ -44,3 +44,6 @@ Thumbs.db
 
 # Personal Claude Code settings (not shared)
 .claude/settings.local.json
+
+# Queries saved in the local Supabase Studio (personal)
+supabase/snippets/

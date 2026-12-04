@@ -340,6 +340,130 @@
       "revoke": "Révoquer",
       "revoked": "Écran révoqué : il affiche maintenant la demande d'association.",
       "error": "Une erreur est survenue. Réessayez."
+    },
+    "config": {
+      "tabs": {
+        "settings": "Paramètres",
+        "resources": "Pistes et tables",
+        "hours": "Horaires"
+      },
+      "settingsIntro": "Chaque changement s'applique tout de suite et est enregistré dans le journal d'audit.",
+      "groups": {
+        "accounts": "Comptes",
+        "alcohol": "Alcool",
+        "booking": "Réservations",
+        "checkin": "Enregistrement",
+        "loyalty": "Fidélité",
+        "notifications": "Notifications",
+        "player_qr": "Code QR des joueurs",
+        "prices": "Prix affichés",
+        "security": "Sécurité",
+        "tournaments": "Tournois",
+        "visits": "Visites"
+      },
+      "params": {
+        "accounts": {
+          "min_age": "Âge minimum pour créer un compte"
+        },
+        "alcohol": {
+          "min_age_distilled": "Âge minimum, alcool fort",
+          "min_age_fermented": "Âge minimum, bière et vin"
+        },
+        "booking": {
+          "durations_minutes": "Durées de réservation proposées",
+          "free_cancel_minutes": "Annulation gratuite jusqu'à combien de temps avant le début",
+          "horizon_days": "Réservation possible combien de jours à l'avance, au plus",
+          "max_active_per_player": "Réservations à venir par joueur, au maximum",
+          "min_notice_minutes": "Réservation au plus tard combien de temps avant le début",
+          "no_show_grace_minutes": "Retard toléré avant absence",
+          "no_show_threshold": "Absences avant restriction",
+          "no_show_window_days": "Période de comptage des absences",
+          "restriction_days": "Durée de la restriction",
+          "slot_minutes": "Grille des créneaux"
+        },
+        "checkin": {
+          "qr_rotation_seconds": "Changement du code QR de l'écran du bar"
+        },
+        "loyalty": {
+          "objectives_to_unlock": "Objectifs pour passer au niveau suivant",
+          "self_declared_per_day": "Objectifs déclarés par le joueur, par jour"
+        },
+        "notifications": {
+          "reminder_lead_minutes": "Rappel avant une réservation"
+        },
+        "player_qr": {
+          "validity_seconds": "Validité du code QR d'un joueur"
+        },
+        "prices": {
+          "electronic_lane": "Piste électronique",
+          "traditional_lane": "Piste traditionnelle, par durée"
+        },
+        "security": {
+          "mfa_challenges_per_hour": "Demandes de code d'authentification par heure, au maximum"
+        },
+        "tournaments": {
+          "default_fee": "Inscription à un tournoi, par défaut"
+        },
+        "visits": {
+          "per_day": "Visites comptées par jour"
+        }
+      },
+      "units": {
+        "minutes": "min",
+        "days": "jours",
+        "seconds": "s",
+        "chf": "CHF"
+      },
+      "range": "entre {{min}} et {{max}}",
+      "listHint": "Séparez les valeurs par des virgules, par exemple 60, 90, 120.",
+      "rateEvery": "CHF par personne, toutes les",
+      "byMinutesHint": "Une ligne par durée ; laissez une ligne vide pour la retirer.",
+      "minutes": "Minutes",
+      "price": "Prix (CHF)",
+      "save": "Enregistrer",
+      "saved": "Enregistré.",
+      "invalidValue": "Valeur refusée : {{range}}.",
+      "error": "Une erreur est survenue. Réessayez.",
+      "types": {
+        "electronic_lane": "Pistes électroniques",
+        "traditional_lane": "Pistes traditionnelles",
+        "table": "Tables"
+      },
+      "resourcesIntro": "Une piste désactivée n'est plus proposée aux réservations ; les réservations existantes restent visibles.",
+      "resourceName": "Nom",
+      "type": "Type",
+      "capacity": "Personnes (min. – max.)",
+      "minCapacity": "Minimum de personnes",
+      "maxCapacity": "Maximum de personnes",
+      "order": "Ordre",
+      "active": "Active",
+      "inactive": "désactivée",
+      "code": "Code de l'autocollant : {{code}}",
+      "addResource": "Ajouter une piste ou une table",
+      "add": "Ajouter",
+      "resourceInvalid": "Vérifiez le nom (1 à 40 caractères) et les nombres de personnes (1 à 40, minimum ≤ maximum).",
+      "resourceDuplicate": "Ce nom existe déjà pour ce type.",
+      "weekTitle": "Horaires de la semaine",
+      "hoursIntro": "Heure de Genève. Une fermeture avant l'ouverture (17:00 – 02:00) se termine le lendemain. Laissez un jour vide pour le fermer.",
+      "weekdays": ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"],
+      "opens": "Ouverture",
+      "closes": "Fermeture",
+      "closedDay": "Fermé",
+      "exceptionsTitle": "Fermetures et horaires spéciaux",
+      "exceptionsNone": "Aucune date à venir.",
+      "day": "Date",
+      "closedAllDay": "Fermé toute la journée",
+      "noteFr": "Message aux joueurs (français, facultatif)",
+      "noteEn": "Message aux joueurs (anglais, facultatif)",
+      "addException": "Ajouter la date",
+      "remove": "Retirer",
+      "rangesErrors": {
+        "invalid_ranges": "Chaque plage a besoin d'une ouverture et d'une fermeture différentes.",
+        "overlapping_ranges": "Les plages se chevauchent.",
+        "too_many_ranges": "Quatre plages au maximum par jour.",
+        "invalid_note": "Le message en anglais a besoin d'un message en français.",
+        "invalid_exception": "Choisissez une date."
+      }
     }
   },
   "language": {

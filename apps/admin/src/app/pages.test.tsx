@@ -52,11 +52,15 @@ const { Panel: SecurityContent } = await import('./security/page');
 const { Panel: DevicesContent } = await import('./devices/page');
 const { BackOfficePage, Guarded } = await import('@/components/BackOfficePage');
 const { default: HomePage } = await import('./page');
-const sections = await Promise.all(
-  ['scan', 'security', 'settings', 'devices', 'audit'].map(
-    async (n) => (await import(`./${n}/page.tsx`)).default,
-  ),
-);
+const sections = [
+  ...(await Promise.all(
+    ['scan', 'security', 'settings', 'devices', 'audit'].map(
+      async (n) => (await import(`./${n}/page.tsx`)).default,
+    ),
+  )),
+  (await import('./settings/resources/page')).default,
+  (await import('./settings/hours/page')).default,
+];
 
 const ready = (role: string) => ({ status: 'ready', userId: 'u', email: 'e@x.test', role });
 const redirected = (p: Promise<unknown>) =>

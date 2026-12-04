@@ -77,8 +77,8 @@ Open http://localhost:3000 and try:
    back-office then opens on the scan screen (see section 6).
 2. **Wrong code.** One wrong code is refused; after 5 wrong codes in 15 minutes the form
    locks for 15 minutes.
-3. **Navigation.** An admin sees Settings, Devices and Audit log (Settings and Audit
-   log are still placeholders).
+3. **Navigation.** An admin sees Settings (parameters, lanes and tables, opening hours),
+   Devices and Audit log (still a placeholder).
 4. **Account security.** "Confirmer mon identité" asks for your password and a code;
    then add a backup authenticator app or remove one.
 5. **Staff view.** Sign up a second account in the app and promote it with
@@ -86,16 +86,10 @@ Open http://localhost:3000 and try:
 
 ## 5. Bar screen and check-in
 
-Opening hours get an admin page with the settings screen (5.4). Until then, this opens the club all
-day today, so check-in works at any time:
-
-```bash
-docker exec -i supabase_db_darts-club psql -U postgres -v ON_ERROR_STOP=1 -q <<'EOF'
-delete from public.opening_exceptions where day = (now() at time zone 'Europe/Zurich')::date;
-insert into public.opening_exceptions (day, closed, opens, closes)
-values ((now() at time zone 'Europe/Zurich')::date, false, '00:00', '23:59:59.999999');
-EOF
-```
+Check-in only works while the club is open. To demo at any hour, open the club all day
+today: as admin, go to **Paramètres** > **Horaires**. Under **Fermetures et horaires
+spéciaux**, pick today's date, untick **Fermé toute la journée**, enter 00:00 – 23:59
+and click **Ajouter la date**. Remove the date afterwards with **Retirer**.
 
 1. Pair the bar screen. As admin, open **Appareils** (Devices), confirm your identity if
    asked, give the screen a name and click **Ajouter un écran**. Then open the pairing
