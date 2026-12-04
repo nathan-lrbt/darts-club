@@ -273,7 +273,23 @@
       "remove": "Remove",
       "lastFactor": "Your only app cannot be removed.",
       "added": "Backup app added.",
-      "removed": "App removed."
+      "removed": "App removed.",
+      "pinTitle": "PIN (bar tablets)",
+      "pinIntro": "Your 6-digit PIN identifies you on the shared bar tablets. Avoid obvious codes (123456, 000000, your birthdate).",
+      "pinSet": "PIN set on {{date}}.",
+      "pinNone": "No PIN set.",
+      "pinLocked": "PIN locked until {{time}} after too many attempts. A new PIN unlocks it.",
+      "pinNew": "New PIN",
+      "pinConfirm": "Confirm the PIN",
+      "pinSave": "Save the PIN",
+      "pinSaved": "PIN saved.",
+      "pinNeedReauth": "To set your PIN, confirm your identity first.",
+      "pinErrors": {
+        "format": "The PIN must have exactly 6 digits.",
+        "mismatch": "The two PINs don't match.",
+        "trivial_pin": "This PIN is too easy to guess. Choose another.",
+        "generic": "The PIN couldn't be saved. Try again."
+      }
     },
     "scan": {
       "intro": "Scan the player's personal QR code (\"My QR code\" in the app).",

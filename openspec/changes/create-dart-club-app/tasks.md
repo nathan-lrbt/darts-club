@@ -102,9 +102,9 @@ Once the tasks above are done:
 - [x] 4.5 Admin: enforce TOTP enrollment and the challenge for staff/admin (`aal2` middleware), backup factor enrollment, 12-hour idle check; verify with Playwright (no factor leads to enrollment, wrong code refused, idle session expired)
 - [x] 4.6 Add re-authentication checks (password plus OTP/TOTP within 5 minutes) for deletion, email/password change, factor changes, role changes, factor resets and device enrollment; verify with pgTAP/Deno tests (stale session refused)
 - [x] 4.7 Add the `admin_reset_factors` RPC (requires the 5-minute re-authentication, `app.require_recent_auth()`; deletes factors and sessions in the database, audited) and the owner-only `app.break_glass_reset_factors`, plus `docs/security/break-glass.md`; verify with pgTAP and a dry run on staging. The reset button comes with the member detail page
-- [ ] 4.8 Add the staff PINs: an RPC to set a PIN from an `aal2` session (bcrypt hash, trivial-PIN denylist), the `pin_attempts` lockout (5 per member, 15 minutes; 20 per device per hour suspends the device), and admin notification; verify with pgTAP
+- [x] 4.8 Add the staff PINs: an RPC to set a PIN from an `aal2` session (bcrypt hash, trivial-PIN denylist), the `pin_attempts` lockout (5 per member, 15 minutes; 20 per device per hour suspends the device), and admin notification; verify with pgTAP
 - [ ] 4.9 Add staff-device enrollment and revocation:
-  - `staff_devices` table and admin RPCs (require the 5-minute re-authentication, `app.require_recent_auth()`)
+  - admin RPCs for the `staff_devices` table (created with 4.8, as PIN checks suspend devices), requiring the 5-minute re-authentication (`app.require_recent_auth()`), including re-activation of a suspended device
   - HttpOnly device cookie on the `/device` route group
   - server-action allowlist with an internal HMAC header checked in SQL
 

@@ -1,5 +1,6 @@
 'use server';
 
+import { refresh } from 'next/cache';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
@@ -95,4 +96,31 @@ export async function removeFactor(form: FormData): Promise<void> {
   }
   await supabase.auth.mfa.unenroll({ factorId });
   redirect('/security?done=removed');
+}
+
+export type PinState = { ok: string } | { error: string } | undefined;
+
+/**
+ * Sets the staff member's own PIN for shared bar tablets (task 4.8). Needs a recent
+ * re-authentication; the database checks it again and refuses trivial PINs.
+ */
+export async function setPin(_prev: PinState, form: FormData): Promise<PinState> {
+  const s = bo.security;
+  const supabase = await freshStaffClient();
+  if (!supabase) return { error: s.pinNeedReauth };
+  const pin = field(form, 'pin');
+  if (!/^\d{6}$/.test(pin)) return { error: s.pinErrors.format };
+  if (field(form, 'confirm') !== pin) return { error: s.pinErrors.mismatch };
+  const { data, error } = await supabase.rpc('set_my_pin', { p_pin: pin });
+  const result = data as { ok?: boolean; error?: string } | null;
+  if (error) {
+    return { error: error.message === 'reauth_required' ? s.pinNeedReauth : s.pinErrors.generic };
+  }
+  if (!result?.ok) {
+    return {
+      error: result?.error === 'trivial_pin' ? s.pinErrors.trivial_pin : s.pinErrors.format,
+    };
+  }
+  refresh();
+  return { ok: s.pinSaved };
 }
