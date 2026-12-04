@@ -15,7 +15,8 @@ export function PlayerCardView({
 }: {
   card: PlayerCard;
   busy: boolean;
-  onAction: (action: CardAction, id?: string) => void;
+  /** Without it, the card is read-only: no action buttons. */
+  onAction?: (action: CardAction, id?: string) => void;
 }) {
   const { player } = card;
   const name = `${player.first_name} ${player.last_name}`;
@@ -49,14 +50,16 @@ export function PlayerCardView({
         ) : (
           <div className="flex items-center justify-between gap-2">
             <p className="text-sm">{bo.scan.card.notCheckedIn}</p>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => onAction('check_in')}
-              className={action}
-            >
-              {bo.scan.card.checkIn}
-            </button>
+            {onAction && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => onAction('check_in')}
+                className={action}
+              >
+                {bo.scan.card.checkIn}
+              </button>
+            )}
           </div>
         )}
         <p className="text-xs text-cream/60">{bo.scan.card.bookings}</p>
@@ -87,14 +90,16 @@ export function PlayerCardView({
                     .join(' · ')}
                 </span>
               </div>
-              <button
-                type="button"
-                disabled={busy || !v.redeemable}
-                onClick={() => onAction('redeem', v.id)}
-                className={action}
-              >
-                {bo.scan.card.redeem}
-              </button>
+              {onAction && (
+                <button
+                  type="button"
+                  disabled={busy || !v.redeemable}
+                  onClick={() => onAction('redeem', v.id)}
+                  className={action}
+                >
+                  {bo.scan.card.redeem}
+                </button>
+              )}
             </li>
           ))}
         </ul>
@@ -123,14 +128,16 @@ export function PlayerCardView({
                   </span>
                 )}
               </span>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => onAction(o.kind === 'counter' ? 'increment' : 'validate', o.id)}
-                className={action}
-              >
-                {o.kind === 'counter' ? bo.scan.card.addOne : bo.scan.card.validate}
-              </button>
+              {onAction && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => onAction(o.kind === 'counter' ? 'increment' : 'validate', o.id)}
+                  className={action}
+                >
+                  {o.kind === 'counter' ? bo.scan.card.addOne : bo.scan.card.validate}
+                </button>
+              )}
             </li>
           ))}
         </ul>

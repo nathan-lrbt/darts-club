@@ -381,14 +381,26 @@
       "locked": "Tablet locked",
       "pickName": "Pick your name to unlock (PIN).",
       "noStaff": "No staff member has set a PIN yet (Account security).",
-      "unlockSoon": "Unlocking with a PIN is coming soon.",
       "notEnrolled": "This tablet is not registered. An admin can add it from the back-office Devices page.",
       "revoked": "This tablet has been revoked. Ask an admin to add it again.",
       "suspended": "This tablet is suspended after too many wrong PINs. An admin can re-activate it from the Devices page.",
       "unavailable": "The tablet cannot reach the server. Try again in a moment.",
       "pairing": "Pairing the tablet…",
       "pairingFailed": "This pairing link is no longer valid (already used or expired). Ask an admin for a new link.",
-      "paired": "Tablet \"{{name}}\" paired."
+      "paired": "Tablet \"{{name}}\" paired.",
+      "unlockedAs": "Unlocked: {{name}}",
+      "scan": "Scan a player",
+      "lock": "Lock",
+      "home": "Tablet home",
+      "pinFor": "PIN for {{name}}",
+      "unlock": "Unlock",
+      "otherName": "Pick another name",
+      "pinWrong": "Wrong PIN.",
+      "pinLocked": "Too many wrong PINs: this PIN is locked for 15 minutes.",
+      "pinNone": "This member has no PIN yet.",
+      "pinFormat": "The PIN has 6 digits.",
+      "lockedOut": "The tablet locked itself. Unlock it again.",
+      "readOnly": "On the tablet, the card is read-only for now: actions (arrival, vouchers, objectives) are coming soon."
     },
     "config": {
       "tabs": {

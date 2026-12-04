@@ -110,6 +110,9 @@ Once the tasks above are done:
 
   Verify with pgTAP and Playwright: a revoked device is rejected, an admin route is unavailable on a device, and a forged acting-staff id is rejected.
 - [ ] 4.10 Admin staff-device UI: lock screen (pick name, enter PIN), 60-second idle lock that hides data, PIN confirmation on every write, and the scan screen, the player card (15.2) and the staff calendar (10.4) on devices; verify with Playwright (redeem on device attributed to the right staff member, idle lock)
+  - [x] 4.10a lock screen (pick name, PIN), signed 60-second unlock window, idle lock that hides data, scan screen with a read-only player card credited to the staff member and the device
+  - [ ] 4.10b actions from the player card on devices (check-in, redeem, validate, increment), each confirmed with the PIN
+  - [ ] 4.10c the staff calendar (10.4) on devices
 - [ ] 4.11 Wire the security alerts (PIN or device lockouts, revoked device used, 5 failed staff sign-ins in 15 minutes, factor reset, chain failure) to the outbox for admins and `OWNER_ALERT_EMAIL`, plus the nightly external anchor of the head hash; verify with pgTAP that each event enqueues an alert
 - [x] 4.12 Add the security headers (CSP with nonces, HSTS, frame-ancestors, Referrer-Policy, Permissions-Policy camera on scan pages); verify with a test asserting the headers on key routes
 

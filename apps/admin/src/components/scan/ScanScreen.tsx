@@ -17,7 +17,8 @@ export function ScanScreen({
   Scanner = QrScanner,
 }: {
   open?: typeof openCard;
-  act?: typeof actOnCard;
+  /** null: a read-only card (staff tablets, for now). */
+  act?: typeof actOnCard | null;
   Scanner?: typeof QrScanner;
 }) {
   const [token, setToken] = useState<string | null>(null);
@@ -44,7 +45,7 @@ export function ScanScreen({
   };
 
   const onAction = (action: CardAction, id?: string) => {
-    if (!token) return;
+    if (!token || !act) return;
     setNotice(null);
     setError(null);
     startTransition(async () => {
@@ -75,7 +76,7 @@ export function ScanScreen({
       )}
       {!token && <Scanner onCode={onCode} />}
       {token && !card && <p aria-busy>{bo.scan.loading}</p>}
-      {card && <PlayerCardView card={card} busy={busy} onAction={onAction} />}
+      {card && <PlayerCardView card={card} busy={busy} onAction={act ? onAction : undefined} />}
       {token && (
         <button type="button" onClick={() => reset()} className="cursor-pointer text-sm underline">
           {bo.scan.again}
