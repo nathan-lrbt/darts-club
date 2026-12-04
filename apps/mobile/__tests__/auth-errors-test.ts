@@ -1,4 +1,4 @@
-import { AuthFlowError, authErrorMessage } from '@/lib/authErrors';
+import { AuthFlowError, authErrorMessage, isRevokedSession } from '@/lib/authErrors';
 
 describe('authErrorMessage', () => {
   it.each([
@@ -45,5 +45,26 @@ describe('authErrorMessage', () => {
       'rate_limited',
       {},
     ]);
+  });
+});
+
+describe('isRevokedSession', () => {
+  it('recognises a session the server refuses', () => {
+    expect(isRevokedSession(new AuthFlowError('not_authorized'))).toBe(true);
+    for (const code of ['PGRST301', 'PGRST302', 'PGRST303']) {
+      expect(isRevokedSession({ code, message: 'JWT' })).toBe(true);
+    }
+  });
+  it('treats anything else as a passing problem', () => {
+    for (const error of [
+      new AuthFlowError('server_error'),
+      new TypeError('Network request failed'),
+      { code: '42501' },
+      { code: 7 },
+      null,
+      undefined,
+    ]) {
+      expect(isRevokedSession(error)).toBe(false);
+    }
   });
 });

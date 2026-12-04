@@ -9,7 +9,8 @@ import {
   type ReactNode,
 } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { sessionStatus, trustThisDevice } from './auth';
+import { sessionStatus, signOut, trustThisDevice } from './auth';
+import { isRevokedSession } from './authErrors';
 import { setErrorTrackingUser } from './sentry';
 import { supabase } from './supabase';
 
@@ -43,6 +44,7 @@ export interface SessionDeps {
   onChange(listener: (event: string, session: Session | null) => void): () => void;
   sessionStatus(): Promise<{ verified: boolean }>;
   trustThisDevice(userId: string): Promise<boolean>;
+  signOut(): Promise<void>;
 }
 
 export const defaultSessionDeps: SessionDeps = {
@@ -50,6 +52,7 @@ export const defaultSessionDeps: SessionDeps = {
   onChange: (listener) => supabase.auth.onAuthStateChange(listener).data.subscription.unsubscribe,
   sessionStatus,
   trustThisDevice,
+  signOut,
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -84,8 +87,15 @@ export function AuthProvider({
           (await deps.sessionStatus()).verified || (await deps.trustThisDevice(who.userId));
         if (verified) setErrorTrackingUser(who.userId);
         apply({ status: verified ? 'ready' : 'verifyDevice', ...who });
-      } catch {
-        apply({ status: 'offline', ...who });
+      } catch (error) {
+        if (!isRevokedSession(error)) {
+          apply({ status: 'offline', ...who });
+          return;
+        }
+        // A session the server refuses never works again: back to sign-in.
+        setErrorTrackingUser(null);
+        apply({ status: 'signedOut', userId: null, email: null });
+        await deps.signOut().catch(() => undefined);
       }
     },
     [deps],

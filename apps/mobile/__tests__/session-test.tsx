@@ -11,6 +11,7 @@ import {
   type SessionDeps,
 } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
+import { AuthFlowError } from '@/lib/authErrors';
 
 jest.mock('@/lib/supabase', () => ({
   supabase: {
@@ -33,6 +34,7 @@ function setup(overrides: Partial<SessionDeps> = {}) {
     }),
     sessionStatus: jest.fn(async () => ({ verified: false })),
     trustThisDevice: jest.fn(async () => false),
+    signOut: jest.fn(async () => {}),
     ...overrides,
   };
   let ctx: AuthContextValue | null = null;
@@ -110,6 +112,32 @@ describe('AuthProvider', () => {
     expect(status()).toBe('offline');
     await act(async () => s.ctx().refresh());
     expect(status()).toBe('ready');
+  });
+
+  it('signs out a session the server refuses, instead of looking offline', async () => {
+    const revoked = [
+      { trustThisDevice: jest.fn().mockRejectedValue(new AuthFlowError('not_authorized')) },
+      { sessionStatus: jest.fn().mockRejectedValue({ code: 'PGRST303', message: 'JWT expired' }) },
+    ];
+    for (const overrides of revoked) {
+      const s = setup({ ...overrides, signOut: jest.fn().mockRejectedValue(new Error('x')) });
+      const { unmount } = await render(s.ui);
+      await s.emit('INITIAL_SESSION', session());
+      expect(status()).toBe('signedOut');
+      expect(s.deps.signOut).toHaveBeenCalled();
+      expect(Sentry.setUser).toHaveBeenLastCalledWith(null);
+      await unmount();
+    }
+  });
+
+  it('stays offline for other errors, without signing out', async () => {
+    const s = setup({
+      trustThisDevice: jest.fn().mockRejectedValue(new AuthFlowError('server_error')),
+    });
+    await render(s.ui);
+    await s.emit('INITIAL_SESSION', session());
+    expect(status()).toBe('offline');
+    expect(s.deps.signOut).not.toHaveBeenCalled();
   });
 
   it('ignores token refreshes and profile updates', async () => {

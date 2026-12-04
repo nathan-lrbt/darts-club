@@ -2,6 +2,7 @@ import { renderRouter, screen } from 'expo-router/testing-library';
 import { fireEvent } from '@testing-library/react-native';
 import path from 'path';
 import type { ReactNode } from 'react';
+import { signOut } from '@/lib/auth';
 import type { AuthStatus } from '@/lib/session';
 
 const appDir = path.resolve(__dirname, '../src/app');
@@ -41,6 +42,8 @@ describe('root layout', () => {
     ).toBeTruthy();
     await fireEvent.press(screen.getByText('Réessayer'));
     expect(mockRefresh).toHaveBeenCalled();
+    await fireEvent.press(screen.getByText('Se déconnecter'));
+    expect(signOut).toHaveBeenCalled();
   });
 
   it('shows sign-in when signed out, even for an app link', async () => {

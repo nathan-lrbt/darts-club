@@ -3,7 +3,8 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { colors, spacing } from '@dartclub/shared/theme';
-import { PrimaryButton } from '@/components/form';
+import { PrimaryButton, TextLink } from '@/components/form';
+import { signOut } from '@/lib/auth';
 import { languageScreenLayout } from '@/components/LanguageSwitch';
 import { t } from '@/lib/i18n';
 import { applyInitialLanguage, useLanguage } from '@/lib/language';
@@ -36,6 +37,7 @@ export function RootNavigator() {
       <View style={styles.center}>
         <Text style={styles.text}>{t('auth.hints.offline')}</Text>
         <PrimaryButton label={t('auth.actions.retry')} onPress={() => void refresh()} />
+        <TextLink label={t('auth.actions.signOut')} onPress={() => void signOut()} />
       </View>
     );
   }
