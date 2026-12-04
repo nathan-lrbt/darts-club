@@ -51,3 +51,17 @@ export function authErrorMessage(error: unknown): ErrorMessage {
   if (typeof code === 'string' && BY_CODE[code]) return { key: BY_CODE[code] };
   return { key: 'auth.errors.generic' };
 }
+
+/** API answers meaning the sign-in itself is no longer valid (JWT refused). */
+const REVOKED_API_CODES = new Set(['PGRST301', 'PGRST302', 'PGRST303']);
+
+/**
+ * True when the server refuses the session itself: the account was deleted, or the
+ * session was ended elsewhere (sign out everywhere, role change, factor reset). Such
+ * a session can never work again, unlike a network failure.
+ */
+export function isRevokedSession(error: unknown): boolean {
+  if (error instanceof AuthFlowError) return error.code === 'not_authorized';
+  const code = (error as { code?: unknown } | null)?.code;
+  return typeof code === 'string' && REVOKED_API_CODES.has(code);
+}
