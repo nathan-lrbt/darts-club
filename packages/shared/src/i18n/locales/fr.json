@@ -400,7 +400,9 @@
       "pinNone": "Ce membre n'a pas encore de code PIN.",
       "pinFormat": "Le code PIN compte 6 chiffres.",
       "lockedOut": "La tablette s'est verrouillée. Déverrouillez-la à nouveau.",
-      "readOnly": "Sur la tablette, la fiche est pour l'instant en lecture seule : les actions (arrivée, bons, objectifs) arrivent bientôt."
+      "confirmPin": "Confirmez avec votre code PIN",
+      "confirm": "Confirmer",
+      "cancel": "Annuler"
     },
     "config": {
       "tabs": {

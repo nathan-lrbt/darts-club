@@ -85,3 +85,18 @@ export const zurichTime = (iso: string): string =>
     minute: '2-digit',
     timeZone: 'Europe/Zurich',
   }).format(new Date(iso));
+
+/** What staff see after an action succeeds. */
+export function noticeFor(action: CardAction, result: Record<string, unknown>): string {
+  const unlocked = result.level_unlocked as { name?: Parameters<typeof fr>[0] } | null | undefined;
+  if (unlocked) return fill(bo.scan.card.levelUnlocked, { level: fr(unlocked.name) });
+  if (action === 'check_in') return bo.scan.card.checkedInDone;
+  if (action === 'redeem') return bo.scan.card.redeemed;
+  if (result.completed === false) {
+    return fill(bo.scan.card.counted, {
+      progress: String(result.progress),
+      target: String(result.target),
+    });
+  }
+  return bo.scan.card.validated;
+}

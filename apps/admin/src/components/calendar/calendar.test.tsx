@@ -9,6 +9,7 @@ const state = vi.hoisted(() => ({
   refresh: vi.fn(),
   handler: null as null | (() => void),
   subscribed: vi.fn(),
+  status: undefined as undefined | ((status: string) => void),
   removed: vi.fn(),
   data: null as unknown,
   loaded: vi.fn(),
@@ -37,8 +38,9 @@ vi.mock('@supabase/supabase-js', () => ({
         state.handler = cb;
         return channel;
       },
-      subscribe: () => {
+      subscribe: (cb: (status: string) => void) => {
         state.subscribed();
+        state.status = cb;
         return channel;
       },
     };
@@ -193,8 +195,11 @@ describe('LiveRefresh', () => {
     vi.useFakeTimers();
     try {
       const { unmount } = render(<LiveRefresh url="http://db.test" publishableKey="pk" />);
-      expect(screen.getByText(`● ${c.live}`)).toBeDefined();
       expect(state.subscribed).toHaveBeenCalled();
+      // The live mark appears only once the channel is subscribed.
+      expect(screen.queryByText(`● ${c.live}`)).toBeNull();
+      act(() => state.status!('SUBSCRIBED'));
+      expect(screen.getByText(`● ${c.live}`)).toBeDefined();
       act(() => {
         state.handler!();
         state.handler!();
@@ -306,6 +311,7 @@ describe('CalendarView', () => {
     expect(screen.getByRole('link', { name: `← ${c.previous}` }).getAttribute('href')).toBe(
       '/calendar?view=day&day=2026-12-09',
     );
+    act(() => state.status!('SUBSCRIBED'));
     expect(screen.getByText(`● ${c.live}`)).toBeDefined();
   });
 

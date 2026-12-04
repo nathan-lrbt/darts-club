@@ -10,7 +10,7 @@ vi.mock('next/headers', () => ({ cookies: async () => state.cookies }));
 vi.mock('./rpc', () => ({ deviceRpc: state.deviceRpc }));
 vi.mock('./signing', () => ({ deviceKey: () => 'k'.repeat(64) }));
 
-const { pairDevice, unlockDevice, lockDevice, keepUnlocked, openDeviceCard } =
+const { pairDevice, unlockDevice, lockDevice, keepUnlocked, openDeviceCard, actOnDeviceCard } =
   await import('./actions');
 const { unlockValue } = await import('./unlock');
 
@@ -197,5 +197,110 @@ describe('openDeviceCard', () => {
     });
     state.deviceRpc.mockResolvedValue({ data: null, error: { message: 'boom' } });
     expect(await openDeviceCard(TOKEN)).toMatchObject({ ok: false, error: bo.scan.errors.generic });
+  });
+});
+
+describe('actOnDeviceCard', () => {
+  const VOUCHER = '44444444-4444-4444-4444-444444444444';
+  const CARD = { player: { id: 'p1' }, today_bookings: [] };
+  beforeEach(() => {
+    state.cookies = fakeCookies({ dc_device: SECRET, dc_unlock: unlockValue(SECRET, STAFF) });
+    state.deviceRpc.mockImplementation(async (fn: string) =>
+      fn === 'device_card_action'
+        ? { data: { ok: true, redeemed_at: 'now' }, error: null }
+        : { data: { ok: true, ...CARD }, error: null },
+    );
+  });
+
+  it('acts with the PIN as the member who unlocked the tablet, then reloads the card', async () => {
+    expect(await actOnDeviceCard(TOKEN, 'redeem', VOUCHER, '482915')).toEqual({
+      ok: true,
+      card: CARD,
+      notice: bo.scan.card.redeemed,
+    });
+    expect(state.deviceRpc).toHaveBeenCalledWith(
+      'device_card_action',
+      SECRET,
+      { p_pin: '482915', p_player_token: TOKEN, p_action: 'redeem', p_id: VOUCHER },
+      STAFF,
+    );
+    await actOnDeviceCard(TOKEN, 'check_in', '', '482915');
+    expect(state.deviceRpc).toHaveBeenCalledWith(
+      'device_card_action',
+      SECRET,
+      expect.objectContaining({ p_action: 'check_in', p_id: null }),
+      STAFF,
+    );
+  });
+  it('checks everything it can before calling the database', async () => {
+    expect(await actOnDeviceCard('nope', 'check_in', '', '482915')).toMatchObject({
+      error: bo.scan.errors.invalid,
+    });
+    expect(await actOnDeviceCard(TOKEN, 'dance' as never, '', '482915')).toMatchObject({
+      error: bo.scan.errors.generic,
+    });
+    expect(await actOnDeviceCard(TOKEN, 'redeem', 'x', '482915')).toMatchObject({
+      error: bo.scan.errors.generic,
+    });
+    expect(await actOnDeviceCard(TOKEN, 'check_in', '', '12')).toEqual({
+      ok: false,
+      error: bo.device.pinFormat,
+      rescan: false,
+    });
+    state.cookies = fakeCookies({ dc_device: SECRET });
+    expect(await actOnDeviceCard(TOKEN, 'check_in', '', '482915')).toEqual({
+      ok: false,
+      error: bo.device.lockedOut,
+      rescan: true,
+    });
+    expect(state.deviceRpc).not.toHaveBeenCalled();
+  });
+  it('explains refusals; a locked PIN also locks the tablet', async () => {
+    const answer = (data: unknown, error: unknown = null) =>
+      state.deviceRpc.mockResolvedValueOnce({ data, error });
+    answer({ ok: false, error: 'pin_wrong' });
+    expect(await actOnDeviceCard(TOKEN, 'check_in', '', '000001')).toEqual({
+      ok: false,
+      error: bo.device.pinWrong,
+      rescan: false,
+    });
+    answer({ ok: false, error: 'pin_no_pin' });
+    expect(await actOnDeviceCard(TOKEN, 'check_in', '', '000001')).toMatchObject({
+      error: bo.device.pinNone,
+      rescan: false,
+    });
+    answer({ ok: false, error: 'pin_device_suspended' });
+    expect(await actOnDeviceCard(TOKEN, 'check_in', '', '000001')).toMatchObject({
+      error: bo.device.suspended,
+      rescan: true,
+    });
+    answer({ ok: false, error: 'device_revoked' });
+    expect(await actOnDeviceCard(TOKEN, 'check_in', '', '000001')).toMatchObject({
+      error: bo.device.revoked,
+    });
+    answer({ ok: false, error: 'already_redeemed' });
+    expect(await actOnDeviceCard(TOKEN, 'redeem', VOUCHER, '482915')).toMatchObject({
+      ok: false,
+    });
+    answer({});
+    expect(await actOnDeviceCard(TOKEN, 'check_in', '', '482915')).toMatchObject({
+      error: bo.scan.errors.generic,
+    });
+    answer(null, { message: 'boom' });
+    expect(await actOnDeviceCard(TOKEN, 'check_in', '', '482915')).toMatchObject({
+      error: bo.scan.errors.generic,
+    });
+    expect(state.cookies.set).not.toHaveBeenCalledWith('dc_unlock', '', expect.anything());
+    answer({ ok: false, error: 'pin_locked' });
+    expect(await actOnDeviceCard(TOKEN, 'check_in', '', '000001')).toEqual({
+      ok: false,
+      error: bo.device.pinLocked,
+      rescan: true,
+    });
+    expect(state.cookies.set).toHaveBeenCalledWith(
+      'dc_unlock',
+      '',
+      expect.objectContaining({ maxAge: 0 }),
+    );
   });
 });

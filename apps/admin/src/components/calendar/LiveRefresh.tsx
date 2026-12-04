@@ -2,7 +2,7 @@
 
 import { createClient } from '@supabase/supabase-js';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { bo } from '@/lib/text';
 
 /** Waits this long after a change before reloading, so a burst reloads once. */
@@ -15,6 +15,7 @@ export const REFRESH_DELAY_MS = 500;
  */
 export function LiveRefresh({ url, publishableKey }: { url: string; publishableKey: string }) {
   const router = useRouter();
+  const [live, setLive] = useState(false);
   useEffect(() => {
     const client = createClient(url, publishableKey, {
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
@@ -26,11 +27,12 @@ export function LiveRefresh({ url, publishableKey }: { url: string; publishableK
         clearTimeout(timer);
         timer = setTimeout(() => router.refresh(), REFRESH_DELAY_MS);
       })
-      .subscribe();
+      .subscribe((status) => setLive(status === 'SUBSCRIBED'));
     return () => {
       clearTimeout(timer);
       void client.removeChannel(channel);
     };
   }, [url, publishableKey, router]);
-  return <p className="text-xs text-cream/60">● {bo.calendar.live}</p>;
+  // Shown only once the signal can arrive, so staff know the view updates itself.
+  return live ? <p className="text-xs text-cream/60">● {bo.calendar.live}</p> : null;
 }

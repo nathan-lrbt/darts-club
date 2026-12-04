@@ -1,7 +1,15 @@
 'use server';
 
 import { cookies } from 'next/headers';
-import { cardError, isPlayerToken, type CardResult, type PlayerCard } from '@/lib/scan/card';
+import {
+  cardError,
+  isPlayerToken,
+  isUuid,
+  noticeFor,
+  type CardAction,
+  type CardResult,
+  type PlayerCard,
+} from '@/lib/scan/card';
 import { bo } from '@/lib/text';
 import { DEVICE_COOKIE, DEVICE_SECRET, deviceCookieOptions } from './cookie';
 import { deviceRpc } from './rpc';
@@ -66,23 +74,27 @@ export async function lockDevice(): Promise<void> {
 export async function keepUnlocked(): Promise<{ unlocked: boolean }> {
   const caller = await unlockedCaller();
   if (!caller) return { unlocked: false };
+  await extend(caller);
+  return { unlocked: true };
+}
+
+type Caller = { secret: string; staff: string };
+type CardAnswer = ({ ok?: boolean; error?: string } & Partial<PlayerCard>) | null;
+
+const LOCKED_OUT: CardResult = { ok: false, error: bo.device.lockedOut, rescan: true };
+
+/** Keeps the unlock window open after each successful step. */
+async function extend(caller: Caller) {
   (await cookies()).set(
     UNLOCK_COOKIE,
     unlockValue(caller.secret, caller.staff),
     unlockCookieOptions(),
   );
-  return { unlocked: true };
 }
 
-/**
- * Opens a scanned player's card on the tablet, read-only, as the staff member who
- * unlocked it (the database checks the signature, the tablet and the code again).
- */
-export async function openDeviceCard(token: string): Promise<CardResult> {
-  const caller = await unlockedCaller();
-  if (!caller) return { ok: false, error: bo.device.lockedOut, rescan: true };
-  if (!isPlayerToken(token)) return cardError('invalid');
-  const { data, error } = await deviceRpc<{ ok?: boolean; error?: string } & Partial<PlayerCard>>(
+/** Loads the card as the member who unlocked the tablet. */
+async function loadDeviceCard(caller: Caller, token: string, notice?: string): Promise<CardResult> {
+  const { data, error } = await deviceRpc<CardAnswer>(
     'device_player_card',
     caller.secret,
     { p_player_token: token },
@@ -95,11 +107,62 @@ export async function openDeviceCard(token: string): Promise<CardResult> {
     }
     return cardError(data.error, data);
   }
-  (await cookies()).set(
-    UNLOCK_COOKIE,
-    unlockValue(caller.secret, caller.staff),
-    unlockCookieOptions(),
-  );
+  await extend(caller);
   const { ok: _ok, ...card } = data;
-  return { ok: true, card: card as PlayerCard };
+  return { ok: true, card: card as PlayerCard, ...(notice ? { notice } : {}) };
+}
+
+/**
+ * Opens a scanned player's card on the tablet as the staff member who unlocked it (the
+ * database checks the signature, the tablet and the code again).
+ */
+export async function openDeviceCard(token: string): Promise<CardResult> {
+  const caller = await unlockedCaller();
+  if (!caller) return LOCKED_OUT;
+  if (!isPlayerToken(token)) return cardError('invalid');
+  return loadDeviceCard(caller, token);
+}
+
+const ACTIONS: readonly CardAction[] = ['check_in', 'validate', 'increment', 'redeem'];
+
+/**
+ * One action from the card on the tablet, confirmed with the acting member's PIN in the
+ * same request. A locked PIN also locks the tablet.
+ */
+export async function actOnDeviceCard(
+  token: string,
+  action: CardAction,
+  id = '',
+  pin = '',
+): Promise<CardResult> {
+  const caller = await unlockedCaller();
+  if (!caller) return LOCKED_OUT;
+  if (!isPlayerToken(token)) return cardError('invalid');
+  if (!ACTIONS.includes(action) || (action !== 'check_in' && !isUuid(id))) {
+    return cardError('generic');
+  }
+  if (!/^\d{6}$/.test(pin)) return { ok: false, error: bo.device.pinFormat, rescan: false };
+
+  const { data, error } = await deviceRpc<
+    { ok?: boolean; error?: string } & Record<string, unknown>
+  >(
+    'device_card_action',
+    caller.secret,
+    { p_pin: pin, p_player_token: token, p_action: action, p_id: id || null },
+    caller.staff,
+  );
+  if (error || !data) return cardError('generic');
+  if (!data.ok) {
+    const code = data.error ?? '';
+    if (code === 'pin_wrong') return { ok: false, error: bo.device.pinWrong, rescan: false };
+    if (code === 'pin_no_pin') return { ok: false, error: bo.device.pinNone, rescan: false };
+    if (code === 'pin_locked') {
+      await lockDevice();
+      return { ok: false, error: bo.device.pinLocked, rescan: true };
+    }
+    const device = code.replace(/^pin_/, '');
+    if (device in UNLOCK_ERRORS) return { ok: false, error: UNLOCK_ERRORS[device]!, rescan: true };
+    return cardError(code, data);
+  }
+  return loadDeviceCard(caller, token, noticeFor(action, data));
 }

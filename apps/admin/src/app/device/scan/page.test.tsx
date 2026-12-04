@@ -9,6 +9,7 @@ vi.mock('next/navigation', () => ({ redirect: redirectMock }));
 vi.mock('@/lib/device/session', () => ({ loadDeviceSession: async () => state.session }));
 vi.mock('@/lib/device/actions', () => ({
   openDeviceCard: vi.fn(),
+  actOnDeviceCard: vi.fn(),
   lockDevice: vi.fn(),
   keepUnlocked: vi.fn(),
 }));
@@ -27,7 +28,6 @@ describe('tablet scan page', () => {
   it('shows the scanner and who unlocked the tablet', async () => {
     render(await DeviceScanPanel());
     expect(screen.getByText(fill(bo.device.unlockedAs, { name: 'Sam R.' }))).toBeTruthy();
-    expect(screen.getByText(bo.device.readOnly)).toBeTruthy();
     expect(screen.getByText('camera')).toBeTruthy();
     expect(screen.getByRole('link', { name: bo.device.home }).getAttribute('href')).toBe('/device');
   });

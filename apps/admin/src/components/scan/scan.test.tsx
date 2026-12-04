@@ -265,6 +265,43 @@ describe('ScanScreen', () => {
     expect(within(shown).getByText(bo.scan.card.notCheckedIn)).toBeDefined();
     expect(screen.getByRole('button', { name: bo.scan.again })).toBeDefined();
   });
+  it('asks for the PIN before each action on a tablet', async () => {
+    const open = vi.fn(async (): Promise<CardResult> => ({ ok: true, card }));
+    const act = vi
+      .fn<(...a: unknown[]) => Promise<CardResult>>()
+      .mockResolvedValueOnce({ ok: false, error: bo.device.pinWrong, rescan: false })
+      .mockResolvedValueOnce({ ok: true, card, notice: bo.scan.card.checkedInDone })
+      .mockResolvedValueOnce({ ok: false, error: bo.device.pinLocked, rescan: true });
+    render(<ScanScreen open={open} act={act as never} needsPin Scanner={scanner(TOKEN)} />);
+    fireEvent.click(screen.getByText('fake scan'));
+    const pin = () => screen.getByLabelText(bo.device.confirmPin, { selector: 'input' });
+    const submit = (value: string) => {
+      fireEvent.change(pin(), { target: { value } });
+      fireEvent.submit(screen.getByRole('form', { name: bo.device.confirmPin }));
+    };
+
+    fireEvent.click(await ready(bo.scan.card.checkIn));
+    expect(act).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: bo.device.cancel }));
+    expect(screen.queryByRole('form', { name: bo.device.confirmPin })).toBeNull();
+
+    fireEvent.click(await ready(bo.scan.card.checkIn));
+    submit('000001');
+    expect(await screen.findByRole('alert')).toHaveProperty('textContent', bo.device.pinWrong);
+    expect(act).toHaveBeenLastCalledWith(TOKEN, 'check_in', undefined, '000001');
+
+    fireEvent.click(await ready(bo.scan.card.checkIn));
+    submit('482915');
+    expect(await screen.findByRole('status')).toHaveProperty(
+      'textContent',
+      bo.scan.card.checkedInDone,
+    );
+
+    fireEvent.click(await ready(bo.scan.card.checkIn));
+    submit('482915');
+    expect(await screen.findByRole('alert')).toHaveProperty('textContent', bo.device.pinLocked);
+    expect(screen.getByText('fake scan')).toBeDefined();
+  });
   it('keeps the card when an action is refused', async () => {
     const act = vi.fn(async (): Promise<CardResult> => ({
       ok: false,
