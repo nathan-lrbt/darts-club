@@ -1,5 +1,11 @@
 import Link from 'next/link';
-import { blockResources, removeBlock, setBookingStatus, staffBook } from '@/lib/calendar/actions';
+import {
+  blockResources,
+  removeBlock,
+  setBookingStatus,
+  staffBook,
+  type CalendarState,
+} from '@/lib/calendar/actions';
 import {
   cell,
   loadCalendar,
@@ -19,9 +25,47 @@ export type View = 'day' | 'week';
 const link = 'rounded px-2 py-1 text-sm hover:bg-bottle-green';
 const current = 'rounded bg-gold px-2 py-1 text-sm font-semibold text-black';
 
-const href = (view: View, day: string) => `/calendar?view=${view}&day=${day}`;
+type Act = (state: CalendarState, form: FormData) => Promise<CalendarState>;
 
-function BookingItem({ b, actions }: { b: CalendarBooking; actions: boolean }) {
+/** Where the calendar lives and what it acts with: the back-office, or a staff tablet. */
+export interface CalendarMode {
+  base: string;
+  load: (from: string, count: number) => Promise<CalendarData>;
+  book: Act;
+  setStatus: (
+    booking: string,
+    status: string,
+    state: CalendarState,
+    form: FormData,
+  ) => Promise<CalendarState>;
+  block: Act;
+  removeBlock: (block: string, state: CalendarState, form: FormData) => Promise<CalendarState>;
+  /** Staff tablets: each change is confirmed with the PIN. */
+  pin: boolean;
+}
+
+export const STAFF_CALENDAR: CalendarMode = {
+  base: '/calendar',
+  load: loadCalendar,
+  book: staffBook,
+  setStatus: setBookingStatus,
+  block: blockResources,
+  removeBlock,
+  pin: false,
+};
+
+const href = (mode: CalendarMode, view: View, day: string) =>
+  `${mode.base}?view=${view}&day=${day}`;
+
+function BookingItem({
+  b,
+  actions,
+  mode,
+}: {
+  b: CalendarBooking;
+  actions: boolean;
+  mode: CalendarMode;
+}) {
   const tone = b.noShowCandidate
     ? 'border-[#e57368]'
     : b.status === 'arrived'
@@ -48,18 +92,21 @@ function BookingItem({ b, actions }: { b: CalendarBooking; actions: boolean }) {
         <span className="flex flex-wrap gap-1">
           <ActionButton
             label={c.markArrived}
-            action={setBookingStatus.bind(null, b.id, 'arrived')}
+            action={mode.setStatus.bind(null, b.id, 'arrived')}
+            pin={mode.pin}
           />
           {b.noShowCandidate && (
             <ActionButton
               label={c.markNoShow}
-              action={setBookingStatus.bind(null, b.id, 'no_show')}
+              action={mode.setStatus.bind(null, b.id, 'no_show')}
+              pin={mode.pin}
             />
           )}
           {b.status === 'confirmed' && (
             <ActionButton
               label={c.cancel}
-              action={setBookingStatus.bind(null, b.id, 'cancelled')}
+              action={mode.setStatus.bind(null, b.id, 'cancelled')}
+              pin={mode.pin}
             />
           )}
         </span>
@@ -68,7 +115,15 @@ function BookingItem({ b, actions }: { b: CalendarBooking; actions: boolean }) {
   );
 }
 
-function BlockItem({ k, actions }: { k: CalendarBlock; actions: boolean }) {
+function BlockItem({
+  k,
+  actions,
+  mode,
+}: {
+  k: CalendarBlock;
+  actions: boolean;
+  mode: CalendarMode;
+}) {
   return (
     <li
       className="flex flex-col gap-1 rounded bg-black/60 p-2 text-sm text-cream/80"
@@ -78,7 +133,13 @@ function BlockItem({ k, actions }: { k: CalendarBlock; actions: boolean }) {
         {fill(c.blocked, { from: hhmm(k.starts_at), to: hhmm(k.ends_at) })} · {c.reasons[k.reason]}
       </span>
       {k.note && <span className="text-xs">{k.note}</span>}
-      {actions && <ActionButton label={c.removeBlock} action={removeBlock.bind(null, k.id)} />}
+      {actions && (
+        <ActionButton
+          label={c.removeBlock}
+          action={mode.removeBlock.bind(null, k.id)}
+          pin={mode.pin}
+        />
+      )}
     </li>
   );
 }
@@ -88,11 +149,13 @@ function Cell({
   resourceId,
   day,
   actions,
+  mode,
 }: {
   data: CalendarData;
   resourceId: string;
   day: string;
   actions: boolean;
+  mode: CalendarMode;
 }) {
   const blocks = cell(data.blocks, resourceId, day);
   const bookings = cell(data.bookings, resourceId, day);
@@ -100,17 +163,17 @@ function Cell({
     <td className="min-w-44 border border-gold/20 p-1 align-top">
       <ul className="flex flex-col gap-1">
         {blocks.map((k) => (
-          <BlockItem key={k.id} k={k} actions={actions} />
+          <BlockItem key={k.id} k={k} actions={actions} mode={mode} />
         ))}
         {bookings.map((b) => (
-          <BookingItem key={b.id} b={b} actions={actions} />
+          <BookingItem key={b.id} b={b} actions={actions} mode={mode} />
         ))}
       </ul>
     </td>
   );
 }
 
-function Grid({ data, view }: { data: CalendarData; view: View }) {
+function Grid({ data, view, mode }: { data: CalendarData; view: View; mode: CalendarMode }) {
   if (data.resources.length === 0) return <p>{c.nothing}</p>;
   return (
     <div className="overflow-x-auto">
@@ -131,13 +194,20 @@ function Grid({ data, view }: { data: CalendarData; view: View }) {
             <tr key={day}>
               {view === 'week' && (
                 <th scope="row" className="border border-gold/20 p-1 align-top text-sm">
-                  <Link href={href('day', day)} className="underline">
+                  <Link href={href(mode, 'day', day)} className="underline">
                     {shortDay(day)}
                   </Link>
                 </th>
               )}
               {data.resources.map((r) => (
-                <Cell key={r.id} data={data} resourceId={r.id} day={day} actions={view === 'day'} />
+                <Cell
+                  key={r.id}
+                  data={data}
+                  resourceId={r.id}
+                  day={day}
+                  actions={view === 'day'}
+                  mode={mode}
+                />
               ))}
             </tr>
           ))}
@@ -151,9 +221,17 @@ function Grid({ data, view }: { data: CalendarData; view: View }) {
  * Staff calendar: resources as columns, bookings and blocks per club day, live.
  * The day view has the actions; the week view gives the overview.
  */
-export async function CalendarView({ view, day }: { view: View; day: string }) {
+export async function CalendarView({
+  view,
+  day,
+  mode = STAFF_CALENDAR,
+}: {
+  view: View;
+  day: string;
+  mode?: CalendarMode;
+}) {
   const from = view === 'week' ? mondayOf(day) : day;
-  const data = await loadCalendar(from, view === 'week' ? 7 : 1);
+  const data = await mode.load(from, view === 'week' ? 7 : 1);
   const step = view === 'week' ? 7 : 1;
   const { url, key } = supabaseEnv();
   const options = data.resources.filter((r) => r.active).map((r) => ({ id: r.id, name: r.name }));
@@ -161,20 +239,20 @@ export async function CalendarView({ view, day }: { view: View; day: string }) {
   return (
     <div className="flex flex-col gap-4">
       <nav aria-label={c.title} className="flex flex-wrap items-center gap-2">
-        <Link href={href('day', day)} className={view === 'day' ? current : link}>
+        <Link href={href(mode, 'day', day)} className={view === 'day' ? current : link}>
           {c.day}
         </Link>
-        <Link href={href('week', day)} className={view === 'week' ? current : link}>
+        <Link href={href(mode, 'week', day)} className={view === 'week' ? current : link}>
           {c.week}
         </Link>
         <span className="mx-2 text-cream/40">|</span>
-        <Link href={href(view, addDays(day, -step))} className={link}>
+        <Link href={href(mode, view, addDays(day, -step))} className={link}>
           ← {c.previous}
         </Link>
-        <Link href={href(view, zurichToday())} className={link}>
+        <Link href={href(mode, view, zurichToday())} className={link}>
           {c.today}
         </Link>
-        <Link href={href(view, addDays(day, step))} className={link}>
+        <Link href={href(mode, view, addDays(day, step))} className={link}>
           {c.next} →
         </Link>
         <span className="ml-auto">
@@ -184,16 +262,16 @@ export async function CalendarView({ view, day }: { view: View; day: string }) {
       <h2 className="text-lg">
         {view === 'week' ? `${shortDay(from)} – ${shortDay(addDays(from, 6))}` : longDay(day)}
       </h2>
-      <Grid data={data} view={view} />
+      <Grid data={data} view={view} mode={mode} />
       {view === 'day' && options.length > 0 && (
         <>
           <section className="flex flex-col gap-2 rounded-md border border-gold/30 p-3">
             <h2 className="font-semibold">{c.newBooking}</h2>
-            <StaffBookingForm action={staffBook} day={day} resources={options} />
+            <StaffBookingForm action={mode.book} day={day} resources={options} pin={mode.pin} />
           </section>
           <section className="flex flex-col gap-2 rounded-md border border-gold/30 p-3">
             <h2 className="font-semibold">{c.newBlock}</h2>
-            <BlockForm action={blockResources} day={day} resources={options} />
+            <BlockForm action={mode.block} day={day} resources={options} pin={mode.pin} />
           </section>
         </>
       )}

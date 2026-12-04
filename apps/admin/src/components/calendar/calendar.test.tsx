@@ -168,6 +168,63 @@ describe('calendar forms', () => {
     expect(again.get('from')).toBe('18:00');
   });
 
+  it('ActionButton on a tablet asks for the PIN before running', async () => {
+    const run = action({ error: bo.device.pinWrong });
+    render(<ActionButton action={run} label={c.markArrived} pin />);
+    fireEvent.click(screen.getByRole('button', { name: c.markArrived }));
+    const confirm = screen.getByRole('form', { name: c.markArrived });
+    expect(run).not.toHaveBeenCalled();
+    fireEvent.click(within(confirm).getByRole('button', { name: bo.device.cancel }));
+    expect(screen.queryByRole('form', { name: c.markArrived })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: c.markArrived }));
+    fireEvent.change(screen.getByLabelText(bo.device.confirmPin), { target: { value: '000001' } });
+    fireEvent.click(screen.getByRole('button', { name: bo.device.confirm }));
+    expect(await screen.findByRole('alert')).toHaveProperty('textContent', bo.device.pinWrong);
+    expect(run.mock.calls[0]![1].get('pin')).toBe('000001');
+  });
+
+  it('StaffBookingForm on a tablet sends the PIN and keeps the fields after a refusal', async () => {
+    const run = action({ error: bo.device.pinWrong }, { ok: c.done.booked });
+    render(<StaffBookingForm action={run} day="2026-12-10" resources={[R1, R2]} pin />);
+    const form = () => screen.getByRole('form', { name: c.newBooking });
+    fireEvent.change(within(form()).getByLabelText(c.resource), { target: { value: 'r2' } });
+    fireEvent.change(within(form()).getByLabelText(c.start), { target: { value: '19:00' } });
+    fireEvent.change(within(form()).getByLabelText(c.guestName), { target: { value: 'Caller' } });
+    fireEvent.change(within(form()).getByLabelText(bo.device.confirmPin), {
+      target: { value: '000001' },
+    });
+    fireEvent.click(within(form()).getByRole('button', { name: c.book }));
+    expect(await screen.findByRole('alert')).toHaveProperty('textContent', bo.device.pinWrong);
+    expect(run.mock.calls[0]![1].get('pin')).toBe('000001');
+    // Everything but the PIN is still there, the lane too.
+    expect((within(form()).getByLabelText(c.resource) as HTMLSelectElement).value).toBe('r2');
+    expect((within(form()).getByLabelText(c.start) as HTMLInputElement).value).toBe('19:00');
+    expect((within(form()).getByLabelText(c.guestName) as HTMLInputElement).value).toBe('Caller');
+    expect((within(form()).getByLabelText(bo.device.confirmPin) as HTMLInputElement).value).toBe(
+      '',
+    );
+  });
+
+  it('BlockForm on a tablet asks for the PIN, also to confirm over bookings', async () => {
+    const values = {
+      day: '2026-12-12',
+      resources: ['r1'],
+      from: '18:00',
+      to: '19:00',
+      reason: 'other',
+      note: '',
+    };
+    const run = action({ overlaps: [], values });
+    render(<BlockForm action={run} day="2026-12-12" resources={[R1]} pin />);
+    expect(screen.getByLabelText(bo.device.confirmPin)).toBeDefined();
+    fireEvent.change(screen.getByLabelText(c.from), { target: { value: '18:00' } });
+    fireEvent.change(screen.getByLabelText(c.to), { target: { value: '19:00' } });
+    fireEvent.change(screen.getByLabelText(bo.device.confirmPin), { target: { value: '482915' } });
+    fireEvent.click(screen.getByRole('button', { name: c.blockSubmit }));
+    expect(await screen.findByRole('button', { name: c.confirmBlock })).toBeDefined();
+    expect(screen.getByLabelText(bo.device.confirmPin)).toBeDefined();
+  });
+
   it('BlockForm lets staff keep the bookings and start again', async () => {
     const run = action({
       overlaps: [],

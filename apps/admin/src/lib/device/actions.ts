@@ -15,6 +15,7 @@ import { DEVICE_COOKIE, DEVICE_SECRET, deviceCookieOptions } from './cookie';
 import { deviceRpc } from './rpc';
 import { deviceSecret, unlockedCaller } from './session';
 import { UNLOCK_COOKIE, unlockCookieOptions, unlockValue } from './unlock';
+import { type Caller, clearUnlock, extendUnlock, UNLOCK_ERRORS } from './window';
 
 export type PairState = { error: string } | { paired: true };
 export type UnlockState = { error: string } | { unlocked: true } | undefined;
@@ -34,15 +35,6 @@ export async function pairDevice(code: string): Promise<PairState> {
   (await cookies()).set(DEVICE_COOKIE, data.secret, deviceCookieOptions());
   return { paired: true };
 }
-
-const UNLOCK_ERRORS: Record<string, string> = {
-  wrong: bo.device.pinWrong,
-  locked: bo.device.pinLocked,
-  no_pin: bo.device.pinNone,
-  device_suspended: bo.device.suspended,
-  device_revoked: bo.device.revoked,
-  device_unknown: bo.device.notEnrolled,
-};
 
 /** Checks a staff member's PIN on this tablet, then opens the 60-second unlock window. */
 export async function unlockDevice(_prev: UnlockState, form: FormData): Promise<UnlockState> {
@@ -67,30 +59,20 @@ export async function unlockDevice(_prev: UnlockState, form: FormData): Promise<
 
 /** Locks the tablet: the next action needs a PIN again. */
 export async function lockDevice(): Promise<void> {
-  (await cookies()).set(UNLOCK_COOKIE, '', { ...unlockCookieOptions(), maxAge: 0 });
+  await clearUnlock();
 }
 
 /** Keeps the unlock window open while someone uses the tablet. */
 export async function keepUnlocked(): Promise<{ unlocked: boolean }> {
   const caller = await unlockedCaller();
   if (!caller) return { unlocked: false };
-  await extend(caller);
+  await extendUnlock(caller);
   return { unlocked: true };
 }
 
-type Caller = { secret: string; staff: string };
 type CardAnswer = ({ ok?: boolean; error?: string } & Partial<PlayerCard>) | null;
 
 const LOCKED_OUT: CardResult = { ok: false, error: bo.device.lockedOut, rescan: true };
-
-/** Keeps the unlock window open after each successful step. */
-async function extend(caller: Caller) {
-  (await cookies()).set(
-    UNLOCK_COOKIE,
-    unlockValue(caller.secret, caller.staff),
-    unlockCookieOptions(),
-  );
-}
 
 /** Loads the card as the member who unlocked the tablet. */
 async function loadDeviceCard(caller: Caller, token: string, notice?: string): Promise<CardResult> {
@@ -107,7 +89,7 @@ async function loadDeviceCard(caller: Caller, token: string, notice?: string): P
     }
     return cardError(data.error, data);
   }
-  await extend(caller);
+  await extendUnlock(caller);
   const { ok: _ok, ...card } = data;
   return { ok: true, card: card as PlayerCard, ...(notice ? { notice } : {}) };
 }
