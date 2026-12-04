@@ -54,7 +54,8 @@ test('staff book for a caller and block a lane over a booking, which is cancelle
   await expect(page.getByRole('heading', { name: c.title, level: 1 })).toBeVisible();
   await page.goto(`/calendar?view=day&day=${day}`);
   await expect(page.getByRole('columnheader', { name: `E2E-A-${tag}` })).toBeVisible();
-  await expect(page.getByText(c.live)).toBeVisible();
+  // The Realtime channel can take a few seconds to join when the machine is busy.
+  await expect(page.getByText(c.live)).toBeVisible({ timeout: 15_000 });
 
   // A phone booking under a guest name, on lane B.
   const book = page.getByRole('form', { name: c.newBooking });

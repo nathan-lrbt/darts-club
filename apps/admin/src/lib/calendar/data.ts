@@ -56,7 +56,7 @@ type Profile = {
   nickname: string | null;
   phone: string | null;
 };
-type BookingRow = {
+export type BookingRow = {
   id: string;
   resource_id: string;
   period: string;
@@ -84,6 +84,45 @@ export function toBooking(row: BookingRow, graceMinutes: number, now: number): C
     phone: p ? p.phone : row.guest_phone,
     noShowCandidate:
       row.status === 'confirmed' && now >= Date.parse(starts_at) + graceMinutes * 60_000,
+  };
+}
+
+/** What the database returns for a calendar range, before shaping. */
+export interface CalendarRows {
+  resources: CalendarResource[];
+  bookings: BookingRow[];
+  blocks: {
+    id: string;
+    resource_id: string;
+    period: string;
+    reason: CalendarBlock['reason'];
+    note: string | null;
+  }[];
+  graceMinutes: number;
+}
+
+/** Shapes the rows of `count` club days from `from` for the calendar view. */
+export function shapeCalendar(from: string, count: number, rows: CalendarRows): CalendarData {
+  const now = Date.now();
+  const booked = rows.bookings
+    .map((b) => toBooking(b, rows.graceMinutes, now))
+    .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+  const blocked = rows.blocks
+    .map((b) => ({
+      id: b.id,
+      resource_id: b.resource_id,
+      reason: b.reason,
+      note: b.note,
+      ...rangeBounds(b.period),
+    }))
+    .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+  // Inactive resources only appear when something is planned on them.
+  const used = new Set([...booked, ...blocked].map((x) => x.resource_id));
+  return {
+    days: Array.from({ length: count }, (_, i) => addDays(from, i)),
+    resources: rows.resources.filter((r) => r.active || used.has(r.id)),
+    bookings: booked,
+    blocks: blocked,
   };
 }
 
@@ -119,37 +158,12 @@ export async function loadCalendar(from: string, count: number): Promise<Calenda
       .maybeSingle(),
   ]);
   if (resources.error || bookings.error || blocks.error) throw new Error('calendar_load_failed');
-  const graceMinutes = Number(grace.data?.value ?? 15);
-  const now = Date.now();
-  const all = (resources.data ?? []) as CalendarResource[];
-  const booked = ((bookings.data ?? []) as unknown as BookingRow[])
-    .map((b) => toBooking(b, graceMinutes, now))
-    .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
-  const blocked = (
-    (blocks.data ?? []) as {
-      id: string;
-      resource_id: string;
-      period: string;
-      reason: CalendarBlock['reason'];
-      note: string | null;
-    }[]
-  )
-    .map((b) => ({
-      id: b.id,
-      resource_id: b.resource_id,
-      reason: b.reason,
-      note: b.note,
-      ...rangeBounds(b.period),
-    }))
-    .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
-  // Inactive resources only appear when something is planned on them.
-  const used = new Set([...booked, ...blocked].map((x) => x.resource_id));
-  return {
-    days: Array.from({ length: count }, (_, i) => addDays(from, i)),
-    resources: all.filter((r) => r.active || used.has(r.id)),
-    bookings: booked,
-    blocks: blocked,
-  };
+  return shapeCalendar(from, count, {
+    resources: (resources.data ?? []) as CalendarResource[],
+    bookings: (bookings.data ?? []) as unknown as BookingRow[],
+    blocks: (blocks.data ?? []) as CalendarRows['blocks'],
+    graceMinutes: Number(grace.data?.value ?? 15),
+  });
 }
 
 /** The items of one resource on one club day. */

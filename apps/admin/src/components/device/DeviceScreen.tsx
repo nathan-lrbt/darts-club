@@ -51,6 +51,12 @@ export function DeviceScreen({ session }: { session: DeviceSession }) {
           >
             {bo.device.scan}
           </Link>
+          <Link
+            href="/device/calendar"
+            className="rounded-lg border border-gold px-4 py-4 text-center text-lg font-semibold text-gold"
+          >
+            {bo.calendar.title}
+          </Link>
         </section>
       </IdleLock>
     );

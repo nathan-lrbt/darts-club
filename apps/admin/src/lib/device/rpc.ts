@@ -13,6 +13,8 @@ const ALLOWED = {
   device_unlock: 'p_secret',
   device_player_card: 'p_secret',
   device_card_action: 'p_secret',
+  device_calendar: 'p_secret',
+  device_calendar_action: 'p_secret',
 } as const;
 export type DeviceFunction = keyof typeof ALLOWED;
 

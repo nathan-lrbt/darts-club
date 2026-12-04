@@ -171,9 +171,12 @@ Staff unlock it with their personal PIN.
 5. **Scanner un joueur** opens the camera; scanning a player's code shows their card. Each
    action (check-in, redeem a voucher, validate an objective, add to a counter) asks for
    your PIN again. The audit log credits the view and each action to you and the tablet.
-6. After 60 seconds without a touch, the card disappears and the tablet locks again.
+6. **Calendrier** shows the staff calendar (day and week, updated live). Booking, marking
+   an arrival or a no-show, cancelling and blocking lanes each ask for your PIN, and are
+   credited to you and the tablet. After a wrong PIN, the booking form keeps what you typed.
+7. After 60 seconds without a touch, the screen hides its data and the tablet locks again.
    **Verrouiller** locks it at once.
-7. The tablet never reaches the back-office pages: opening `/settings` on it shows the
+8. The tablet never reaches the back-office pages: opening `/settings` on it shows the
    sign-in page. **Révoquer** stops it at once; after 20 wrong PINs within an hour, a
    tablet is suspended and **Réactiver** lifts the suspension.
 
@@ -184,7 +187,6 @@ a real tablet needs staging; locally, try it in a laptop browser.
 
 | Feature                                                      | Task |
 | ------------------------------------------------------------ | ---- |
-| The calendar on a staff tablet                               | 4.10 |
 | Booking emails and reminders (bookings show only in the app) | 13.x |
 | Automatic no-shows at closing and the booking restriction    | 10.2 |
 
