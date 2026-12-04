@@ -149,11 +149,11 @@ starts every 30 minutes that end before closing, from 1 hour ahead to 30 days ah
 
 ## 8. Not in the demo yet
 
-| Feature                                                                 | Task     |
-| ----------------------------------------------------------------------- | -------- |
-| Staff PINs and shared staff devices (scan and calendar on a bar tablet) | 4.8–4.10 |
-| Booking emails and reminders (bookings show only in the app)            | 13.x     |
-| Automatic no-shows at closing and the booking restriction               | 10.2     |
+| Feature                                                                   | Task     |
+| ------------------------------------------------------------------------- | -------- |
+| Shared staff devices (PIN lock screen, scan and calendar on a bar tablet) | 4.9–4.10 |
+| Booking emails and reminders (bookings show only in the app)              | 13.x     |
+| Automatic no-shows at closing and the booking restriction                 | 10.2     |
 
 ## 9. Full test run (what CI runs)
 
