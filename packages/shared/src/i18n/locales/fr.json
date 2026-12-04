@@ -273,7 +273,23 @@
       "remove": "Retirer",
       "lastFactor": "Votre seule application ne peut pas être retirée.",
       "added": "Application de secours ajoutée.",
-      "removed": "Application retirée."
+      "removed": "Application retirée.",
+      "pinTitle": "Code PIN (tablettes du bar)",
+      "pinIntro": "Votre code à 6 chiffres sert à vous identifier sur les tablettes partagées du bar. Évitez les codes évidents (123456, 000000, votre date de naissance).",
+      "pinSet": "Code défini le {{date}}.",
+      "pinNone": "Aucun code défini.",
+      "pinLocked": "Code bloqué jusqu'à {{time}} après trop d'essais. Un nouveau code le débloque.",
+      "pinNew": "Nouveau code PIN",
+      "pinConfirm": "Confirmer le code",
+      "pinSave": "Enregistrer le code",
+      "pinSaved": "Code PIN enregistré.",
+      "pinNeedReauth": "Pour définir votre code PIN, confirmez d'abord votre identité.",
+      "pinErrors": {
+        "format": "Le code doit compter exactement 6 chiffres.",
+        "mismatch": "Les deux codes ne correspondent pas.",
+        "trivial_pin": "Ce code est trop facile à deviner. Choisissez-en un autre.",
+        "generic": "Le code n'a pas pu être enregistré. Réessayez."
+      }
     },
     "scan": {
       "intro": "Scannez le code QR personnel du joueur (« Mon code QR » dans l'app).",

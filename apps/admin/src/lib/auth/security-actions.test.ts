@@ -21,8 +21,9 @@ vi.mock('@/lib/supabase/server', () => ({
   createSupabaseServerClient: async () => state.supabase,
 }));
 vi.mock('./access', () => ({ requireStaff: () => state.requireStaff() }));
+vi.mock('next/cache', () => ({ refresh: vi.fn() }));
 
-const { reauthenticate, beginBackupEnrollment, verifyBackupCode, removeFactor } =
+const { reauthenticate, beginBackupEnrollment, verifyBackupCode, removeFactor, setPin } =
   await import('./security-actions');
 const { isRecentlyAuthenticated } = await import('./code-check');
 
@@ -180,5 +181,45 @@ describe('removeFactor', () => {
     expect(await redirectOf(removeFactor(form({ factorId: C })))).toBe('/security?done=last');
     expect(await redirectOf(removeFactor(form({ factorId: G })))).toBe('/security?done=removed');
     expect(sb.auth.mfa.unenroll).toHaveBeenCalledWith({ factorId: G });
+  });
+});
+
+describe('setPin', () => {
+  const s = bo.security;
+  const pinForm = (pin: string, confirm = pin) => form({ pin, confirm });
+  let answer: { data: unknown; error: unknown };
+  beforeEach(() => {
+    answer = { data: { ok: true }, error: null };
+    const base = sb.rpc.getMockImplementation()!;
+    sb.rpc.mockImplementation(async (name: string) =>
+      name === 'set_my_pin' ? (answer as never) : base(name),
+    );
+  });
+
+  it('saves a PIN typed twice', async () => {
+    expect(await setPin(undefined, pinForm('482915'))).toEqual({ ok: s.pinSaved });
+    expect(sb.rpc).toHaveBeenCalledWith('set_my_pin', { p_pin: '482915' });
+  });
+  it('needs a recent re-authentication', async () => {
+    fresh = false;
+    expect(await setPin(undefined, pinForm('482915'))).toEqual({ error: s.pinNeedReauth });
+    expect(sb.rpc).not.toHaveBeenCalledWith('set_my_pin', expect.anything());
+  });
+  it('checks the format and the confirmation first', async () => {
+    expect(await setPin(undefined, pinForm('48291'))).toEqual({ error: s.pinErrors.format });
+    expect(await setPin(undefined, pinForm('482915', '482916'))).toEqual({
+      error: s.pinErrors.mismatch,
+    });
+    expect(sb.rpc).not.toHaveBeenCalledWith('set_my_pin', expect.anything());
+  });
+  it('explains refusals from the database', async () => {
+    answer = { data: { ok: false, error: 'trivial_pin' }, error: null };
+    expect(await setPin(undefined, pinForm('123456'))).toEqual({ error: s.pinErrors.trivial_pin });
+    answer = { data: { ok: false, error: 'invalid_pin' }, error: null };
+    expect(await setPin(undefined, pinForm('482915'))).toEqual({ error: s.pinErrors.format });
+    answer = { data: null, error: { message: 'reauth_required' } };
+    expect(await setPin(undefined, pinForm('482915'))).toEqual({ error: s.pinNeedReauth });
+    answer = { data: null, error: { message: 'boom' } };
+    expect(await setPin(undefined, pinForm('482915'))).toEqual({ error: s.pinErrors.generic });
   });
 });

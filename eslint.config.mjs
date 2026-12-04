@@ -15,6 +15,7 @@ export default tseslint.config(
       '**/next-env.d.ts',
       'supabase/functions/**', // Deno code, linted by `deno lint`
       'openspec/**',
+      '.claude/**', // local Claude Code settings and agent worktrees
     ],
   },
   js.configs.recommended,
