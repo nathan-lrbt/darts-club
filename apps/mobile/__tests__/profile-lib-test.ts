@@ -1,14 +1,28 @@
 import * as ImagePicker from 'expo-image-picker';
 import { ImageManipulator } from 'expo-image-manipulator';
-import { newAvatarPath, profileApi, profileErrorMessage } from '@/lib/profile';
+import {
+  base64ToBytes,
+  isJpeg,
+  newAvatarPath,
+  profileApi,
+  profileErrorMessage,
+} from '@/lib/profile';
 import { supabase } from '@/lib/supabase';
 
 jest.mock('expo-image-picker', () => ({ launchImageLibraryAsync: jest.fn() }));
+// The start of a real JPEG (FF D8 FF E0 ...); jest.mock factories may only use `mock*` names.
+const jpegBase64 = { value: '/9j/4AAQSkZJRg==' as string | undefined };
+const mockJpeg = jpegBase64;
 jest.mock('expo-image-manipulator', () => {
   const context = {
     resize: jest.fn(),
     renderAsync: jest.fn(async () => ({
-      saveAsync: jest.fn(async () => ({ uri: 'file:///small.jpg', width: 512, height: 512 })),
+      saveAsync: jest.fn(async () => ({
+        uri: 'file:///small.jpg',
+        width: 512,
+        height: 512,
+        base64: mockJpeg.value,
+      })),
     })),
   };
   return {
@@ -43,7 +57,6 @@ jest.mock('@/lib/supabase', () => ({
 
 const picker = ImagePicker.launchImageLibraryAsync as jest.Mock;
 const manipulate = ImageManipulator.manipulate as jest.Mock;
-const fetchMock = jest.fn(async () => ({ arrayBuffer: async () => new ArrayBuffer(8) }));
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -52,7 +65,7 @@ beforeEach(() => {
   query.result = { data: { id: 'user-1' }, error: null };
   bucket.upload.mockResolvedValue({ error: null });
   bucket.remove.mockResolvedValue({ error: null });
-  global.fetch = fetchMock as unknown as typeof fetch;
+  mockJpeg.value = '/9j/4AAQSkZJRg==';
 });
 
 describe('profileApi', () => {
@@ -145,14 +158,30 @@ describe('profileApi', () => {
   it('uploads a resized copy as a new file, then removes the previous one', async () => {
     const path = await profileApi.uploadAvatar('user-1', 'file:///p.jpg', 'user-1/old.jpg');
     expect(manipulate).toHaveBeenCalledWith('file:///p.jpg');
-    expect(fetchMock).toHaveBeenCalledWith('file:///small.jpg');
+    const saved = (await (ImageManipulator as unknown as { __context: { renderAsync: jest.Mock } })
+      .__context.renderAsync.mock.results[0]!.value) as { saveAsync: jest.Mock };
+    expect(saved.saveAsync).toHaveBeenCalledWith(expect.objectContaining({ base64: true }));
     expect(path).toMatch(/^user-1\/[a-z0-9]+\.jpg$/);
     expect(bucket.upload).toHaveBeenCalledWith(path, expect.any(ArrayBuffer), {
       contentType: 'image/jpeg',
       upsert: false,
     });
+    const sent = new Uint8Array(bucket.upload.mock.calls[0][1] as ArrayBuffer);
+    expect(Array.from(sent.slice(0, 4))).toEqual([0xff, 0xd8, 0xff, 0xe0]);
     expect(query.update).toHaveBeenCalledWith({ avatar_path: path });
     expect(bucket.remove).toHaveBeenCalledWith(['user-1/old.jpg']);
+  });
+
+  it('never uploads something that is not a JPEG', async () => {
+    mockJpeg.value = undefined;
+    await expect(profileApi.uploadAvatar('user-1', 'file:///p.jpg', null)).rejects.toThrow(
+      'not_a_jpeg',
+    );
+    mockJpeg.value = 'RmlsZSBub3QgZm91bmQ='; // "File not found"
+    await expect(profileApi.uploadAvatar('user-1', 'file:///p.jpg', null)).rejects.toThrow(
+      'not_a_jpeg',
+    );
+    expect(bucket.upload).not.toHaveBeenCalled();
   });
 
   it('stops when the upload is refused', async () => {
@@ -211,5 +240,26 @@ describe('profileErrorMessage', () => {
     [null, 'profile.errors.saveFailed'],
   ])('%j -> %s', (error, key) => {
     expect(profileErrorMessage(error)).toEqual({ key });
+  });
+});
+
+describe('base64ToBytes', () => {
+  it('decodes standard base64, with or without padding', () => {
+    expect(Array.from(base64ToBytes(''))).toEqual([]);
+    expect(Array.from(base64ToBytes('TQ=='))).toEqual([77]);
+    expect(Array.from(base64ToBytes('TWE='))).toEqual([77, 97]);
+    expect(Array.from(base64ToBytes('TWFu'))).toEqual([77, 97, 110]);
+    expect(Array.from(base64ToBytes('/+8\nAA'))).toEqual([0xff, 0xef, 0x00]);
+  });
+  it('matches Node for random bytes', () => {
+    const data = Uint8Array.from({ length: 1000 }, (_, i) => (i * 7919) % 256);
+    expect(Array.from(base64ToBytes(Buffer.from(data).toString('base64')))).toEqual(
+      Array.from(data),
+    );
+  });
+  it('recognizes a JPEG', () => {
+    expect(isJpeg(base64ToBytes('/9j/4AAQ'))).toBe(true);
+    expect(isJpeg(base64ToBytes('RmlsZSBub3QgZm91bmQ='))).toBe(false);
+    expect(isJpeg(new Uint8Array([0xff, 0xd8]))).toBe(false);
   });
 });
