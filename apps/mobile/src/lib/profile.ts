@@ -45,6 +45,30 @@ const fromRow = (row: ProfileRow): Profile => ({
   birthdate: row.birthdate,
 });
 
+const BASE64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+
+/** Decodes standard base64 (padding and whitespace ignored) into bytes. */
+export function base64ToBytes(text: string): Uint8Array {
+  const clean = text.replace(/[^A-Za-z0-9+/]/g, '');
+  const bytes = new Uint8Array(Math.floor((clean.length * 3) / 4));
+  let bits = 0;
+  let value = 0;
+  let at = 0;
+  for (const char of clean) {
+    value = (value << 6) | BASE64.indexOf(char);
+    bits += 6;
+    if (bits >= 8) {
+      bits -= 8;
+      bytes[at++] = (value >> bits) & 0xff;
+    }
+  }
+  return bytes;
+}
+
+/** A JPEG starts with FF D8 FF. */
+export const isJpeg = (bytes: Uint8Array): boolean =>
+  bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+
 /** "<player id>/<random>.jpg": a new name for each picture, in the player's own folder. */
 export const newAvatarPath = (userId: string): string =>
   `${userId}/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}.jpg`;
@@ -112,13 +136,17 @@ export const profileApi = {
   async uploadAvatar(userId: string, localUri: string, previous: string | null): Promise<string> {
     const context = ImageManipulator.manipulate(localUri);
     context.resize({ width: AVATAR_SIZE });
+    // The bytes come back as base64: React Native's fetch cannot read local file:// URIs.
     const image = await (
       await context.renderAsync()
     ).saveAsync({
       format: SaveFormat.JPEG,
       compress: 0.8,
+      base64: true,
     });
-    const body = await (await fetch(image.uri)).arrayBuffer();
+    const bytes = base64ToBytes(image.base64 ?? '');
+    if (!isJpeg(bytes)) throw new Error('not_a_jpeg');
+    const body = bytes.buffer as ArrayBuffer;
     const path = newAvatarPath(userId);
     const uploaded = await supabase.storage
       .from(AVATAR_BUCKET)
