@@ -3,8 +3,11 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { CHALLENGE_COOKIE, IDLE_COOKIE, IDLE_LIMIT_MS, isIdle } from '@/lib/auth/rules';
 import { createNonce, headerSettings, securityHeaders } from '@/lib/security-headers';
 
-/** Pages without a staff session: the bar display (device key) and the health check. */
-const PUBLIC_PREFIXES = ['/display', '/api/health'];
+/**
+ * Pages without a staff session: the bar display (device key), staff tablets (device
+ * cookie and PIN, checked by their own server code and the database) and the health check.
+ */
+const PUBLIC_PREFIXES = ['/display', '/device', '/api/health'];
 const isPublic = (pathname: string) =>
   PUBLIC_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 

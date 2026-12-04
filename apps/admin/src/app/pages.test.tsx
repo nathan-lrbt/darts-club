@@ -158,11 +158,11 @@ describe('account security page', () => {
 });
 
 describe('devices page', () => {
-  it('passes the outcome of the last change to the screen list', async () => {
+  it('passes the outcome of the last change to the tablet and screen lists', async () => {
     const el = (await DevicesContent({
       searchParams: Promise.resolve({ done: 'revoked' }),
-    })) as ReactElement<{ done?: string }>;
-    expect(el.props.done).toBe('revoked');
+    })) as ReactElement<{ children: ReactElement<{ done?: string }>[] }>;
+    expect(el.props.children.map((child) => child.props.done)).toEqual(['revoked', 'revoked']);
   });
 });
 

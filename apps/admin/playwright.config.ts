@@ -1,4 +1,4 @@
-import { execSync } from 'node:child_process';
+import { execFileSync, execSync } from 'node:child_process';
 import path from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 
@@ -28,8 +28,27 @@ function localSupabase(): Record<string, string> {
   return env;
 }
 
+/** The staff-device HMAC key, generated in the local database's Vault by its migration. */
+function localDeviceKey(): string {
+  if (process.env.STAFF_DEVICE_HMAC_KEY) return process.env.STAFF_DEVICE_HMAC_KEY;
+  return execFileSync(
+    'docker',
+    [
+      'exec',
+      'supabase_db_darts-club',
+      'psql',
+      '-U',
+      'postgres',
+      '-At',
+      '-c',
+      "select decrypted_secret from vault.decrypted_secrets where name = 'staff_device_hmac_key'",
+    ],
+    { encoding: 'utf8' },
+  ).trim();
+}
+
 const supabase = localSupabase();
-Object.assign(process.env, supabase);
+Object.assign(process.env, supabase, { STAFF_DEVICE_HMAC_KEY: localDeviceKey() });
 const PORT = 3100;
 
 export default defineConfig({
@@ -66,6 +85,7 @@ export default defineConfig({
     env: {
       SUPABASE_URL: supabase.API_URL ?? '',
       SUPABASE_PUBLISHABLE_KEY: supabase.PUBLISHABLE_KEY ?? '',
+      STAFF_DEVICE_HMAC_KEY: process.env.STAFF_DEVICE_HMAC_KEY ?? '',
     },
   },
 });
