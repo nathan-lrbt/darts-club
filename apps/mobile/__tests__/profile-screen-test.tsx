@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 import { ChangeEmailForm, type ChangeEmailDeps } from '@/components/ChangeEmail';
 import { LanguageScope, LanguageSwitch } from '@/components/LanguageSwitch';
 import { ProfileEditor, ProfileSummary } from '@/components/Profile';
+import type { SecondFactor } from '@/lib/auth';
 import { AuthFlowError } from '@/lib/authErrors';
 import { i18n } from '@/lib/i18n';
 import type { Profile, ProfileApi } from '@/lib/profile';
@@ -202,7 +203,7 @@ describe('ChangeEmailForm', () => {
       holdRedirects: jest.fn(() => release),
       refresh: jest.fn(async () => undefined),
       deps: {
-        start: jest.fn(async () => undefined),
+        start: jest.fn(async (): Promise<SecondFactor> => 'email'),
         resend: jest.fn(async () => undefined),
         finish: jest.fn(async () => undefined),
         change: jest.fn(async () => undefined),
@@ -233,10 +234,29 @@ describe('ChangeEmailForm', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Confirmer' }));
     expect(await screen.findByText(/ouvrez les liens de confirmation/)).toBeTruthy();
     expect(screen.getByText(/new@example.test/)).toBeTruthy();
-    expect(deps.finish).toHaveBeenCalledWith('user-1', '123456');
+    expect(deps.finish).toHaveBeenCalledWith('user-1', '123456', 'email');
     expect(deps.change).toHaveBeenCalledWith('new@example.test');
     expect(release).toHaveBeenCalledTimes(1);
     expect(refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it('uses the authenticator app instead of an email code when the account has one', async () => {
+    const { deps } = await setup({
+      start: jest.fn(async (): Promise<SecondFactor> => 'authenticator'),
+    });
+    await fillForm();
+    expect(
+      await screen.findByText(
+        "Saisissez le code à 6 chiffres affiché par votre application d'authentification.",
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByText(/Saisissez le code envoyé/)).toBeNull();
+    expect(screen.queryByRole('link', { name: /Renvoyer le code/ })).toBeNull();
+    await fireEvent.changeText(screen.getByLabelText('Code à 6 chiffres'), '654321');
+    await fireEvent.press(screen.getByRole('button', { name: 'Confirmer' }));
+    expect(await screen.findByText(/ouvrez les liens de confirmation/)).toBeTruthy();
+    expect(deps.finish).toHaveBeenCalledWith('user-1', '654321', 'authenticator');
+    expect(deps.resend).not.toHaveBeenCalled();
   });
 
   it('checks the form first and never re-authenticates for the same address', async () => {

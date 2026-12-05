@@ -10,6 +10,7 @@ import {
 } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { sessionStatus, signOut, trustThisDevice } from './auth';
+import { needsAuthenticator } from './authenticator';
 import { isRevokedSession } from './authErrors';
 import { setErrorTrackingUser } from './sentry';
 import { supabase } from './supabase';
@@ -18,10 +19,13 @@ import { supabase } from './supabase';
  * Which part of the app is reachable:
  * - signedOut:    sign-in, sign-up, password reset
  * - verifyDevice: signed in, but this device must enter the emailed code
+ * - verifyAuthenticator: signed in, the account's authenticator code is required
+ *                 (it replaces the emailed code, at every new sign-in)
  * - ready:        the app (the server also refuses unverified sessions)
  * - offline:      the status could not be checked; retry
  */
-export type AuthStatus = 'loading' | 'signedOut' | 'verifyDevice' | 'ready' | 'offline';
+export type AuthStatus =
+  'loading' | 'signedOut' | 'verifyDevice' | 'verifyAuthenticator' | 'ready' | 'offline';
 
 export interface AuthState {
   status: AuthStatus;
@@ -43,6 +47,7 @@ export interface SessionDeps {
   getSession(): Promise<Session | null>;
   onChange(listener: (event: string, session: Session | null) => void): () => void;
   sessionStatus(): Promise<{ verified: boolean }>;
+  needsAuthenticator(): Promise<boolean>;
   trustThisDevice(userId: string): Promise<boolean>;
   signOut(): Promise<void>;
 }
@@ -51,6 +56,7 @@ export const defaultSessionDeps: SessionDeps = {
   getSession: async () => (await supabase.auth.getSession()).data.session,
   onChange: (listener) => supabase.auth.onAuthStateChange(listener).data.subscription.unsubscribe,
   sessionStatus,
+  needsAuthenticator,
   trustThisDevice,
   signOut,
 };
@@ -83,10 +89,12 @@ export function AuthProvider({
       }
       const who = { userId: session.user.id, email: session.user.email ?? null };
       try {
-        const verified =
-          (await deps.sessionStatus()).verified || (await deps.trustThisDevice(who.userId));
-        if (verified) setErrorTrackingUser(who.userId);
-        apply({ status: verified ? 'ready' : 'verifyDevice', ...who });
+        let status: AuthStatus;
+        if ((await deps.sessionStatus()).verified) status = 'ready';
+        else if (await deps.needsAuthenticator()) status = 'verifyAuthenticator';
+        else status = (await deps.trustThisDevice(who.userId)) ? 'ready' : 'verifyDevice';
+        if (status === 'ready') setErrorTrackingUser(who.userId);
+        apply({ status, ...who });
       } catch (error) {
         if (!isRevokedSession(error)) {
           apply({ status: 'offline', ...who });

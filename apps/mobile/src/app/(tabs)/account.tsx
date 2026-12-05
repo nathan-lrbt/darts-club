@@ -47,6 +47,7 @@ export default function AccountScreen() {
       />
       <ProfileBadges api={rewardsApi} refreshKey={refreshKey} />
       <TextLink label={t('wallet.open')} onPress={() => router.push('/wallet')} />
+      <TextLink label={t('authenticator.open')} onPress={() => router.push('/authenticator')} />
       <LanguageSwitch userId={userId} />
       <FormMessage message={message} />
       <PrimaryButton label={t('auth.actions.signOut')} onPress={() => void signOut()} />
