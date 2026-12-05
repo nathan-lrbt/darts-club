@@ -13,7 +13,7 @@ its env file and the container logs. Either can be rebuilt from this repository 
 file in under an hour.
 
 `deploy/bootstrap.sh` hardens both. This page covers creating each server, running the
-script, checking the result, and the rebuild runbook. Deploying is in task 1b.5.
+script, checking the result, and the rebuild runbook. Deploying is in [deploy.md](deploy.md).
 
 ## 1. Staging: the homelab VM
 
