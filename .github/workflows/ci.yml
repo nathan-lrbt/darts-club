@@ -29,6 +29,8 @@ jobs:
       - run: pnpm lint
       - run: pnpm format:check
       - run: pnpm typecheck
+      # Server scripts (shellcheck ships with the Ubuntu runner image).
+      - run: shellcheck deploy/*.sh
       # Native module and SDK version consistency (e.g. React must match React Native).
       - run: pnpm --filter @dartclub/mobile run check:expo
 
