@@ -70,7 +70,7 @@ Once the tasks above are done:
   - snapshots (Proxmox for staging, the provider's for production); homelab router forwarding, VM isolation and dynamic DNS
 
   Run it on the staging VM and verify with an external port scan (only 80/443 open from the internet) and failed password and root SSH logins.
-- [ ] 1b.4 Point the staging subdomain to the homelab VM (and later the production one to the VPS) and configure the Caddy site addresses; verify that HTTPS works with valid Let's Encrypt certificates and an A or better on an SSL test
+- [x] 1b.4 Point the staging subdomain to the homelab VM (and later the production one to the VPS) and configure the Caddy site addresses; verify that HTTPS works with valid Let's Encrypt certificates and an A or better on an SSL test (staging, 2026-12-05: behind the homelab's Nginx Proxy Manager, which holds the certificate, A+; Caddy serves plain HTTP behind it. The production subdomain is checked with 16.4)
 - [ ] 1b.5 Write `deploy/deploy.sh` (pull the SHA tag, `compose up`, wait for health, roll back on failure), the staging pull timer (new `main` image every 5 minutes, failed versions not retried) and the GitHub Actions production deploy job (manual approval, forced-command SSH key, pinned host key); verify a staging deploy and an automatic rollback with a broken image
 
 ## 2. Localization and shared helpers
