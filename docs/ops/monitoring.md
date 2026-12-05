@@ -12,12 +12,12 @@ message, a host name or a timing.
 ## Deploying the `health` function (per Supabase project)
 
 ```bash
-pnpm exec supabase functions deploy health --project-ref <project ref>
+pnpm exec supabase functions deploy health --remote=<project ref> --yes
 ```
 
 `supabase/config.jsonc` turns off the JWT check for this function only (`verify_jwt: false`),
 so the monitor can call it without a key. Optionally set its version once per release:
-`pnpm exec supabase secrets set APP_VERSION=<sha> --project-ref <project ref>` (otherwise it
+`pnpm exec supabase secrets set APP_VERSION=<sha> --remote=<project ref> --yes` (otherwise it
 answers `"dev"`).
 
 Check: `curl -i https://<project>.supabase.co/functions/v1/health` answers 200 with exactly

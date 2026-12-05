@@ -26,9 +26,11 @@ cannot open a shell or change the scripts on the server.
 - **Server ready:** bootstrap and checks done ([vps.md](vps.md), sections 3 and 4).
 - **Env file filled in:** `/opt/dartclub/<env>/.env` ([vps.md](vps.md), section 5),
   including `SITE_ADDRESS`.
-- **DNS:** the environment's host name points to the server (task 1b.4). Caddy gets its
-  certificate from Let's Encrypt at the first start; it needs port 80 reachable from the
-  internet.
+- **DNS:** the environment's host name points to the server, or to the home address for
+  staging (task 1b.4).
+- **HTTPS:** on the VPS, Caddy gets its certificate from Let's Encrypt at the first start
+  (port 80 reachable from the internet). On the staging VM, NPM handles HTTPS and Caddy
+  serves plain HTTP behind it ([vps.md](vps.md), section 1.3).
 - **Image visibility:** the GHCR package `darts-club-admin` must be **public** (GitHub →
   your profile → Packages → `darts-club-admin` → Package settings → Change visibility), so
   servers pull it without credentials. The image holds no secrets.
