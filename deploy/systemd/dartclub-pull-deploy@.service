@@ -1,0 +1,16 @@
+# Pull deploy for one environment (staging): see deploy/pull-deploy.sh.
+# Enabled by install-files.sh through dartclub-pull-deploy@<env>.timer.
+[Unit]
+Description=Deploy the newest back-office image to %i
+Wants=network-online.target
+After=network-online.target docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/dartclub/bin/pull-deploy.sh %i
+# deploy.sh waits up to 3 minutes for health, twice when it rolls back.
+TimeoutStartSec=15min
+PrivateTmp=true
+ProtectHome=true
+NoNewPrivileges=true

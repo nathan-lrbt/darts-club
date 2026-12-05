@@ -1,0 +1,17 @@
+#!/bin/sh
+# Forced command for the production deploy key
+# (authorized_keys: restrict,command="/opt/dartclub/bin/deploy-ssh", set by bootstrap.sh).
+# The only accepted request is "deploy production <40-character git SHA>".
+set -euf
+
+# shellcheck disable=SC2086 # split on purpose; every word is checked below
+set -- ${SSH_ORIGINAL_COMMAND:-}
+if [ "$#" -ne 3 ] || [ "$1" != deploy ] || [ "$2" != production ]; then
+  echo "usage: deploy production <git-sha>" >&2
+  exit 2
+fi
+if ! printf '%s' "$3" | grep -Eq '^[0-9a-f]{40}$'; then
+  echo "the version must be a full 40-character git SHA" >&2
+  exit 2
+fi
+exec sudo -n /opt/dartclub/bin/deploy.sh "$2" "$3"
