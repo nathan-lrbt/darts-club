@@ -2,6 +2,7 @@ import { FunctionsHttpError } from '@supabase/supabase-js';
 import { Platform } from 'react-native';
 import { AuthFlowError } from './authErrors';
 import { verifiedAuthenticator, verifyWithAuthenticator } from './authenticator';
+import { captchaToken } from './captcha';
 import { i18n } from './i18n';
 import { LEGAL_VERSIONS } from './legal';
 import { secureStorage } from './secureStorage';
@@ -32,7 +33,11 @@ async function verifyDevice(
 }
 
 export async function signIn(email: string, password: string): Promise<void> {
-  const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+  const { error } = await supabase.auth.signInWithPassword({
+    email: email.trim(),
+    password,
+    options: { captchaToken: await captchaToken() },
+  });
   if (error) throw error;
 }
 
@@ -42,6 +47,7 @@ export async function signUp(values: SignUpValues): Promise<void> {
     email: values.email.trim(),
     password: values.password,
     options: {
+      captchaToken: await captchaToken(),
       data: {
         first_name: values.firstName.trim(),
         last_name: values.lastName.trim(),
@@ -66,12 +72,18 @@ export async function confirmSignUp(email: string, code: string): Promise<void> 
 }
 
 export async function resendSignUp(email: string): Promise<void> {
-  const { error } = await supabase.auth.resend({ type: 'signup', email: email.trim() });
+  const { error } = await supabase.auth.resend({
+    type: 'signup',
+    email: email.trim(),
+    options: { captchaToken: await captchaToken() },
+  });
   if (error) throw error;
 }
 
 export async function requestPasswordReset(email: string): Promise<void> {
-  const { error } = await supabase.auth.resetPasswordForEmail(email.trim());
+  const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+    captchaToken: await captchaToken(),
+  });
   if (error) throw error;
 }
 
@@ -113,7 +125,7 @@ export async function trustThisDevice(userId: string): Promise<boolean> {
 }
 
 export async function requestDeviceCode(): Promise<void> {
-  await verifyDevice({ action: 'request' });
+  await verifyDevice({ action: 'request', captchaToken: await captchaToken() });
 }
 
 export async function verifyDeviceCode(userId: string, code: string): Promise<void> {
@@ -135,7 +147,11 @@ export async function startReauthentication(
   password: string,
 ): Promise<SecondFactor> {
   const previous = (await supabase.auth.getClaims()).data?.claims?.session_id as string | undefined;
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { error } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+    options: { captchaToken: await captchaToken() },
+  });
   if (error) throw error;
   if (previous) await supabase.rpc('end_my_other_session', { p_session: previous });
   if (await verifiedAuthenticator()) return 'authenticator';
@@ -145,7 +161,7 @@ export async function startReauthentication(
 
 /** Emails a re-authentication code (again), even on an already verified session. */
 export async function requestReauthCode(): Promise<void> {
-  await verifyDevice({ action: 'reauth' });
+  await verifyDevice({ action: 'reauth', captchaToken: await captchaToken() });
 }
 
 /**

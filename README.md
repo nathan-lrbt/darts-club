@@ -71,23 +71,24 @@ admin, bar screen, staff tablet, rewards.
 
 Servers, DNS and HTTPS: [docs/ops/vps.md](docs/ops/vps.md). Deploys and rollback:
 [docs/ops/deploy.md](docs/ops/deploy.md). Health checks and alerts:
-[docs/ops/monitoring.md](docs/ops/monitoring.md).
+[docs/ops/monitoring.md](docs/ops/monitoring.md). Bot protection (Turnstile):
+[docs/ops/turnstile.md](docs/ops/turnstile.md).
 
 ## Configuration and secrets (names only)
 
 Real values never go into the repository. Local values live in `.env.local` files (ignored
 by git); each folder has a `.env.example`.
 
-| Where                                  | Name                                                                                                                         | Secret?                 |
-| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
-| `apps/admin/.env.local`, server `.env` | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `APP_ENV`, `SENTRY_DSN`                                                          | no                      |
-|                                        | `STAFF_DEVICE_HMAC_KEY` (copy of the database's Vault secret)                                                                | **yes**                 |
-| server `.env` only                     | `SITE_ADDRESS`, `PUBLIC_BASE_URL`                                                                                            | no                      |
-| `apps/mobile/.env.local`, EAS          | `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `EXPO_PUBLIC_SENTRY_DSN`, `EXPO_PUBLIC_KNOWN_LINK_HOSTS` | no (inlined in the app) |
-| Supabase Edge Function secrets         | `BREVO_API_KEY`, `TURNSTILE_SECRET_KEY`                                                                                      | **yes**                 |
-|                                        | `MAIL_FROM_EMAIL`, `MAIL_FROM_NAME`, `APP_VERSION`                                                                           | no                      |
-| GitHub Actions, variables              | `ADMIN_SENTRY_DSN`; environment `production`: `DEPLOY_HOST`, `DEPLOY_KNOWN_HOSTS`, `SITE_URL`                                | no                      |
-| GitHub Actions, secrets                | environment `production`: `DEPLOY_SSH_KEY`; `SENTRY_AUTH_TOKEN` for source maps (task 1.13)                                  | **yes**                 |
+| Where                                  | Name                                                                                                                                                                                           | Secret?                 |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| `apps/admin/.env.local`, server `.env` | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `APP_ENV`, `SENTRY_DSN`, `TURNSTILE_SITE_KEY`                                                                                                      | no                      |
+|                                        | `STAFF_DEVICE_HMAC_KEY` (copy of the database's Vault secret)                                                                                                                                  | **yes**                 |
+| server `.env` only                     | `SITE_ADDRESS`, `PUBLIC_BASE_URL`                                                                                                                                                              | no                      |
+| `apps/mobile/.env.local`, EAS          | `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `EXPO_PUBLIC_SENTRY_DSN`, `EXPO_PUBLIC_KNOWN_LINK_HOSTS`, `EXPO_PUBLIC_TURNSTILE_SITE_KEY`, `EXPO_PUBLIC_TURNSTILE_ORIGIN` | no (inlined in the app) |
+| Supabase Edge Function secrets         | `BREVO_API_KEY`, `TURNSTILE_SECRET_KEY`                                                                                                                                                        | **yes**                 |
+|                                        | `MAIL_FROM_EMAIL`, `MAIL_FROM_NAME`, `APP_VERSION`                                                                                                                                             | no                      |
+| GitHub Actions, variables              | `ADMIN_SENTRY_DSN`; environment `production`: `DEPLOY_HOST`, `DEPLOY_KNOWN_HOSTS`, `SITE_URL`                                                                                                  | no                      |
+| GitHub Actions, secrets                | environment `production`: `DEPLOY_SSH_KEY`; `SENTRY_AUTH_TOKEN` for source maps (task 1.13)                                                                                                    | **yes**                 |
 
 `EXPO_PUBLIC_*` and `NEXT_PUBLIC_*` values end up in what users download: only public values
 belong there. The service-role key is used only inside Supabase (Edge Functions read it from

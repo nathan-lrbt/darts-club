@@ -31,8 +31,13 @@ export async function reauthenticate(_prev: FormState, form: FormData): Promise<
 
   const supabase = await createSupabaseServerClient();
   const previous = (await supabase.auth.getClaims()).data?.claims?.session_id as string | undefined;
-  const signedIn = await supabase.auth.signInWithPassword({ email: access.email, password: pw });
+  const signedIn = await supabase.auth.signInWithPassword({
+    email: access.email,
+    password: pw,
+    options: { captchaToken: field(form, 'captchaToken') || undefined },
+  });
   if (signedIn.error) {
+    if (signedIn.error.code === 'captcha_failed') return { error: bo.signIn.captcha };
     return {
       error: signedIn.error.status === 429 ? bo.signIn.rateLimited : bo.reauth.invalidPassword,
     };

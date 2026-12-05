@@ -3,6 +3,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { colors, spacing } from '@dartclub/shared/theme';
+import { CaptchaHost } from '@/components/Captcha';
 import { PrimaryButton, TextLink } from '@/components/form';
 import { signOut } from '@/lib/auth';
 import { languageScreenLayout } from '@/components/LanguageSwitch';
@@ -75,6 +76,7 @@ function RootLayout() {
     <AuthProvider>
       <StatusBar style="light" />
       <RootNavigator />
+      <CaptchaHost />
     </AuthProvider>
   );
 }

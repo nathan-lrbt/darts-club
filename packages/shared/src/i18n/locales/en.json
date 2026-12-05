@@ -217,7 +217,8 @@
       "invalid": "Incorrect email address or password.",
       "rateLimited": "Too many attempts. Try again in a few minutes.",
       "idle": "Your session expired after 12 hours of inactivity. Sign in again.",
-      "error": "Could not sign in. Check your connection and try again."
+      "error": "Could not sign in. Check your connection and try again.",
+      "captcha": "The anti-bot check failed. Try again."
     },
     "mfa": {
       "enrollTitle": "Set up the authenticator app",

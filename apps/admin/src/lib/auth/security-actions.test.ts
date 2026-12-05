@@ -103,9 +103,28 @@ describe('reauthenticate', () => {
     });
     jar.jar.set(CHALLENGE_COOKIE, 'stale');
     expect(await redirectOf(submit({ password: 'pw' }))).toBe('/security');
-    expect(sb.auth.signInWithPassword).toHaveBeenCalledWith({ email: 's@x.test', password: 'pw' });
+    expect(sb.auth.signInWithPassword).toHaveBeenCalledWith({
+      email: 's@x.test',
+      password: 'pw',
+      options: { captchaToken: undefined },
+    });
     expect(sb.rpc).toHaveBeenCalledWith('end_my_other_session', { p_session: 'old-session' });
     expect(sb.auth.mfa.challenge).toHaveBeenCalledTimes(1);
+  });
+  it('passes the CAPTCHA token, and says when Auth refuses it', async () => {
+    sb.auth.signInWithPassword.mockResolvedValueOnce({
+      data: {},
+      error: { status: 400, code: 'captcha_failed' },
+    });
+    expect(await submit({ password: 'pw', captchaToken: 'tok' })).toEqual({
+      error: bo.signIn.captcha,
+    });
+    expect(sb.auth.signInWithPassword).toHaveBeenCalledWith({
+      email: 's@x.test',
+      password: 'pw',
+      options: { captchaToken: 'tok' },
+    });
+    expect(sb.auth.mfa.challenge).not.toHaveBeenCalled();
   });
   it('never redirects outside the back-office, and copes without a previous session', async () => {
     expect(await redirectOf(submit({ password: 'pw', next: 'https://evil.test' }))).toBe('/');
