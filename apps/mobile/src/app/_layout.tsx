@@ -52,6 +52,9 @@ export function RootNavigator() {
       <Stack.Protected guard={status === 'verifyDevice'}>
         <Stack.Screen name="verify-device" options={{ title: '' }} />
       </Stack.Protected>
+      <Stack.Protected guard={status === 'verifyAuthenticator'}>
+        <Stack.Screen name="verify-authenticator" options={{ title: '' }} />
+      </Stack.Protected>
       <Stack.Protected guard={status === 'ready'}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="my-qr" options={{ presentation: 'modal', title: t('myQr.title') }} />
@@ -61,6 +64,7 @@ export function RootNavigator() {
         <Stack.Screen name="my-bookings" options={{ title: t('booking.myBookings') }} />
         <Stack.Screen name="profile" options={{ title: '' }} />
         <Stack.Screen name="change-email" options={{ title: '' }} />
+        <Stack.Screen name="authenticator" options={{ title: '' }} />
       </Stack.Protected>
     </Stack>
   );

@@ -303,9 +303,15 @@ select is((select status::text from public.bookings where id = 'aaaaaaaa-0000-00
 select tests.login(:'pia');
 select throws_ok(format($$ select public.staff_player_bookings_today(%L) $$, :'lou'), '42501', 'not_authorized',
   'staff_player_bookings_today: players cannot read another player''s day');
+-- Lou's bookings start 20 minutes before and after now: close to the change of club day
+-- one of them belongs to the other day, so the expected list is read from the table.
+set local role postgres;
+select coalesce(jsonb_agg(status::text order by lower(period)), '[]')::text as lou_today
+from public.bookings
+where player_id = :'lou' and app.visit_day(lower(period)) = app.visit_day() \gset
 select tests.login(:'sam', 'aal2');
 select is((select jsonb_agg(e ->> 'status') from jsonb_array_elements(public.staff_player_bookings_today(:'lou')) e),
-  '["arrived", "arrived"]'::jsonb, 'staff see the player''s bookings of the club day for the card');
+  nullif(:'lou_today', '[]')::jsonb, 'staff see the player''s bookings of the club day for the card');
 set local role postgres;
 
 
