@@ -53,11 +53,14 @@ never update these files on their own.
 After `install-files.sh staging`, the timer runs at most 5 minutes later. To deploy at once
 or watch:
 
+Check now, see what it did, see the next run, and read the recorded versions (the folder is
+root-only, hence `sudo`):
+
 ```bash
-sudo systemctl start dartclub-pull-deploy@staging.service   # check now
-journalctl -u dartclub-pull-deploy@staging.service -f        # what it did
-systemctl list-timers 'dartclub-pull-deploy@*'               # next run
-cat /opt/dartclub/staging/{current,previous,failed} 2>/dev/null
+sudo systemctl start dartclub-pull-deploy@staging.service
+journalctl -u dartclub-pull-deploy@staging.service -n 30
+systemctl list-timers 'dartclub-pull-deploy@*'
+sudo sh -c 'cd /opt/dartclub/staging && head current previous failed 2>/dev/null'
 ```
 
 - `current`: the SHA running now; `previous`: the one before (the rollback target).
@@ -95,8 +98,10 @@ SHA.
 On the server, deploy any SHA that still exists in GHCR:
 
 ```bash
-sudo /opt/dartclub/bin/deploy.sh staging <sha>        # or production
+sudo /opt/dartclub/bin/deploy.sh staging <sha>
 ```
+
+(`production` on the VPS.)
 
 On staging, a newer `main` image will replace it at the next timer run: stop the timer
 first if the rollback must stay.
@@ -106,14 +111,24 @@ first if the rollback must stay.
 On staging, in a quiet moment, deploy an image that can never become healthy: a local copy
 of the running image whose healthcheck always fails, under a made-up SHA.
 
+The lines are short, carry no comments and use no here-document, so they survive copy and
+paste even when the terminal indents them. The back-office is down for about a minute.
+
 ```bash
-current=$(cat /opt/dartclub/staging/current)
+img=ghcr.io/nathan-lrbt/darts-club-admin
+current=$(sudo cat /opt/dartclub/staging/current)
+echo "running: $current"
 broken=ffffffffffffffffffffffffffffffffffffffff
-printf 'FROM ghcr.io/nathan-lrbt/darts-club-admin:%s\nHEALTHCHECK --interval=2s --retries=2 CMD ["false"]\n' "$current" |
-  sudo docker build -t "ghcr.io/nathan-lrbt/darts-club-admin:$broken" -
-sudo WAIT_TIMEOUT=30 /opt/dartclub/bin/deploy.sh staging "$broken"   # must end with "rolled back to <current>"
-cat /opt/dartclub/staging/current                                     # unchanged
-sudo docker image rm "ghcr.io/nathan-lrbt/darts-club-admin:$broken"
+echo "FROM $img:$current" > /tmp/broken.Dockerfile
+echo 'HEALTHCHECK --interval=2s --retries=2 CMD ["false"]' >> /tmp/broken.Dockerfile
+sudo docker build -q -t "$img:$broken" -f /tmp/broken.Dockerfile /tmp
+sudo WAIT_TIMEOUT=30 /opt/dartclub/bin/deploy.sh staging "$broken"
+sudo cat /opt/dartclub/staging/current
+sudo docker image rm "$img:$broken"
+rm /tmp/broken.Dockerfile
 ```
+
+Expected: `deploy.sh` ends with `error: deploy of ffff… failed; rolled back to <current>`, and
+the `sudo cat` after it prints the same SHA as `running:`.
 
 Record the result in the pull request or issue that tracks task 1b.5.
