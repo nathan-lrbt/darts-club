@@ -9,6 +9,8 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
  */
 const APP_IDENTIFIER = process.env.APP_IDENTIFIER ?? 'ch.dartclub1205.app';
 const APP_ENV = process.env.APP_ENV ?? 'development';
+/** Expo project of the EAS builds (docs/ops/mobile-builds.md); kept out of the repository. */
+const EAS_PROJECT_ID = process.env.EAS_PROJECT_ID;
 const CAMERA_PERMISSION = 'The camera scans the club check-in code, lane codes and player codes.';
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
@@ -63,5 +65,5 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ],
   ],
   experiments: { typedRoutes: true },
-  extra: { appEnv: APP_ENV },
+  extra: { appEnv: APP_ENV, ...(EAS_PROJECT_ID ? { eas: { projectId: EAS_PROJECT_ID } } : {}) },
 });
