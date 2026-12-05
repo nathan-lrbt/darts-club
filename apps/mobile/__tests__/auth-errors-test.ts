@@ -38,6 +38,18 @@ describe('authErrorMessage', () => {
     });
   });
 
+  it('says until when the authenticator is locked, in Zurich time and the app language', () => {
+    const locked = new AuthFlowError('locked', { lockedUntil: '2026-12-05T17:30:00Z' });
+    expect(authErrorMessage(locked)).toEqual({
+      key: 'authenticator.locked',
+      params: { time: '18:30' },
+    });
+    expect(authErrorMessage(new AuthFlowError('locked'))).toEqual({ key: 'auth.errors.generic' });
+    expect(authErrorMessage(new AuthFlowError('expired'))).toEqual({
+      key: 'auth.errors.codeExpired',
+    });
+  });
+
   it('is a named Error with its code', () => {
     const error = new AuthFlowError('rate_limited');
     expect([error.name, error.message, error.details]).toEqual([

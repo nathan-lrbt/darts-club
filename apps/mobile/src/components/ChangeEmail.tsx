@@ -5,15 +5,16 @@ import {
   requestEmailChange,
   requestReauthCode,
   startReauthentication,
+  type SecondFactor,
 } from '@/lib/auth';
 import { authErrorMessage, type ErrorMessage } from '@/lib/authErrors';
 import { t } from '@/lib/i18n';
 import { hasErrors, validateCode, validateEmailChange } from '@/lib/validation';
 
 export interface ChangeEmailDeps {
-  start(email: string, password: string): Promise<void>;
+  start(email: string, password: string): Promise<SecondFactor>;
   resend(): Promise<void>;
-  finish(userId: string, code: string): Promise<void>;
+  finish(userId: string, code: string, factor: SecondFactor): Promise<void>;
   change(email: string): Promise<void>;
 }
 
@@ -28,7 +29,8 @@ type Step = 'form' | 'code' | 'done';
 
 /**
  * Email change (user-accounts "Email change"): the player re-authenticates first
- * (password, then a fresh emailed code; design decision 17), then Supabase Auth sends
+ * (password, then a fresh emailed code or the authenticator app; design decision 17),
+ * then Supabase Auth sends
  * a confirmation link to both addresses. The old address stays in use until then.
  *
  * Signing in again replaces the session mid-flow, so the session redirects are held
@@ -56,6 +58,7 @@ export function ChangeEmailForm({
     null,
   );
   const [busy, setBusy] = useState(false);
+  const [factor, setFactor] = useState<SecondFactor>('email');
   const cooldown = useCooldown();
   const release = useRef<(() => void) | null>(null);
 
@@ -82,12 +85,15 @@ export function ChangeEmailForm({
     setBusy(true);
     const releaseHold = holdRedirects();
     try {
-      await deps.start(email, password);
+      const used = await deps.start(email, password);
       release.current = releaseHold;
-      cooldown.start();
+      setFactor(used);
       setPassword('');
       setStep('code');
-      setMessage({ text: { key: 'profile.hints.reauthCodeSent' }, tone: 'info' });
+      if (used === 'email') {
+        cooldown.start();
+        setMessage({ text: { key: 'profile.hints.reauthCodeSent' }, tone: 'info' });
+      }
     } catch (error) {
       // The session may already be the new one (e.g. the code could not be sent):
       // check whichever session is current.
@@ -116,7 +122,7 @@ export function ChangeEmailForm({
     if (invalid) return;
     setBusy(true);
     try {
-      await deps.finish(userId, code);
+      await deps.finish(userId, code, factor);
     } catch (error) {
       setMessage({ text: authErrorMessage(error), tone: 'error' });
       setBusy(false);
@@ -145,7 +151,14 @@ export function ChangeEmailForm({
   if (step === 'code') {
     return (
       <>
-        <FormMessage message={{ key: 'profile.hints.reauthCode', params: { email } }} tone="info" />
+        <FormMessage
+          message={
+            factor === 'authenticator'
+              ? { key: 'authenticator.reauthAuthenticator' }
+              : { key: 'profile.hints.reauthCode', params: { email } }
+          }
+          tone="info"
+        />
         <TextField
           label={t('auth.fields.code')}
           value={code}
@@ -162,15 +175,17 @@ export function ChangeEmailForm({
           onPress={() => void confirm()}
           busy={busy}
         />
-        <TextLink
-          label={
-            cooldown.left > 0
-              ? t('auth.actions.resendIn', { seconds: cooldown.left })
-              : t('auth.actions.resend')
-          }
-          onPress={() => void resend()}
-          disabled={cooldown.left > 0}
-        />
+        {factor === 'email' && (
+          <TextLink
+            label={
+              cooldown.left > 0
+                ? t('auth.actions.resendIn', { seconds: cooldown.left })
+                : t('auth.actions.resend')
+            }
+            onPress={() => void resend()}
+            disabled={cooldown.left > 0}
+          />
+        )}
       </>
     );
   }

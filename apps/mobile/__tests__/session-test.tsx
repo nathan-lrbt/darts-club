@@ -33,6 +33,7 @@ function setup(overrides: Partial<SessionDeps> = {}) {
       return jest.fn();
     }),
     sessionStatus: jest.fn(async () => ({ verified: false })),
+    needsAuthenticator: jest.fn(async () => false),
     trustThisDevice: jest.fn(async () => false),
     signOut: jest.fn(async () => {}),
     ...overrides,
@@ -91,6 +92,16 @@ describe('AuthProvider', () => {
     await trusted.emit('INITIAL_SESSION', session());
     expect(status()).toBe('ready');
     expect(trusted.deps.trustThisDevice).toHaveBeenCalledWith('user-1');
+  });
+
+  it('asks for the authenticator instead of a device check when the account has one', async () => {
+    const s = setup({ needsAuthenticator: jest.fn(async () => true) });
+    await render(s.ui);
+    (Sentry.setUser as jest.Mock).mockClear();
+    await s.emit('SIGNED_IN', session());
+    expect(status()).toBe('verifyAuthenticator');
+    expect(s.deps.trustThisDevice).not.toHaveBeenCalled();
+    expect(Sentry.setUser).not.toHaveBeenCalled();
   });
 
   it('asks for the device code when the device is not trusted', async () => {
