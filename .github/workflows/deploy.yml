@@ -1,0 +1,82 @@
+name: Deploy production
+
+# Production deploys (design decision 25, task 1b.5). Staging needs no workflow: the homelab
+# VM pulls new main images itself (deploy/pull-deploy.sh).
+#
+# Run it from the Actions tab on main. It waits for a reviewer of the protected
+# "production" environment, then asks the server to deploy one image over SSH. The key can
+# only run deploy/deploy-ssh, which accepts nothing but "deploy production <sha>".
+#
+# The production environment holds:
+#   secret   DEPLOY_SSH_KEY      private key of the deploy user (bootstrap.sh DEPLOY_SSH_KEY)
+#   variable DEPLOY_HOST         the server's address
+#   variable DEPLOY_KNOWN_HOSTS  output of `ssh-keyscan <server>`, checked against the server
+#   variable SITE_URL            https://<production host>, for the final health check
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Full git SHA of a main commit whose image was published (empty = the commit this run starts from)
+        required: false
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to production
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: ${{ vars.SITE_URL }}
+    steps:
+      - name: Choose the version
+        id: version
+        env:
+          INPUT_SHA: ${{ inputs.sha }}
+        run: |
+          sha="${INPUT_SHA:-$GITHUB_SHA}"
+          if [[ ! $sha =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::the version must be a full 40-character git SHA"
+            exit 1
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy over SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
+          HOST: ${{ vars.DEPLOY_HOST }}
+          SHA: ${{ steps.version.outputs.sha }}
+        run: |
+          if [[ -z $SSH_KEY || -z $KNOWN_HOSTS || -z $HOST ]]; then
+            echo "::error::DEPLOY_SSH_KEY, DEPLOY_KNOWN_HOSTS and DEPLOY_HOST must be set in the production environment"
+            exit 1
+          fi
+          install -d -m 700 ~/.ssh
+          (umask 077 && printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key)
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          trap 'rm -f ~/.ssh/deploy_key' EXIT
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts \
+            -o ConnectTimeout=20 "deploy@$HOST" "deploy production $SHA"
+
+      - name: Check the public health endpoint
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          SHA: ${{ steps.version.outputs.sha }}
+        run: |
+          for _ in 1 2 3 4 5 6; do
+            version=$(curl -fsS --max-time 10 "$SITE_URL/api/health" | jq -r .version) && \
+              [[ $version == "$SHA" ]] && { echo "production serves $SHA"; exit 0; }
+            sleep 10
+          done
+          echo "::error::$SITE_URL/api/health does not report $SHA (last answer: ${version:-none})"
+          exit 1

@@ -1,5 +1,5 @@
 # Back-office stack for one environment (staging or production).
-# Run with: docker compose --env-file /opt/dartclub/<env>/.env -p dartclub-<env> -f compose.yaml up -d
+# On a server, deploy.sh runs it (docs/ops/deploy.md). Locally: ENV_FILE=<file> docker compose --env-file <file> -f compose.yaml up -d
 name: dartclub
 
 x-hardening: &hardening
