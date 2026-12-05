@@ -124,8 +124,17 @@ sudo ADMIN_USER=<your-user> ADMIN_SSH_KEY="<your public key>" ./bootstrap.sh
 ```
 
 The script asks for a password for `<your-user>`. It is used **only by sudo**: SSH accepts
-keys only. Every run is safe to repeat; run it again with the same settings after changing
-any of them.
+keys only.
+
+**Settings go after `sudo`.** `HTTP_ALLOW_FROM=… sudo ./bootstrap.sh` does not work: sudo
+drops variables set before it.
+
+**Re-runs remember the settings.** Each run saves `ADMIN_USER`, `SSH_ALLOW_FROM`,
+`HTTP_ALLOW_FROM` and `REBOOT_TIME` in `/etc/dartclub/bootstrap.conf` (root-only) and prints
+them at the start. So after updating the `deploy/` folder, `sudo ./bootstrap.sh` alone
+re-applies the same configuration. To change a setting, give only that one; to clear one, give
+`none` (e.g. `HTTP_ALLOW_FROM=none`). Keys are not remembered: they stay installed. Every run
+is safe to repeat, and Docker restarts only when its own settings change.
 
 **Keep this first session open** until the checks in section 4 pass in a second terminal:
 if anything goes wrong, you can still fix it from the open session.

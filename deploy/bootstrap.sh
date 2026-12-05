@@ -2,10 +2,16 @@
 # Hardens a fresh Debian 13 server for the back-office (design decision 25, task 1b.3):
 # the staging VM on the homelab or the production VPS. Safe to run again.
 #
-# Run as root (or with sudo) from a copy of the repository's deploy/ folder:
+# Run as root (or with sudo) from a copy of the repository's deploy/ folder. Settings go
+# AFTER sudo (sudo drops variables set before it):
 #
 #   sudo ADMIN_USER=<you> ADMIN_SSH_KEY="$(cat ~/.ssh/id_ed25519.pub)" \
 #     SSH_ALLOW_FROM=192.168.1.0/24 ./bootstrap.sh
+#
+# The settings are remembered in /etc/dartclub/bootstrap.conf (root-only): later runs reuse
+# them, so `sudo ./bootstrap.sh` alone re-applies the same configuration. A setting given on
+# the command line replaces the remembered one; give "none" to clear one
+# (e.g. HTTP_ALLOW_FROM=none). Keys are not remembered: they are already installed.
 #
 # Settings (environment variables):
 #   ADMIN_USER      your user: SSH key, sudo with a password (required)
@@ -22,16 +28,12 @@
 # docs/ops/vps.md has the full procedure and the checks to run afterwards.
 set -euo pipefail
 
-ADMIN_USER="${ADMIN_USER:-}"
-ADMIN_SSH_KEY="${ADMIN_SSH_KEY:-}"
-SSH_ALLOW_FROM="${SSH_ALLOW_FROM:-}"
-HTTP_ALLOW_FROM="${HTTP_ALLOW_FROM:-}"
-DEPLOY_SSH_KEY="${DEPLOY_SSH_KEY:-}"
-REBOOT_TIME="${REBOOT_TIME:-04:30}"
-SKIP_SSH="${SKIP_SSH:-0}"
 DEPLOY_USER=deploy
 ROOT_DIR=/opt/dartclub
 ENVIRONMENTS=(staging production)
+CONF_DIR=/etc/dartclub
+CONF_FILE=$CONF_DIR/bootstrap.conf
+REMEMBERED=(ADMIN_USER SSH_ALLOW_FROM HTTP_ALLOW_FROM REBOOT_TIME)
 
 log() { printf '\n==> %s\n' "$*"; }
 die() {
@@ -39,9 +41,39 @@ die() {
   exit 1
 }
 
+[[ $EUID -eq 0 ]] || die "run as root (sudo)"
+
+# --- settings: command line, else remembered, else default ----------------------------
+
+declare -A saved=()
+if [[ -f $CONF_FILE ]]; then
+  # Plain KEY=value lines, read without executing anything.
+  while IFS='=' read -r key value; do
+    for name in "${REMEMBERED[@]}"; do
+      [[ $key == "$name" ]] && saved[$key]=$value
+    done
+  done <"$CONF_FILE"
+fi
+setting() { # name, default
+  local given=${!1:-}
+  if [[ $given == none ]]; then
+    printf ''
+  elif [[ -n $given ]]; then
+    printf '%s' "$given"
+  else
+    printf '%s' "${saved[$1]:-$2}"
+  fi
+}
+ADMIN_USER=$(setting ADMIN_USER '')
+SSH_ALLOW_FROM=$(setting SSH_ALLOW_FROM '')
+HTTP_ALLOW_FROM=$(setting HTTP_ALLOW_FROM '')
+REBOOT_TIME=$(setting REBOOT_TIME 04:30)
+ADMIN_SSH_KEY="${ADMIN_SSH_KEY:-}"
+DEPLOY_SSH_KEY="${DEPLOY_SSH_KEY:-}"
+SKIP_SSH="${SKIP_SSH:-0}"
+
 # --- preconditions -------------------------------------------------------------------
 
-[[ $EUID -eq 0 ]] || die "run as root (sudo)"
 [[ -r /etc/debian_version ]] || die "this script targets Debian"
 [[ $ADMIN_USER =~ ^[a-z_][a-z0-9_-]{0,31}$ ]] || die "set ADMIN_USER to a valid user name"
 [[ $ADMIN_USER != root && $ADMIN_USER != "$DEPLOY_USER" ]] || die "ADMIN_USER must not be root or $DEPLOY_USER"
@@ -60,6 +92,17 @@ fi
 if [[ -n $DEPLOY_SSH_KEY ]]; then
   valid_key "$DEPLOY_SSH_KEY" || die "DEPLOY_SSH_KEY is not a single public key line"
 fi
+
+log "Settings (remembered in $CONF_FILE)"
+printf '  %-16s %s\n' ADMIN_USER "$ADMIN_USER" SSH_ALLOW_FROM "${SSH_ALLOW_FROM:-anywhere}" \
+  HTTP_ALLOW_FROM "${HTTP_ALLOW_FROM:-anywhere (80 and 443)}" REBOOT_TIME "$REBOOT_TIME"
+install -d -m 700 -o root -g root "$CONF_DIR"
+install -m 600 -o root -g root /dev/null "$CONF_FILE.new"
+{
+  printf '# Managed by deploy/bootstrap.sh: the settings of its last run.\n'
+  for name in "${REMEMBERED[@]}"; do printf '%s=%s\n' "$name" "${!name}"; done
+} >>"$CONF_FILE.new"
+mv "$CONF_FILE.new" "$CONF_FILE"
 
 export DEBIAN_FRONTEND=noninteractive
 
@@ -182,6 +225,10 @@ fi
 
 log "Firewall: HTTP from ${HTTP_ALLOW_FROM:-anywhere (80 and 443)}, SSH from ${SSH_ALLOW_FROM:-anywhere}"
 ufw --force reset >/dev/null
+# ufw resets Docker's DOCKER-USER chain only when its rules mention it (HTTP_ALLOW_FROM):
+# empty it here, so a cleared setting leaves no old rule behind.
+iptables -F DOCKER-USER 2>/dev/null || true
+ip6tables -F DOCKER-USER 2>/dev/null || true
 ufw default deny incoming >/dev/null
 ufw default allow outgoing >/dev/null
 if [[ -n $SSH_ALLOW_FROM ]]; then
@@ -287,7 +334,7 @@ apt-get install -y -q docker-ce docker-ce-cli containerd.io docker-compose-plugi
 # Log rotation for every container (Compose sets the same per service),
 # no-new-privileges by default, and containers kept running across daemon upgrades.
 install -d -m 755 /etc/docker
-cat >/etc/docker/daemon.json <<'EOF'
+cat >/etc/docker/daemon.json.new <<'EOF'
 {
   "log-driver": "json-file",
   "log-opts": { "max-size": "10m", "max-file": "5" },
@@ -296,7 +343,14 @@ cat >/etc/docker/daemon.json <<'EOF'
 }
 EOF
 systemctl enable docker >/dev/null 2>&1 || true
-systemctl restart docker
+# Restart Docker only when its settings change, so re-runs leave the containers alone.
+if cmp -s /etc/docker/daemon.json.new /etc/docker/daemon.json; then
+  rm /etc/docker/daemon.json.new
+  systemctl is-active --quiet docker || systemctl start docker
+else
+  mv /etc/docker/daemon.json.new /etc/docker/daemon.json
+  systemctl restart docker
+fi
 
 log "Done"
 cat <<EOF
