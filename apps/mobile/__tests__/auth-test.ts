@@ -1,6 +1,7 @@
 import { FunctionsHttpError } from '@supabase/supabase-js';
 import { Platform } from 'react-native';
 import * as auth from '@/lib/auth';
+import { verifiedAuthenticator, verifyWithAuthenticator } from '@/lib/authenticator';
 import { captchaToken } from '@/lib/captcha';
 import { AuthFlowError } from '@/lib/authErrors';
 import { LEGAL_VERSIONS } from '@/lib/legal';
@@ -8,6 +9,11 @@ import { secureStorage } from '@/lib/secureStorage';
 import { supabase } from '@/lib/supabase';
 
 jest.mock('@/lib/captcha', () => ({ captchaToken: jest.fn(async () => 'tok') }));
+
+jest.mock('@/lib/authenticator', () => ({
+  verifiedAuthenticator: jest.fn(async () => null),
+  verifyWithAuthenticator: jest.fn(async () => undefined),
+}));
 
 jest.mock('@/lib/supabase', () => {
   const eq = jest.fn();
@@ -219,7 +225,7 @@ describe('re-authentication and email change', () => {
     a.signInWithPassword!.mockResolvedValueOnce(ok);
     rpc.mockResolvedValueOnce(ok);
     invoke.mockResolvedValueOnce({ data: { status: 'code_sent' }, error: null });
-    await auth.startReauthentication('pia@example.test', 'pw');
+    await expect(auth.startReauthentication('pia@example.test', 'pw')).resolves.toBe('email');
     // A fresh single-use token for each protected request.
     expect(a.signInWithPassword).toHaveBeenCalledWith({
       email: 'pia@example.test',
@@ -251,6 +257,18 @@ describe('re-authentication and email change', () => {
     expect(invoke).toHaveBeenCalledWith('verify-device', {
       body: { action: 'verify', code: '123456', label },
     });
+  });
+
+  it('uses the authenticator instead of an email code when the account has one', async () => {
+    (verifiedAuthenticator as jest.Mock).mockResolvedValueOnce('factor-1');
+    a.getClaims!.mockResolvedValueOnce({ data: { claims: {} } });
+    a.signInWithPassword!.mockResolvedValueOnce(ok);
+    await expect(auth.startReauthentication('e', 'p')).resolves.toBe('authenticator');
+    expect(invoke).not.toHaveBeenCalled();
+
+    await auth.finishReauthentication('user-1', '654321', 'authenticator');
+    expect(verifyWithAuthenticator).toHaveBeenCalledWith('654321');
+    expect(invoke).not.toHaveBeenCalled();
   });
 
   it('asks Auth for the new address', async () => {

@@ -1,8 +1,11 @@
-/** A refusal from the verify-device function, with its error code. */
+import { formatTime } from '@dartclub/shared/time';
+import { i18n } from './i18n';
+
+/** A refusal from verify-device or the authenticator check, with its error code. */
 export class AuthFlowError extends Error {
   constructor(
     readonly code: string,
-    readonly details: { attemptsLeft?: number } = {},
+    readonly details: { attemptsLeft?: number; lockedUntil?: string } = {},
   ) {
     super(code);
     this.name = 'AuthFlowError';
@@ -36,6 +39,13 @@ const BY_CODE: Record<string, string> = {
 export function authErrorMessage(error: unknown): ErrorMessage {
   const { code, message } = (error ?? {}) as { code?: unknown; message?: unknown };
   const text = typeof message === 'string' ? message : '';
+  if (error instanceof AuthFlowError && error.code === 'locked' && error.details.lockedUntil) {
+    const until = new Date(error.details.lockedUntil);
+    return {
+      key: 'authenticator.locked',
+      params: { time: formatTime(until, i18n.language === 'en' ? 'en' : 'fr') },
+    };
+  }
   if (error instanceof AuthFlowError && error.code === 'invalid') {
     const left = error.details.attemptsLeft;
     return left === undefined

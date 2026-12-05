@@ -698,5 +698,26 @@
       "saveFailed": "Impossible d'enregistrer votre profil. Réessayez.",
       "avatarFailed": "Impossible d'enregistrer la photo. Essayez-en une autre."
     }
+  },
+  "authenticator": {
+    "title": "Application d'authentification",
+    "open": "Application d'authentification (connexion en deux étapes)",
+    "statusOn": "Activée : chaque nouvelle connexion demande un code de votre application d'authentification.",
+    "statusOff": "Désactivée : un nouvel appareil est confirmé par un code envoyé par e-mail. Avec une application d'authentification, le code vient de l'application.",
+    "add": "Activer",
+    "remove": "Désactiver",
+    "reauth": "Saisissez votre mot de passe pour continuer.",
+    "reauthAuthenticator": "Saisissez le code à 6 chiffres affiché par votre application d'authentification.",
+    "setupHint": "Ajoutez ce compte à votre application d'authentification (par exemple Google Authenticator, Microsoft Authenticator ou 1Password) : scannez le code QR depuis un autre appareil, ouvrez le lien sur ce téléphone ou saisissez la clé.",
+    "openApp": "Ouvrir dans mon application d'authentification",
+    "secret": "Clé : {{secret}}",
+    "setupCode": "Saisissez ensuite le code à 6 chiffres affiché par l'application.",
+    "enabled": "Application d'authentification activée. Chaque nouvelle connexion demandera un code.",
+    "removed": "Application d'authentification désactivée. Les nouveaux appareils seront de nouveau confirmés par e-mail.",
+    "verifyTitle": "Connexion en deux étapes",
+    "verifyHint": "Saisissez le code à 6 chiffres affiché par votre application d'authentification.",
+    "lost": "Plus d'accès à votre application d'authentification ? Demandez au club de la réinitialiser.",
+    "locked": "Trop de codes erronés. Réessayez après {{time}}.",
+    "loadError": "Chargement impossible. Vérifiez votre connexion."
   }
 }

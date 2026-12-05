@@ -1,6 +1,7 @@
 import { FunctionsHttpError } from '@supabase/supabase-js';
 import { Platform } from 'react-native';
 import { AuthFlowError } from './authErrors';
+import { verifiedAuthenticator, verifyWithAuthenticator } from './authenticator';
 import { captchaToken } from './captcha';
 import { i18n } from './i18n';
 import { LEGAL_VERSIONS } from './legal';
@@ -132,12 +133,19 @@ export async function verifyDeviceCode(userId: string, code: string): Promise<vo
   if (result.trustToken) await secureStorage.setItem(trustKey(userId), result.trustToken);
 }
 
+/** The second factor of a re-authentication: an emailed code, or the authenticator app. */
+export type SecondFactor = 'email' | 'authenticator';
+
 /**
  * Re-authentication, step 1 (task 4.6, design decision 17): signs in again with the
- * password, which opens a new session, ends the previous one and emails a fresh code.
- * Callers hold the session redirects meanwhile (see `holdRedirects`).
+ * password, which opens a new session and ends the previous one. Accounts with an
+ * authenticator then use it; the others get a fresh emailed code. Callers hold the
+ * session redirects meanwhile (see `holdRedirects`).
  */
-export async function startReauthentication(email: string, password: string): Promise<void> {
+export async function startReauthentication(
+  email: string,
+  password: string,
+): Promise<SecondFactor> {
   const previous = (await supabase.auth.getClaims()).data?.claims?.session_id as string | undefined;
   const { error } = await supabase.auth.signInWithPassword({
     email,
@@ -146,7 +154,9 @@ export async function startReauthentication(email: string, password: string): Pr
   });
   if (error) throw error;
   if (previous) await supabase.rpc('end_my_other_session', { p_session: previous });
+  if (await verifiedAuthenticator()) return 'authenticator';
   await requestReauthCode();
+  return 'email';
 }
 
 /** Emails a re-authentication code (again), even on an already verified session. */
@@ -154,9 +164,17 @@ export async function requestReauthCode(): Promise<void> {
   await verifyDevice({ action: 'reauth', captchaToken: await captchaToken() });
 }
 
-/** Re-authentication, step 2: the emailed code. The session is then fresh for 5 minutes. */
-export async function finishReauthentication(userId: string, code: string): Promise<void> {
-  await verifyDeviceCode(userId, code);
+/**
+ * Re-authentication, step 2: the emailed code or the authenticator code. The session is
+ * then fresh for 5 minutes.
+ */
+export async function finishReauthentication(
+  userId: string,
+  code: string,
+  factor: SecondFactor = 'email',
+): Promise<void> {
+  if (factor === 'authenticator') await verifyWithAuthenticator(code);
+  else await verifyDeviceCode(userId, code);
 }
 
 /**

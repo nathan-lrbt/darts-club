@@ -63,7 +63,7 @@ supabase/       migrations (SQL), RLS policies, RPC functions,
 Every RLS policy and RPC builds on three SQL helpers, so the security rules live in one place:
 - `is_staff()`: role is `staff` or `admin` **and** `auth.jwt()->>'aal' = 'aal2'`, meaning the session passed the authenticator challenge.
 - `is_admin()`: role is `admin` and the session is at `aal2`.
-- `session_verified()`: true for `aal2` sessions, or for player sessions whose `session_id` claim appears in `verified_sessions` (new-device email code done).
+- `session_verified()`: true for `aal2` sessions, or for player sessions whose `session_id` claim appears in `verified_sessions` (new-device email code or trusted device done) when the account has no verified authenticator. Once a player adds one, only `aal2` counts, so the authenticator really replaces the email code.
 
 Player-data policies require `session_verified()`. Staff-device calls use a separate path (decision 18).
 

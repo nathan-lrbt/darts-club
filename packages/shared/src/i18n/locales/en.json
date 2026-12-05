@@ -698,5 +698,26 @@
       "saveFailed": "Your profile could not be saved. Try again.",
       "avatarFailed": "The picture could not be saved. Try another one."
     }
+  },
+  "authenticator": {
+    "title": "Authenticator app",
+    "open": "Authenticator app (two-step sign-in)",
+    "statusOn": "On: each new sign-in asks for a code from your authenticator app.",
+    "statusOff": "Off: a new device is confirmed by a code sent by email. With an authenticator app, the code comes from the app instead.",
+    "add": "Turn on",
+    "remove": "Turn off",
+    "reauth": "Enter your password to continue.",
+    "reauthAuthenticator": "Enter the 6-digit code shown in your authenticator app.",
+    "setupHint": "Add this account to your authenticator app (for example Google Authenticator, Microsoft Authenticator or 1Password): scan the QR code from another device, open the link on this phone, or type the key.",
+    "openApp": "Open in my authenticator app",
+    "secret": "Key: {{secret}}",
+    "setupCode": "Then enter the 6-digit code the app shows.",
+    "enabled": "Authenticator on. Each new sign-in will ask for a code from the app.",
+    "removed": "Authenticator off. New devices will be confirmed by email again.",
+    "verifyTitle": "Two-step sign-in",
+    "verifyHint": "Enter the 6-digit code shown in your authenticator app.",
+    "lost": "No access to your authenticator app any more? Ask the club to reset it.",
+    "locked": "Too many wrong codes. Try again after {{time}}.",
+    "loadError": "This could not be loaded. Check your connection."
   }
 }

@@ -56,7 +56,7 @@ Once the tasks above are done:
   Verify that a push of a test secret is blocked and a direct push to `main` is refused.
 - [x] 1.12 Set up `packages/shared/logging` (JSON logger, request IDs, redaction of the key denylist and email/JWT/URL-query patterns); verify with Vitest that every sensitive field and pattern is redacted
 - [ ] 1.13 Create the Sentry organization in the EU region with projects for mobile, admin and functions. Configure `sendDefaultPii: false`, IP storage off, `beforeSend`/`beforeBreadcrumb` redaction, release/environment tags, 10% tracing, EAS source-map upload, and alert rules (new issue, error spike); verify with a test error per app that it arrives without personal data
-- [ ] 1.14 Write `README.md`: local setup, environments, required secrets (names only), release commands, coverage and security rules for contributors; verify that a clean clone can follow it to a running local stack
+- [x] 1.14 Write `README.md`: local setup, environments, required secrets (names only), release commands, coverage and security rules for contributors; verify that a clean clone can follow it to a running local stack (2026-12-05: a fresh clone installed from the lockfile, passed the type checks and the 762 unit tests, and served the back-office against the local stack; the app on a phone is covered by docs/demo.md and P.2)
 
 ## 1b. Server hosting (design decision 25)
 
@@ -71,7 +71,7 @@ Once the tasks above are done:
 
   Run it on the staging VM and verify with an external port scan (only 80/443 open from the internet) and failed password and root SSH logins. (2026-12-05 on the staging VM: root and password logins refused; from a mobile network only 80/443 open, both to the homelab proxy, the extra 21/554/1723 being the carrier's, as for any host; port 80 of the VM reachable from the proxy only)
 - [x] 1b.4 Point the staging subdomain to the homelab VM (and later the production one to the VPS) and configure the Caddy site addresses; verify that HTTPS works with valid Let's Encrypt certificates and an A or better on an SSL test (staging, 2026-12-05: behind the homelab's Nginx Proxy Manager, which holds the certificate, A+; Caddy serves plain HTTP behind it. The production subdomain is checked with 16.4)
-- [ ] 1b.5 Write `deploy/deploy.sh` (pull the SHA tag, `compose up`, wait for health, roll back on failure), the staging pull timer (new `main` image every 5 minutes, failed versions not retried) and the GitHub Actions production deploy job (manual approval, forced-command SSH key, pinned host key); verify a staging deploy and an automatic rollback with a broken image
+- [x] 1b.5 Write `deploy/deploy.sh` (pull the SHA tag, `compose up`, wait for health, roll back on failure), the staging pull timer (new `main` image every 5 minutes, failed versions not retried) and the GitHub Actions production deploy job (manual approval, forced-command SSH key, pinned host key); verify a staging deploy and an automatic rollback with a broken image (2026-12-05 on the staging VM: the timer deployed new `main` images, and a broken copy of the running image was rolled back to it, healthy again within seconds; the production job runs for the first time with 16.4)
 
 ## 2. Localization and shared helpers
 
@@ -155,7 +155,7 @@ Once the tasks above are done:
 ## 9. Rewards (spec: loyalty-rewards)
 
 - [x] 9.1 Migration: `rewards`, `reward_triggers`, `player_rewards`; seed the default level rewards; verify with pgTAP that a level unlock grants the right rewards and that a trigger change only affects later unlocks
-- [ ] 9.2 Add `redeem_reward` (staff or staff device with PIN, single use, age rules, expiry) and `grant_reward`; verify with pgTAP (17-year-old with distilled refused, 16-year-old with fermented accepted, double redemption, expired, granted reward cannot be deleted)
+- [x] 9.2 Add `redeem_reward` (staff or staff device with PIN, single use, age rules, expiry) and `grant_reward`; verify with pgTAP (17-year-old with distilled refused, 16-year-old with fermented accepted, double redemption, expired, granted reward cannot be deleted) (2026-12-05: covered by `160_rewards` and, for the staff device with PIN, `280_device_card_actions`; double redemption is serialized by a row lock)
 - [ ] 9.3 Add the daily expiry job with 7-day reminders and an extension for players under age; verify with pgTAP
 - [ ] 9.4 Admin: reward catalog editor and trigger management (attach/detach per level, objective or challenge); verify with Playwright
 - [x] 9.5 Mobile: wallet (available, redeemed, expired; "available from <date>") and badges/status on the profile; verify with RNTL tests
