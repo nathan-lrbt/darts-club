@@ -28,6 +28,20 @@ jest.mock('react-native-qrcode-svg', () => {
   return ({ value }: { value: string }) => <Text testID="qr-value">{value}</Text>;
 });
 
+// The WebView is native: tests read its latest props, call onMessage as the page would,
+// and see the scripts injected into it.
+jest.mock('react-native-webview', () => {
+  const { forwardRef, useImperativeHandle } = jest.requireActual('react');
+  const { View } = jest.requireActual('react-native');
+  const state = { props: null as Record<string, unknown> | null, injectJavaScript: jest.fn() };
+  const WebView = forwardRef((props: Record<string, unknown>, ref: unknown) => {
+    useImperativeHandle(ref, () => ({ injectJavaScript: state.injectJavaScript }));
+    state.props = props;
+    return <View testID="webview" />;
+  });
+  return { WebView, __webview: state };
+});
+
 // The camera is native: tests read the CameraView props and call onBarcodeScanned.
 jest.mock('expo-camera', () => {
   const { View } = jest.requireActual('react-native');

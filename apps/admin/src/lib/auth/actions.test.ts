@@ -67,8 +67,26 @@ describe('signIn', () => {
     expect(await redirectOf(signIn(undefined, form({ email: ' a@b.test ', password: 'pw' })))).toBe(
       '/',
     );
-    expect(sb.auth.signInWithPassword).toHaveBeenCalledWith({ email: 'a@b.test', password: 'pw' });
+    expect(sb.auth.signInWithPassword).toHaveBeenCalledWith({
+      email: 'a@b.test',
+      password: 'pw',
+      options: { captchaToken: undefined },
+    });
     expect(jar.jar.has(IDLE_COOKIE)).toBe(true);
+  });
+  it('passes the CAPTCHA token, and says when Auth refuses it', async () => {
+    sb.auth.signInWithPassword.mockResolvedValueOnce({
+      data: {},
+      error: { status: 400, code: 'captcha_failed' },
+    });
+    expect(
+      await signIn(undefined, form({ email: 'a@b.test', password: 'pw', captchaToken: 'tok' })),
+    ).toEqual({ error: bo.signIn.captcha });
+    expect(sb.auth.signInWithPassword).toHaveBeenCalledWith({
+      email: 'a@b.test',
+      password: 'pw',
+      options: { captchaToken: 'tok' },
+    });
   });
 });
 

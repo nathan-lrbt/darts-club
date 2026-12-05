@@ -217,7 +217,8 @@
       "invalid": "Adresse e-mail ou mot de passe incorrect.",
       "rateLimited": "Trop de tentatives. Réessayez dans quelques minutes.",
       "idle": "Votre session a expiré après 12 heures d'inactivité. Reconnectez-vous.",
-      "error": "Connexion impossible. Vérifiez votre connexion et réessayez."
+      "error": "Connexion impossible. Vérifiez votre connexion et réessayez.",
+      "captcha": "La vérification anti-robot a échoué. Réessayez."
     },
     "mfa": {
       "enrollTitle": "Configurer l'application d'authentification",

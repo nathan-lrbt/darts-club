@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  captchaSiteKey,
   contentSecurityPolicy,
   createNonce,
   headerSettings,
@@ -8,6 +9,7 @@ import {
   REACT_SHELL_TIME_SCRIPT_HASH,
   securityHeaders,
   sentryReportUri,
+  TURNSTILE_ORIGIN,
 } from './security-headers';
 
 const DSN = 'https://abc123@o42.ingest.de.sentry.io/4507';
@@ -68,6 +70,20 @@ describe('contentSecurityPolicy', () => {
   });
 });
 
+describe('contentSecurityPolicy with Turnstile', () => {
+  it('allows the widget script and frame only when the CAPTCHA is on', () => {
+    const off = contentSecurityPolicy('N', base);
+    expect(off).not.toContain(TURNSTILE_ORIGIN);
+    expect(off).not.toContain('frame-src');
+    const on = contentSecurityPolicy('N', { ...base, captcha: true });
+    expect(on).toContain(
+      `script-src 'self' 'nonce-N' ${REACT_SHELL_TIME_SCRIPT_HASH} ${TURNSTILE_ORIGIN};`,
+    );
+    expect(on).toContain(`frame-src ${TURNSTILE_ORIGIN};`);
+    expect(on).toContain("frame-ancestors 'none'");
+  });
+});
+
 describe('sentryReportUri', () => {
   it('needs an https DSN with a key and a numeric project', () => {
     expect(sentryReportUri(undefined)).toBeNull();
@@ -113,7 +129,13 @@ describe('headerSettings', () => {
       https: false,
       supabaseUrl: 'http://127.0.0.1:54321',
       sentryDsn: DSN,
+      captcha: false,
     });
+    vi.stubEnv('TURNSTILE_SITE_KEY', '0x4AAA');
+    expect(headerSettings(new Request('http://localhost/login')).captcha).toBe(true);
+    expect(captchaSiteKey()).toBe('0x4AAA');
+    vi.stubEnv('TURNSTILE_SITE_KEY', '');
+    expect(captchaSiteKey()).toBeUndefined();
     const proxied = new Request('http://admin:3000/login', {
       headers: { 'x-forwarded-proto': 'https, http' },
     });

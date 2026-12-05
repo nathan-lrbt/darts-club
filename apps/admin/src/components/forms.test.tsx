@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { bo } from '@/lib/text';
 import { ChallengeForm, EnrollForm, LoginForm, ReauthForm } from './forms';
 
+vi.mock('next/script', () => ({ default: () => null }));
+
 describe('LoginForm', () => {
   it('sends the fields to the action and shows its error', async () => {
     const action = vi.fn(async (_p: unknown, f: FormData) => ({ error: `no ${f.get('email')}` }));
@@ -13,6 +15,14 @@ describe('LoginForm', () => {
     await act(async () => fireEvent.click(screen.getByRole('button', { name: bo.signIn.submit })));
     expect((await screen.findByRole('alert')).textContent).toBe('no a@b.test');
     expect(screen.queryByText(bo.signIn.idle)).toBeNull();
+  });
+
+  it('shows the CAPTCHA only when a site key is configured', () => {
+    const action = vi.fn();
+    const view = render(<LoginForm action={action} idle={false} />);
+    expect(screen.queryByTestId('captcha')).toBeNull();
+    view.rerender(<LoginForm action={action} idle={false} captchaSiteKey="0x4AAA" />);
+    expect(screen.getByTestId('captcha')).toBeDefined();
   });
 });
 
@@ -74,6 +84,11 @@ describe('ReauthForm', () => {
     fireEvent.change(screen.getByLabelText(bo.mfa.code), { target: { value: '123456' } });
     await act(async () => fireEvent.click(screen.getByRole('button', { name: bo.reauth.submit })));
     expect((await screen.findByRole('alert')).textContent).toBe('pw|f1|123456|/security');
+  });
+
+  it('carries the CAPTCHA when a site key is configured', () => {
+    render(<ReauthForm action={vi.fn()} factors={[]} next="/" captchaSiteKey="0x4AAA" />);
+    expect(screen.getByTestId('captcha')).toBeDefined();
   });
 });
 

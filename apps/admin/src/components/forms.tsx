@@ -3,6 +3,7 @@
 import { useActionState, useState, useTransition } from 'react';
 import type { Enrollment, FormState } from '@/lib/auth/actions';
 import { bo } from '@/lib/text';
+import { Captcha } from './Captcha';
 
 type Action = (prev: FormState, form: FormData) => Promise<FormState>;
 
@@ -19,7 +20,15 @@ function ErrorText({ state }: { state: FormState }) {
   ) : null;
 }
 
-export function LoginForm({ action, idle }: { action: Action; idle: boolean }) {
+export function LoginForm({
+  action,
+  idle,
+  captchaSiteKey,
+}: {
+  action: Action;
+  idle: boolean;
+  captchaSiteKey?: string;
+}) {
   const [state, formAction, pending] = useActionState(action, undefined);
   return (
     <form action={formAction} className="flex w-full max-w-sm flex-col gap-4">
@@ -39,6 +48,7 @@ export function LoginForm({ action, idle }: { action: Action; idle: boolean }) {
         />
       </label>
       <ErrorText state={state} />
+      <Captcha siteKey={captchaSiteKey} resetKey={state} />
       <button type="submit" disabled={pending} className={button}>
         {bo.signIn.submit}
       </button>
@@ -178,10 +188,12 @@ export function ReauthForm({
   action,
   factors,
   next,
+  captchaSiteKey,
 }: {
   action: Action;
   factors: { id: string; name: string }[];
   next: string;
+  captchaSiteKey?: string;
 }) {
   const [state, formAction, pending] = useActionState(action, undefined);
   return (
@@ -201,6 +213,7 @@ export function ReauthForm({
       <FactorField factors={factors} />
       <CodeField />
       <ErrorText state={state} />
+      <Captcha siteKey={captchaSiteKey} resetKey={state} />
       <button type="submit" disabled={pending} className={button}>
         {bo.reauth.submit}
       </button>
