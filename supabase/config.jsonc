@@ -487,6 +487,14 @@
     },
   },
 
+  // Per-function settings. The health check answers the uptime monitor, which has no
+  // account (task 15.7): it reveals only a status and a version.
+  "functions": {
+    "health": {
+      "verify_jwt": false,
+    },
+  },
+
   "analytics": {
     "enabled": true,
     "port": 54327,
