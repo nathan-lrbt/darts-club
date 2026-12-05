@@ -58,20 +58,20 @@ Once the tasks above are done:
 - [ ] 1.13 Create the Sentry organization in the EU region with projects for mobile, admin and functions. Configure `sendDefaultPii: false`, IP storage off, `beforeSend`/`beforeBreadcrumb` redaction, release/environment tags, 10% tracing, EAS source-map upload, and alert rules (new issue, error spike); verify with a test error per app that it arrives without personal data
 - [ ] 1.14 Write `README.md`: local setup, environments, required secrets (names only), release commands, coverage and security rules for contributors; verify that a clean clone can follow it to a running local stack
 
-## 1b. VPS hosting (design decision 25)
+## 1b. Server hosting (design decision 25)
 
 - [x] 1b.1 Write `apps/admin/Dockerfile` (multi-stage, standalone, non-root) and `deploy/compose.yaml` (Caddy and admin, internal network, read-only, dropped capabilities, healthcheck, log rotation); verify that `docker compose up` serves the admin app over HTTPS locally with Caddy's internal CA
 - [x] 1b.2 Add CI jobs for hadolint, a Trivy image scan (fail on fixable HIGH/CRITICAL), and pushing the image to GHCR tagged with the SHA, plus Dependabot for Docker base images; verify that a deliberately vulnerable base image fails the scan
 - [ ] 1b.3 Write `deploy/bootstrap.sh` and `docs/ops/vps.md`:
   - deploy user and SSH keys only, no root login
-  - ufw with 22/80/443, fail2ban
+  - ufw with 80/443 and SSH (LAN only on the homelab VM), fail2ban
   - unattended-upgrades
   - Docker install, env file permissions
-  - provider snapshots
+  - snapshots (Proxmox for staging, the provider's for production); homelab router forwarding, VM isolation and dynamic DNS
 
-  Run it on a fresh VPS and verify with an external port scan (only 22/80/443 open) and failed password and root SSH logins.
-- [ ] 1b.4 Point the staging and production subdomains to the VPS and configure the Caddy site addresses; verify that HTTPS works with valid Let's Encrypt certificates and an A or better on an SSL test
-- [ ] 1b.5 Write `deploy/deploy.sh` (pull the SHA tag, `compose up`, wait for health, roll back on failure) and the GitHub Actions deploy job (automatic to staging, approval for production, pinned host key); verify a staging deploy and an automatic rollback with a broken image
+  Run it on the staging VM and verify with an external port scan (only 80/443 open from the internet) and failed password and root SSH logins.
+- [ ] 1b.4 Point the staging subdomain to the homelab VM (and later the production one to the VPS) and configure the Caddy site addresses; verify that HTTPS works with valid Let's Encrypt certificates and an A or better on an SSL test
+- [ ] 1b.5 Write `deploy/deploy.sh` (pull the SHA tag, `compose up`, wait for health, roll back on failure), the staging pull timer (new `main` image every 5 minutes, failed versions not retried) and the GitHub Actions production deploy job (manual approval, forced-command SSH key, pinned host key); verify a staging deploy and an automatic rollback with a broken image
 
 ## 2. Localization and shared helpers
 
