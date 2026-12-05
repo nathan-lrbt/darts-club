@@ -62,14 +62,14 @@ Once the tasks above are done:
 
 - [x] 1b.1 Write `apps/admin/Dockerfile` (multi-stage, standalone, non-root) and `deploy/compose.yaml` (Caddy and admin, internal network, read-only, dropped capabilities, healthcheck, log rotation); verify that `docker compose up` serves the admin app over HTTPS locally with Caddy's internal CA
 - [x] 1b.2 Add CI jobs for hadolint, a Trivy image scan (fail on fixable HIGH/CRITICAL), and pushing the image to GHCR tagged with the SHA, plus Dependabot for Docker base images; verify that a deliberately vulnerable base image fails the scan
-- [ ] 1b.3 Write `deploy/bootstrap.sh` and `docs/ops/vps.md`:
+- [x] 1b.3 Write `deploy/bootstrap.sh` and `docs/ops/vps.md`:
   - deploy user and SSH keys only, no root login
   - ufw with 80/443 and SSH (LAN only on the homelab VM), fail2ban
   - unattended-upgrades
   - Docker install, env file permissions
   - snapshots (Proxmox for staging, the provider's for production); homelab router forwarding, VM isolation and dynamic DNS
 
-  Run it on the staging VM and verify with an external port scan (only 80/443 open from the internet) and failed password and root SSH logins.
+  Run it on the staging VM and verify with an external port scan (only 80/443 open from the internet) and failed password and root SSH logins. (2026-12-05 on the staging VM: root and password logins refused; from a mobile network only 80/443 open, both to the homelab proxy, the extra 21/554/1723 being the carrier's, as for any host; port 80 of the VM reachable from the proxy only)
 - [x] 1b.4 Point the staging subdomain to the homelab VM (and later the production one to the VPS) and configure the Caddy site addresses; verify that HTTPS works with valid Let's Encrypt certificates and an A or better on an SSL test (staging, 2026-12-05: behind the homelab's Nginx Proxy Manager, which holds the certificate, A+; Caddy serves plain HTTP behind it. The production subdomain is checked with 16.4)
 - [ ] 1b.5 Write `deploy/deploy.sh` (pull the SHA tag, `compose up`, wait for health, roll back on failure), the staging pull timer (new `main` image every 5 minutes, failed versions not retried) and the GitHub Actions production deploy job (manual approval, forced-command SSH key, pinned host key); verify a staging deploy and an automatic rollback with a broken image
 
