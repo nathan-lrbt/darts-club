@@ -14,7 +14,7 @@ The constraints that shape the approach:
 - **Security first.** Staff and admins must use an authenticator app; players verify each new device by email. Every security decision is listed in the account-security spec.
 - **Quality gate.** At least 80% test coverage in every TypeScript package, and a test for every database function and RLS policy, enforced by CI.
 - **Temporary domain.** The prototype and staging run on subdomains of the owner's existing domain. The switch to the club's own domain must need no code changes. The owner's domain is configuration only and never committed.
-- **Self-hosted web tier.** The back-office runs in Docker on a VPS the owner operates (also a learning goal). The database stays managed.
+- **Self-hosted web tier.** The back-office runs in Docker on servers the owner operates (also a learning goal): staging on a VM in the owner's homelab, production on a rented VPS. The database stays managed.
 
 ## Goals / Non-Goals
 
@@ -36,7 +36,7 @@ The constraints that shape the approach:
 
 ```
 apps/mobile     Expo (React Native, TypeScript, expo-router)    → iOS / Android via EAS
-apps/admin      Next.js (App Router, TypeScript, standalone)    → Docker image on the VPS
+apps/admin      Next.js (App Router, TypeScript, standalone)    → Docker image (homelab VM, VPS)
                   └─ /display/checkin  (bar screen page)
 packages/shared zod schemas, domain types, i18n strings,
                 scoring engine, bracket engine, date/CHF helpers
@@ -146,7 +146,7 @@ Admin-editable text columns (`title`, `description`, etc.) are `jsonb` objects w
 
 - **Supabase projects:** two, `staging` and `production`, on the Pro plan for production (no pausing, daily backups, point-in-time recovery optional). The region is the EU, with Zurich if available (see Open Questions).
 - **CI:** GitHub Actions runs lint, typecheck, unit tests with coverage, pgTAP (against a local Supabase CLI stack) and the security checks of decision 20, and applies migrations to staging on merge. A production deploy is a manual workflow step behind a protected GitHub environment.
-- **Admin hosting:** a Docker container on the VPS, with one Compose stack each for staging and production on separate subdomains (decision 25). There are no per-PR preview deploys; pull requests are checked by CI, and `main` deploys to staging automatically.
+- **Admin hosting:** a Docker container per environment, staging on a homelab VM and production on a VPS, each on its own subdomain (decision 25). There are no per-PR preview deploys; pull requests are checked by CI, and `main` deploys to staging automatically.
 - **Mobile releases:** EAS Build on release tags, store submission through EAS Submit. JS-only fixes go out through EAS Update.
 
 ### 15. Testing strategy
@@ -281,22 +281,26 @@ Admin-editable text columns (`title`, `description`, etc.) are `jsonb` objects w
   - Self-hosted Loki or Grafana: goes against the low-maintenance goal.
   - No error tracking: phone crashes would stay invisible.
 
-### 25. VPS hosting for the back-office
+### 25. Self-hosted servers for the back-office
 
-- **Provider:** a small VPS (2 vCPU, 2–4 GB RAM) in Switzerland or the EU, with Debian stable, for example Infomaniak, Exoscale or Hetzner. The data hosted there is minimal: no database and no files at rest except env files and logs.
+- **Servers:** each environment runs on its own Debian stable server. The data hosted there is minimal: no database and no files at rest except env files and logs.
+  - **Staging:** a VM on the owner's homelab (Proxmox, Debian 13). The home router forwards only TCP 80/443 and UDP 443 to it; SSH is reachable from the LAN only. The VM sits in its own VLAN or DMZ, so a compromise cannot reach the home network. If the home IP changes, the DNS record is updated through the registrar's dynamic DNS. A connection behind carrier-grade NAT cannot be used this way.
+  - **Production:** a small VPS (2 vCPU, 2–4 GB RAM) in Switzerland or the EU, for example Infomaniak, Exoscale or Hetzner.
 - **Compose stack** (`deploy/compose.yaml`), one per environment:
   - `caddy`: the only service publishing ports 80 and 443. It gets Let's Encrypt certificates automatically, redirects HTTP to HTTPS, adds HSTS, and reverse-proxies to `admin`.
   - `admin`: the Next.js `output: "standalone"` image, listening on an internal network only. It runs as a non-root user with a read-only root filesystem, `no-new-privileges`, all capabilities dropped and a healthcheck on `/api/health`.
-  - Staging and production run as separate Compose projects on the same VPS, with separate env files and subdomains. A second VPS for production can come later.
+  - Staging and production run on separate servers, with separate env files and subdomains.
 - **Images:** a multi-stage `apps/admin/Dockerfile` builds `node:<lts>-alpine` → standalone output, then a distroless or alpine runtime. CI lints it with hadolint and scans it with Trivy, failing on HIGH or CRITICAL findings that have a fix. Images are pushed to GHCR tagged with the git SHA and are public, like the code; no secrets are baked in. Dependabot updates the base images.
-- **Deployment:** a GitHub Actions `deploy` job runs after CI on `main`, deploying to staging automatically. Production needs manual approval through the protected `production` environment. The job connects over SSH as a dedicated `deploy` user, using a key stored as an environment secret and a pinned host key in `known_hosts`, then runs `deploy.sh <sha>`. That script pulls the image, runs `docker compose up -d`, waits for the healthcheck and rolls back to the previous tag if it fails.
+- **Deployment:** both paths end in the same `deploy.sh <env> <sha>`, which pulls the image, runs `docker compose up -d`, waits for the healthcheck and rolls back to the previous tag if it fails.
+  - **Staging (pull):** a systemd timer on the VM checks every 5 minutes for a new `main` image in GHCR (the image records its commit in `APP_VERSION`) and deploys it. GitHub never connects to the homelab, and no deploy secret is stored in GitHub. A version that failed its healthcheck is not retried until a newer one is published.
+  - **Production (push):** a GitHub Actions `deploy` job behind the protected `production` environment (manual approval). It connects over SSH as a dedicated `deploy` user whose key may only run the deploy script (forced command), with the key stored as an environment secret and a pinned host key in `known_hosts`.
 - **Server hardening** (`docs/ops/vps.md`, scripted as `deploy/bootstrap.sh`):
   - SSH: keys only, no root login, no passwords
-  - `ufw` allowing only 22, 80 and 443, and fail2ban on SSH
+  - `ufw` allowing only 80 and 443, plus 22 (from the LAN only on the homelab VM), and fail2ban on SSH
   - `unattended-upgrades` for security updates, with a reboot window
   - the deploy user may run Docker only through `deploy.sh`
   - env files are owned by root with mode 600, and the Docker socket is never mounted into containers
-  - the provider's account has MFA, and the provider's snapshot backups are enabled for a fast rebuild
+  - the provider's account has MFA, and snapshot backups (the VPS provider's, or Proxmox's for the homelab VM) are enabled for a fast rebuild
 - **Secrets:** server env files hold the Supabase service key (used only by staff-device server actions), the internal HMAC key, the Sentry DSN and `PUBLIC_BASE_URL`. They are never in the repo or the images. Rotation procedures are in `SECURITY.md`.
 - **Why not Vercel:** the owner's choice to control hosting and learn operations, and Vercel's free plan excludes commercial use. **Why not self-host Supabase:** customer data then stays with a managed provider that handles backups, patches and point-in-time recovery, which keeps the riskiest operations off a first-time operator.
 
@@ -319,6 +323,7 @@ Admin-editable text columns (`title`, `description`, etc.) are `jsonb` objects w
 - [Brevo free tier: 300 emails/day, and a shared sender reputation can push mail to spam] → Fine for a prototype. Usage is monitored in the admin email-failure log, and the switch to a domain with SPF, DKIM and DMARC is planned.
 - [The temporary subdomain in universal links and stickers] → Stickers are printed only after the domain switch, and the scanner accepts both hosts during the transition.
 - [A self-operated VPS is a new attack surface and an operational burden for a first project] → The VPS holds no database and no customer data at rest, only the stateless admin app and its env file. Hardening follows a checklist, security updates are automatic, images are scanned, and the external uptime monitor and Sentry detect failures. The server can be rebuilt from the repo and the env file in under an hour.
+- [The staging server depends on the owner's home connection and power, and exposes the home IP] → It is staging only, so outages affect tests, not the club. Only 80/443 are forwarded, the VM is isolated from the home network, and production runs on a VPS.
 - [A single VPS is a single point of failure for the back-office] → The players' mobile app talks to Supabase directly and keeps working. Only staff screens and the check-in display depend on the VPS, and staff can fall back to manual check-in later. A rebuild runbook is in `docs/ops/vps.md`.
 - [A third-party error tracker receives production data] → EU region, no PII by configuration and a tested redaction step, IP storage off, 30-day retention, and a mention in the privacy policy.
 - [Short retention of the platforms' technical logs (1 hour to 7 days) limits investigation after the fact] → Errors are kept 30 days in Sentry, and security-relevant events go to the audit log for 2 years. A paid log drain can be added later if needed.
@@ -331,7 +336,7 @@ This is a greenfield deployment, so no data migrates from the physical cards; ex
 
 1. Create the public GitHub repository with the rulesets and security features of decision 20. Create the Supabase staging and production projects, the Brevo account with a verified sender, and the Turnstile site keys. Configure Auth (French and English templates, Brevo SMTP, CAPTCHA, MFA TOTP enabled, session limits), and set the Vault secrets for the HMAC keys.
 2. Apply migrations and seed data (levels, 50 objectives, rewards, resources, parameters, exercises) to staging, then to production.
-3. Provision and harden the VPS, point the subdomains to it, and deploy the admin stack. Create the first admin account through a one-off SQL promotion, and have that admin enroll their authenticator at once.
+3. Provision and harden the servers (the homelab VM for staging, the VPS for production), point the subdomains to them, and deploy the admin stack. Create the first admin account through a one-off SQL promotion, and have that admin enroll their authenticator at once.
 4. Register the bar display device and enroll the bar tablet as a staff device. Use temporary printed QR codes until the domain switch, then print the final stickers and NFC tags.
 5. Run an internal beta (TestFlight and a Play internal track) with staff and about 20 regulars for 2–4 weeks.
 6. Submit to the stores and launch, aligned with the club's J-30 to J+30 marketing window.

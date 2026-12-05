@@ -73,11 +73,11 @@ None. The project has no existing specs.
   - Brevo free tier for email, with the temporary subdomain authenticated as the sender domain
   - Cloudflare Turnstile (CAPTCHA)
   - Sentry (free tier, EU region) for error and crash tracking, and a free uptime monitor
-  - a VPS in Switzerland or the EU (≈ €5–10/month) running the admin app in Docker Compose behind Caddy (automatic HTTPS), deployed from GitHub Actions through the GitHub Container Registry
+  - a VPS in Switzerland or the EU (≈ €5–10/month) for production and a VM on the owner's homelab for staging, running the admin app in Docker Compose behind Caddy (automatic HTTPS), with images published to the GitHub Container Registry
   - GitHub (public repository, Actions, Dependabot, CodeQL, secret scanning)
   - an Apple Developer account (≈ USD 99/year) and a Google Play account (USD 25 one-time)
 - **Repository hygiene**: the planning source `projet_bar_flechettes.md` holds business financials and supplier contacts, so it stays out of the public repository.
 - **Operations**: one screen or tablet at the bar for the check-in QR code, QR/NFC stickers on the 10 lanes and the tables, and a tablet or phone for staff scanning.
-- **Server operations**: the project owner runs the VPS (hardening, updates, container deployments). The database and its backups stay on managed Supabase.
+- **Server operations**: the project owner runs the servers (hardening, updates, container deployments). The database and its backups stay on managed Supabase.
 - **Domain switch later**: moving to the club's domain means changing configuration, adding email DNS records and making a new store build. QR stickers should be printed only once the domain is final, although old stickers keep working.
 - **Legal**: terms of use and a privacy policy (nLPD), handling of minors (16+) for alcohol rewards.
