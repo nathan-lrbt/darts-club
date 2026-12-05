@@ -11,6 +11,9 @@
 #   ADMIN_USER      your user: SSH key, sudo with a password (required)
 #   ADMIN_SSH_KEY   your public key (required on the first run)
 #   SSH_ALLOW_FROM  network allowed to reach SSH, e.g. the home LAN; empty = anywhere (VPS)
+#   HTTP_ALLOW_FROM address of a reverse proxy in front of this server (the homelab's
+#                   Nginx Proxy Manager): only it may reach port 80, and 443 stays closed
+#                   because the proxy handles HTTPS; empty = 80 and 443 open to everyone (VPS)
 #   DEPLOY_SSH_KEY  public key of the production deploy job; creates the "deploy" user,
 #                   limited to the deploy script (servers deployed by push only)
 #   REBOOT_TIME     reboot window for security updates (default 04:30, Europe/Zurich)
@@ -22,6 +25,7 @@ set -euo pipefail
 ADMIN_USER="${ADMIN_USER:-}"
 ADMIN_SSH_KEY="${ADMIN_SSH_KEY:-}"
 SSH_ALLOW_FROM="${SSH_ALLOW_FROM:-}"
+HTTP_ALLOW_FROM="${HTTP_ALLOW_FROM:-}"
 DEPLOY_SSH_KEY="${DEPLOY_SSH_KEY:-}"
 REBOOT_TIME="${REBOOT_TIME:-04:30}"
 SKIP_SSH="${SKIP_SSH:-0}"
@@ -45,6 +49,9 @@ die() {
 if [[ -n $SSH_ALLOW_FROM ]]; then
   [[ $SSH_ALLOW_FROM =~ ^[0-9a-fA-F:.]+(/[0-9]{1,3})?$ ]] || die "SSH_ALLOW_FROM must be an address or a network (CIDR)"
 fi
+if [[ -n $HTTP_ALLOW_FROM ]]; then
+  [[ $HTTP_ALLOW_FROM =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}(/[0-9]{1,2})?$ ]] || die "HTTP_ALLOW_FROM must be an IPv4 address or network"
+fi
 
 valid_key() { [[ $1 =~ ^(ssh-ed25519|ecdsa-sha2-nistp(256|384|521)|sk-ssh-ed25519@openssh\.com|sk-ecdsa-sha2-nistp256@openssh\.com|ssh-rsa)\ [A-Za-z0-9+/=]+(\ .*)?$ ]]; }
 if [[ -n $ADMIN_SSH_KEY ]]; then
@@ -63,7 +70,7 @@ apt-get update -q
 apt-get upgrade -y -q
 apt-get install -y -q --no-install-recommends \
   ca-certificates curl gnupg sudo ufw fail2ban python3-systemd unattended-upgrades \
-  apt-listchanges needrestart openssh-server
+  apt-listchanges needrestart openssh-server iproute2
 
 if [[ $(systemd-detect-virt 2>/dev/null || true) == kvm ]]; then
   log "KVM guest (Proxmox): QEMU guest agent, for clean shutdowns and consistent backups"
@@ -173,7 +180,7 @@ fi
 
 # --- firewall and fail2ban -----------------------------------------------------------
 
-log "Firewall: 80 and 443 open, SSH from ${SSH_ALLOW_FROM:-anywhere}"
+log "Firewall: HTTP from ${HTTP_ALLOW_FROM:-anywhere (80 and 443)}, SSH from ${SSH_ALLOW_FROM:-anywhere}"
 ufw --force reset >/dev/null
 ufw default deny incoming >/dev/null
 ufw default allow outgoing >/dev/null
@@ -182,9 +189,42 @@ if [[ -n $SSH_ALLOW_FROM ]]; then
 else
   ufw limit 22/tcp comment 'SSH' >/dev/null
 fi
-ufw allow 80/tcp comment 'HTTP (redirect and ACME)' >/dev/null
-ufw allow 443/tcp comment 'HTTPS' >/dev/null
-ufw allow 443/udp comment 'HTTP/3' >/dev/null
+if [[ -n $HTTP_ALLOW_FROM ]]; then
+  # Behind the homelab's reverse proxy, which handles HTTPS: plain HTTP from it only.
+  ufw allow from "$HTTP_ALLOW_FROM" to any port 80 proto tcp comment 'HTTP from the reverse proxy' >/dev/null
+  # Ports published by Docker (Caddy's) bypass the rules above: Docker forwards them
+  # before ufw's input rules see them. Docker's DOCKER-USER chain is where they can be
+  # filtered. Only connections arriving on the external interface are concerned, so the
+  # containers' own outgoing traffic is untouched.
+  ext_if=$(ip -4 route show default | awk '{print $5; exit}')
+  [[ -n $ext_if ]] || die "no default route: cannot tell the external interface"
+  cat >>/etc/ufw/after.rules <<RULES
+
+# Managed by deploy/bootstrap.sh: published container ports, from the reverse proxy only.
+*filter
+:DOCKER-USER - [0:0]
+-A DOCKER-USER -i $ext_if -p tcp -m conntrack --ctorigdstport 80 --ctdir ORIGINAL -s $HTTP_ALLOW_FROM -j RETURN
+-A DOCKER-USER -i $ext_if -p tcp -m conntrack --ctorigdstport 80 --ctdir ORIGINAL -j DROP
+-A DOCKER-USER -i $ext_if -p tcp -m conntrack --ctorigdstport 443 --ctdir ORIGINAL -j DROP
+-A DOCKER-USER -i $ext_if -p udp -m conntrack --ctorigdstport 443 --ctdir ORIGINAL -j DROP
+-A DOCKER-USER -j RETURN
+COMMIT
+RULES
+  cat >>/etc/ufw/after6.rules <<RULES
+
+# Managed by deploy/bootstrap.sh: no published container port over IPv6 (the proxy uses IPv4).
+*filter
+:DOCKER-USER - [0:0]
+-A DOCKER-USER -i $ext_if -p tcp -m multiport --dports 80,443 -j DROP
+-A DOCKER-USER -i $ext_if -p udp --dport 443 -j DROP
+-A DOCKER-USER -j RETURN
+COMMIT
+RULES
+else
+  ufw allow 80/tcp comment 'HTTP (redirect and ACME)' >/dev/null
+  ufw allow 443/tcp comment 'HTTPS' >/dev/null
+  ufw allow 443/udp comment 'HTTP/3' >/dev/null
+fi
 ufw --force enable
 
 log "fail2ban on SSH (journal backend)"

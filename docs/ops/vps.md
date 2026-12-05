@@ -51,18 +51,31 @@ The VM is reachable from the internet, so a compromise must not reach your other
   LAN range, except the router (gateway and DNS). Allow incoming SSH from your computer's
   address only.
 
-### 1.3 Router port forwarding
+### 1.3 How requests reach the VM
 
-Forward to the VM's LAN address **only**:
+The homelab already has a reverse proxy, **Nginx Proxy Manager (NPM)**, that receives the
+router's ports 80 and 443 for every site at home. It handles HTTPS for staging too:
 
-| Public port | Protocol | To VM port | Why                                    |
-| ----------- | -------- | ---------- | -------------------------------------- |
-| 80          | TCP      | 80         | Let's Encrypt validation, HTTP → HTTPS |
-| 443         | TCP      | 443        | HTTPS                                  |
-| 443         | UDP      | 443        | HTTP/3 (optional)                      |
+```
+internet ──443──▶ router ──▶ NPM (Let's Encrypt certificate, HTTPS) ──HTTP :80──▶ VM: Caddy ──▶ admin
+```
 
-**Never forward port 22.** SSH to the VM is from the LAN only (the bootstrap enforces it with
-`SSH_ALLOW_FROM`).
+- **Router:** ports 80 and 443 go to NPM, not to the VM. **Never forward port 22.**
+- **NPM proxy host** for `staging.<domain>`:
+  - Details: scheme `http`, the VM's LAN address, port `80`
+  - SSL: a Let's Encrypt certificate, **Force SSL**, **HTTP/2**, **HSTS**
+  - no custom headers: NPM already sends `X-Forwarded-For` and `X-Forwarded-Proto`, which
+    Caddy trusts from private addresses, so the app sees the real client address (rate
+    limits) and knows the request was HTTPS
+- **Caddy on the VM** serves plain HTTP only: `SITE_ADDRESS=http://staging.<domain>` in the
+  env file (section 5). With `https` (or no scheme), Caddy would redirect NPM's plain-HTTP
+  requests to HTTPS, which loops forever.
+- **Firewall on the VM:** only NPM may reach port 80, and 443 stays closed (bootstrap setting
+  `HTTP_ALLOW_FROM`, section 3). SSH is from the LAN only (`SSH_ALLOW_FROM`).
+
+Without a reverse proxy at home, forward 80/tcp, 443/tcp and 443/udp from the router to the
+VM instead, leave `HTTP_ALLOW_FROM` empty and give `SITE_ADDRESS` without a scheme: Caddy then
+gets the certificate itself, as on the VPS.
 
 ### 1.4 DNS and a changing home address
 
@@ -96,11 +109,11 @@ ssh <initial-user>@<server>
 cd deploy
 ```
 
-**Staging VM** (SSH from the home LAN only; adjust the range to your LAN):
+**Staging VM** (SSH from the home LAN only, HTTP from NPM only; adjust both to your network):
 
 ```bash
 sudo ADMIN_USER=<your-user> ADMIN_SSH_KEY="<your public key>" \
-  SSH_ALLOW_FROM=<home LAN, e.g. 192.168.1.0/24> ./bootstrap.sh
+  SSH_ALLOW_FROM=<home LAN, e.g. 192.168.1.0/24> HTTP_ALLOW_FROM=<NPM's LAN address> ./bootstrap.sh
 ```
 
 **Production VPS** (SSH from anywhere, key only; the CI deploy key is added in task 1b.5
@@ -119,26 +132,27 @@ if anything goes wrong, you can still fix it from the open session.
 
 ### What it does
 
-| Area      | Setting                                                                                                                          |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Users     | `<your-user>`: SSH key, `sudo` with password                                                                                     |
-| CI user   | production only (`DEPLOY_SSH_KEY`): `deploy`, no password, not in the `docker` group, may run only `/opt/dartclub/bin/deploy.sh` |
-| CI key    | `restrict,command="/opt/dartclub/bin/deploy-ssh"`: it can only start a deploy, with no shell, PTY or forwarding                  |
-| SSH       | keys only, no root login, no keyboard-interactive, `AllowUsers`, no agent/TCP/X11 forwarding, 3 tries, 30 s to log in            |
-| Firewall  | ufw: deny inbound by default; 80/tcp, 443/tcp and 443/udp open; 22/tcp rate-limited, from `SSH_ALLOW_FROM` only when set         |
-| fail2ban  | SSH jail on the systemd journal, aggressive mode, bans of 1 h growing on repeat offences, applied through ufw                    |
-| Updates   | unattended Debian security updates and Docker updates, automatic reboot at 04:30 (Europe/Zurich) when needed                     |
-| Docker    | Docker Engine and the Compose plugin from Docker's repository; logs rotated (10 MB × 5), `no-new-privileges`, `live-restore`     |
-| Files     | `/opt/dartclub/{staging,production}/` mode 700, each with a root-only `.env` (mode 600); `/opt/dartclub/bin` for deploy scripts  |
-| Proxmox   | QEMU guest agent when the server is a KVM guest                                                                                  |
-| Time zone | Europe/Zurich                                                                                                                    |
+| Area      | Setting                                                                                                                                                                                                                                    |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Users     | `<your-user>`: SSH key, `sudo` with password                                                                                                                                                                                               |
+| CI user   | production only (`DEPLOY_SSH_KEY`): `deploy`, no password, not in the `docker` group, may run only `/opt/dartclub/bin/deploy.sh`                                                                                                           |
+| CI key    | `restrict,command="/opt/dartclub/bin/deploy-ssh"`: it can only start a deploy, with no shell, PTY or forwarding                                                                                                                            |
+| SSH       | keys only, no root login, no keyboard-interactive, `AllowUsers`, no agent/TCP/X11 forwarding, 3 tries, 30 s to log in                                                                                                                      |
+| Firewall  | ufw: deny inbound by default; 80/tcp, 443/tcp and 443/udp open, or only 80/tcp from `HTTP_ALLOW_FROM` (also enforced for Docker's published ports, which bypass ufw's own rules); 22/tcp rate-limited, from `SSH_ALLOW_FROM` only when set |
+| fail2ban  | SSH jail on the systemd journal, aggressive mode, bans of 1 h growing on repeat offences, applied through ufw                                                                                                                              |
+| Updates   | unattended Debian security updates and Docker updates, automatic reboot at 04:30 (Europe/Zurich) when needed                                                                                                                               |
+| Docker    | Docker Engine and the Compose plugin from Docker's repository; logs rotated (10 MB × 5), `no-new-privileges`, `live-restore`                                                                                                               |
+| Files     | `/opt/dartclub/{staging,production}/` mode 700, each with a root-only `.env` (mode 600); `/opt/dartclub/bin` for deploy scripts                                                                                                            |
+| Proxmox   | QEMU guest agent when the server is a KVM guest                                                                                                                                                                                            |
+| Time zone | Europe/Zurich                                                                                                                                                                                                                              |
 
 The CI user never gets Docker access directly: membership of the `docker` group is
 equivalent to root. The Docker socket is never mounted into a container.
 
-**Docker and ufw:** ports published by Docker bypass ufw rules. The stacks publish only 80
-and 443, which are open anyway. Never publish another port (a database, an admin UI) to
-the host: use `expose` and the internal Compose network instead.
+**Docker and ufw:** ports published by Docker bypass ufw's rules. The stacks publish only 80
+and 443: open to everyone on the VPS, and filtered in Docker's `DOCKER-USER` chain on the
+staging VM when `HTTP_ALLOW_FROM` is set. Never publish another port (a database, an admin
+UI) to the host: use `expose` and the internal Compose network instead.
 
 ## 4. Checks after the bootstrap
 
@@ -156,7 +170,7 @@ your own public address from inside the home network is misleading: use a phone 
 another connection.
 
 ```bash
-nmap -Pn -p- <public address>               # homelab: only 80 and 443; VPS: 22, 80 and 443
+nmap -Pn -p- <public address>               # homelab: only 80 and 443 (NPM); VPS: 22, 80 and 443
 sudo nmap -Pn -sU -p 443 <public address>   # open|filtered
 ```
 
@@ -180,14 +194,14 @@ Record the date and the results in the pull request or issue that tracks task 1b
 Each environment reads `/opt/dartclub/<env>/.env`. Edit it on the server only
 (`sudo nano /opt/dartclub/staging/.env`), never commit it, and keep it `root:root`, mode 600. The variables (names only; the values come from the Supabase dashboard and Vault):
 
-| Variable                   | Value                                                    |
-| -------------------------- | -------------------------------------------------------- |
-| `APP_ENV`                  | `staging` or `production`                                |
-| `SITE_ADDRESS`             | the environment's host name, e.g. `staging.<domain>`     |
-| `SUPABASE_URL`             | the Supabase project URL                                 |
-| `SUPABASE_PUBLISHABLE_KEY` | the project's publishable key                            |
-| `STAFF_DEVICE_HMAC_KEY`    | the Vault secret `staff_device_hmac_key` of that project |
-| `SENTRY_DSN`               | the admin project's DSN (optional until task 1.13)       |
+| Variable                   | Value                                                                                        |
+| -------------------------- | -------------------------------------------------------------------------------------------- |
+| `APP_ENV`                  | `staging` or `production`                                                                    |
+| `SITE_ADDRESS`             | the host name: `http://staging.<domain>` behind NPM (section 1.3), `app.<domain>` on the VPS |
+| `SUPABASE_URL`             | the Supabase project URL                                                                     |
+| `SUPABASE_PUBLISHABLE_KEY` | the project's publishable key                                                                |
+| `STAFF_DEVICE_HMAC_KEY`    | the Vault secret `staff_device_hmac_key` of that project                                     |
+| `SENTRY_DSN`               | the admin project's DSN (optional until task 1.13)                                           |
 
 The deploy script (task 1b.5) sets `ADMIN_IMAGE` and `APP_VERSION` itself.
 
