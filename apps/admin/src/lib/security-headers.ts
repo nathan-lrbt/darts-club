@@ -23,7 +23,15 @@ export type HeaderSettings = {
   supabaseUrl?: string;
   /** Public Sentry DSN: errors and CSP violation reports are sent there. */
   sentryDsn?: string;
+  /** Cloudflare Turnstile is on (a site key is set): its script and frame are allowed. */
+  captcha?: boolean;
 };
+
+/** The Turnstile site key (public), read at request time; unset in local development. */
+export const captchaSiteKey = (): string | undefined => process.env.TURNSTILE_SITE_KEY || undefined;
+
+/** Where the Turnstile widget comes from (script and iframe). */
+export const TURNSTILE_ORIGIN = 'https://challenges.cloudflare.com';
 
 /**
  * Pages are partly prerendered (Cache Components): their static shell is built once,
@@ -71,12 +79,14 @@ export function contentSecurityPolicy(nonce: string, settings: HeaderSettings): 
   const realtime = supabase?.replace(/^http/, 'ws') ?? null;
   const connect = ["'self'", supabase, realtime, originOf(settings.sentryDsn)];
   const report = sentryReportUri(settings.sentryDsn);
+  const captcha = settings.captcha ? ` ${TURNSTILE_ORIGIN}` : '';
   const directives = [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' ${REACT_SHELL_TIME_SCRIPT_HASH}${settings.dev ? " 'unsafe-eval'" : ''}`,
+    `script-src 'self' 'nonce-${nonce}' ${REACT_SHELL_TIME_SCRIPT_HASH}${captcha}${settings.dev ? " 'unsafe-eval'" : ''}`,
     `style-src 'self' ${settings.dev ? "'unsafe-inline'" : `'nonce-${nonce}'`}`,
     "img-src 'self' data: blob:",
     "font-src 'self'",
+    ...(settings.captcha ? [`frame-src ${TURNSTILE_ORIGIN}`] : []),
     `connect-src ${[...new Set(connect.filter(Boolean))].join(' ')}`,
     "object-src 'none'",
     "base-uri 'none'",
@@ -127,5 +137,6 @@ export function headerSettings(request: Request): HeaderSettings {
     https: (forwarded ?? new URL(request.url).protocol.replace(':', '')) === 'https',
     supabaseUrl: process.env.SUPABASE_URL,
     sentryDsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
+    captcha: Boolean(captchaSiteKey()),
   };
 }

@@ -21,8 +21,13 @@ export async function signIn(_prev: FormState, form: FormData): Promise<FormStat
   const pw = password(form);
   if (!email || !pw) return { error: bo.signIn.invalid };
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password: pw });
+  const { error } = await supabase.auth.signInWithPassword({
+    email,
+    password: pw,
+    options: { captchaToken: field(form, 'captchaToken') || undefined },
+  });
   if (error) {
+    if (error.code === 'captcha_failed') return { error: bo.signIn.captcha };
     if (error.status === 429) return { error: bo.signIn.rateLimited };
     // Same message for an unknown address and a wrong password.
     if (error.status === 400) return { error: bo.signIn.invalid };

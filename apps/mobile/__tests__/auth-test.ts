@@ -2,10 +2,13 @@ import { FunctionsHttpError } from '@supabase/supabase-js';
 import { Platform } from 'react-native';
 import * as auth from '@/lib/auth';
 import { verifiedAuthenticator, verifyWithAuthenticator } from '@/lib/authenticator';
+import { captchaToken } from '@/lib/captcha';
 import { AuthFlowError } from '@/lib/authErrors';
 import { LEGAL_VERSIONS } from '@/lib/legal';
 import { secureStorage } from '@/lib/secureStorage';
 import { supabase } from '@/lib/supabase';
+
+jest.mock('@/lib/captcha', () => ({ captchaToken: jest.fn(async () => 'tok') }));
 
 jest.mock('@/lib/authenticator', () => ({
   verifiedAuthenticator: jest.fn(async () => null),
@@ -51,6 +54,7 @@ describe('password flows', () => {
     expect(a.signInWithPassword).toHaveBeenCalledWith({
       email: 'pia@example.test',
       password: 'pw',
+      options: { captchaToken: 'tok' },
     });
     a.signInWithPassword!.mockResolvedValueOnce({ error: fail });
     await expect(auth.signIn('e', 'p')).rejects.toBe(fail);
@@ -72,6 +76,7 @@ describe('password flows', () => {
       email: 'pia@example.test',
       password: 'correct horse',
       options: {
+        captchaToken: 'tok',
         data: {
           first_name: 'Pia',
           last_name: 'Rossi',
@@ -110,14 +115,20 @@ describe('password flows', () => {
 
     a.resend!.mockResolvedValueOnce(ok).mockResolvedValueOnce({ error: fail });
     await auth.resendSignUp(' pia@example.test');
-    expect(a.resend).toHaveBeenCalledWith({ type: 'signup', email: 'pia@example.test' });
+    expect(a.resend).toHaveBeenCalledWith({
+      type: 'signup',
+      email: 'pia@example.test',
+      options: { captchaToken: 'tok' },
+    });
     await expect(auth.resendSignUp('e')).rejects.toBe(fail);
   });
 
   it('resets a password with the emailed code', async () => {
     a.resetPasswordForEmail!.mockResolvedValueOnce(ok).mockResolvedValueOnce({ error: fail });
     await auth.requestPasswordReset(' pia@example.test ');
-    expect(a.resetPasswordForEmail).toHaveBeenCalledWith('pia@example.test');
+    expect(a.resetPasswordForEmail).toHaveBeenCalledWith('pia@example.test', {
+      captchaToken: 'tok',
+    });
     await expect(auth.requestPasswordReset('e')).rejects.toBe(fail);
 
     a.verifyOtp!.mockResolvedValueOnce(ok).mockResolvedValueOnce({ error: fail });
@@ -172,7 +183,9 @@ describe('device verification', () => {
   it('requests and verifies a code, storing the trust token', async () => {
     invoke.mockResolvedValueOnce({ data: { status: 'code_sent' }, error: null });
     await auth.requestDeviceCode();
-    expect(invoke).toHaveBeenCalledWith('verify-device', { body: { action: 'request' } });
+    expect(invoke).toHaveBeenCalledWith('verify-device', {
+      body: { action: 'request', captchaToken: 'tok' },
+    });
 
     invoke.mockResolvedValueOnce({ data: { status: 'verified', trustToken: 'tt' }, error: null });
     await auth.verifyDeviceCode('user-2', ' 123456 ');
@@ -207,17 +220,22 @@ describe('device verification', () => {
 
 describe('re-authentication and email change', () => {
   it('signs in again, ends the previous session and emails a code', async () => {
+    (captchaToken as jest.Mock).mockResolvedValueOnce('t1').mockResolvedValueOnce('t2');
     a.getClaims!.mockResolvedValueOnce({ data: { claims: { session_id: 'old-session' } } });
     a.signInWithPassword!.mockResolvedValueOnce(ok);
     rpc.mockResolvedValueOnce(ok);
     invoke.mockResolvedValueOnce({ data: { status: 'code_sent' }, error: null });
     await expect(auth.startReauthentication('pia@example.test', 'pw')).resolves.toBe('email');
+    // A fresh single-use token for each protected request.
     expect(a.signInWithPassword).toHaveBeenCalledWith({
       email: 'pia@example.test',
       password: 'pw',
+      options: { captchaToken: 't1' },
     });
     expect(rpc).toHaveBeenCalledWith('end_my_other_session', { p_session: 'old-session' });
-    expect(invoke).toHaveBeenCalledWith('verify-device', { body: { action: 'reauth' } });
+    expect(invoke).toHaveBeenCalledWith('verify-device', {
+      body: { action: 'reauth', captchaToken: 't2' },
+    });
   });
 
   it('stops at a wrong password, and skips ending an unknown session', async () => {
