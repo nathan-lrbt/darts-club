@@ -46,6 +46,7 @@ Deno.test(
       ['https://k@o1.ingest.de.sentry.io/2', 'staging', 'abc', false, false],
     );
     assertEquals(init.tracesSampleRate, 0.1);
+    assertEquals(init.sendClientReports, false);
     assertEquals([init.beforeSend, init.beforeBreadcrumb], [scrubEvent, scrubBreadcrumb]);
     assertEquals(calls.tags, [['function', 'verify-device']]);
 

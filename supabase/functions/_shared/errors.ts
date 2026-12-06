@@ -88,6 +88,9 @@ export function createErrorReporter(
     sendDefaultPii: false,
     // The edge runtime lacks APIs some default integrations need (Supabase guidance).
     defaultIntegrations: false,
+    // Client reports run a timer the edge runtime rejects (Deno.unrefTimer: "expected
+    // f64"), which kills the function at startup.
+    sendClientReports: false,
     tracesSampleRate: environment === 'development' ? 1 : 0.1,
     beforeSend: scrubEvent,
     beforeBreadcrumb: scrubBreadcrumb,
