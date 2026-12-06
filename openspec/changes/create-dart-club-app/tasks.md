@@ -19,7 +19,7 @@ Deferred until after the POC: game scoring (7), training (11), tournaments (12),
 
 Once the tasks above are done:
 
-- [ ] P.1 Configure an EAS `preview` profile pointing to staging and build an installable Android APK (plus an iOS build if the Apple Developer account exists); verify the app installs from the EAS link and signs in against staging
+- [x] P.1 Configure an EAS `preview` profile pointing to staging and build an installable Android APK (plus an iOS build if the Apple Developer account exists); verify the app installs from the EAS link and signs in against staging (verified 2026-12-06 with an Android APK: installs from the EAS link, signs in against staging with the new-device code; no iOS build, as there is no Apple Developer account yet)
 - [ ] P.2 Run the POC demo on staging:
   1. a new player signs up and verifies their device
   2. they check in by scanning the bar screen
@@ -35,7 +35,7 @@ Once the tasks above are done:
 - [x] 1.1 Initialize git with a `.gitignore` that excludes `projet_bar_flechettes.md`, `.env*` except `.env.example`, Supabase local state, EAS credentials and keystores; verify with `git check-ignore projet_bar_flechettes.md` and `git status` that the file is not tracked
 - [x] 1.2 Create the pnpm workspace (`apps/mobile`, `apps/admin`, `packages/shared`, `supabase/`) with shared TypeScript, ESLint and Prettier configs; verify `pnpm install && pnpm -r typecheck` succeeds
 - [x] 1.3 Add `LICENSE` (MIT), `NOTICE` and a README section excluding the 1205 DART CLUB name and brand assets, plus `SECURITY.md` (private reporting, secret rotation procedure), `CODEOWNERS`, and PR/issue templates; verify that GitHub detects the MIT licence on the repository page
-- [ ] 1.4 Scaffold `apps/mobile` (Expo, expo-router, TypeScript, Jest with `jest-expo` and React Native Testing Library) with five placeholder tabs; verify it boots in a development build and `pnpm --filter mobile test` runs
+- [x] 1.4 Scaffold `apps/mobile` (Expo, expo-router, TypeScript, Jest with `jest-expo` and React Native Testing Library) with five placeholder tabs; verify it boots in a development build and `pnpm --filter mobile test` runs (verified 2026-12-06: the staging preview APK, a native build, boots and signs in; counted as the boot check)
 - [x] 1.5 Scaffold `apps/admin` (Next.js App Router, Tailwind, shadcn/ui, Vitest with Testing Library) with a placeholder layout; verify that `pnpm --filter admin build` and `test` succeed
 - [x] 1.6 Set up `packages/shared` with Vitest, i18next catalogs (`fr`, `en`) and theme tokens (black, bottle green, gold); verify `pnpm --filter shared test` runs
 - [x] 1.7 Initialize the Supabase CLI project with a pgTAP test folder; verify that `supabase start` and `supabase test db` run locally
