@@ -36,8 +36,8 @@ Use a free external monitor (UptimeRobot or Better Stack), on an account with MF
 
 **Verify** that a failure raises an alert:
 
-- back-office (staging): `sudo docker compose -p dartclub-staging stop admin` for 15 minutes,
-  then `sudo docker compose -p dartclub-staging start admin`
+- back-office (staging): `sudo docker stop dartclub-staging-admin-1` until the alert email
+  arrives, then `sudo docker start dartclub-staging-admin-1` (the alert resolves itself)
 - function (local): `pnpm exec supabase functions serve health`, call
   `http://127.0.0.1:54321/functions/v1/health` (200), then stop only the database with
   `docker stop supabase_db_darts-club` and call it again (503). Restart it with
