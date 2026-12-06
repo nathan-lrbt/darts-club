@@ -10,7 +10,8 @@
       "autoIncrement": true,
       "pnpm": "10.15.1",
       "env": {
-        "APP_ENV": "staging"
+        "APP_ENV": "staging",
+        "ORG_GRADLE_PROJECT_reactNativeArchitectures": "arm64-v8a"
       },
       "android": {
         "buildType": "apk"

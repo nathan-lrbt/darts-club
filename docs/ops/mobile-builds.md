@@ -58,6 +58,15 @@ secret or service-role key. `APP_ENV=staging` comes from the profile itself.
 pnpm dlx eas-cli@latest build --profile preview --platform android
 ```
 
+Preview builds contain only `arm64-v8a` code (every current Android phone), which compiles the native code once instead of four
+times. Such an APK does not install on x86 emulators.
+
+**On your own machine** (no queue; needs JDK 17 and the Android SDK): add `--local`, with
+`JAVA_HOME` pointing to JDK 17 and `ANDROID_HOME` to the SDK, for example
+`JAVA_HOME=/usr/lib/jvm/java-17-openjdk ANDROID_HOME=$HOME/Android/Sdk pnpm dlx eas-cli@latest build --profile preview --platform android --local`.
+It uses the same EAS environment variables and writes the APK into the current folder;
+install it with `adb install <file>.apk` or by copying it to the phone.
+
 The build runs on Expo's servers and ends with a link and a QR code. Open it on the phone,
 download the APK and allow installing it (Android asks once for the browser). Each build
 gets a higher version code, so a new APK installs over the previous one.
