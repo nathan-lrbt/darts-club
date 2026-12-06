@@ -203,7 +203,7 @@ Once the tasks above are done:
 - [ ] 15.4 Admin: review queue with actions; verify with pgTAP for the cascade and Playwright for the UI
 - [ ] 15.5 Admin: statistics dashboard with CSV export; verify the figures against fixture data
 - [ ] 15.6 Admin: audit and security log viewer with filters and a chain-status indicator; verify that redemptions, PIN lockouts and device revocations appear
-- [ ] 15.7 Add the `/api/health` route and the `health` Edge Function (status and version only), and configure the free uptime monitor (every 5 minutes, email after 2 failures); verify that stopping the local backend triggers a failing check and that the responses contain nothing else
+- [x] 15.7 Add the `/api/health` route and the `health` Edge Function (status and version only), and configure the free uptime monitor (every 5 minutes, email after 2 failures); verify that stopping the local backend triggers a failing check and that the responses contain nothing else (2026-12-06: Better Stack monitors for the staging back-office and the staging `health` function; stopping the staging admin container raised the email alert, which resolved when it started again; the local function answers 503 with the database stopped; the production monitors come with 16.4)
 
 ## 16. Release readiness and integration
 
