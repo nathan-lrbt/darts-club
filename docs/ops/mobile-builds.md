@@ -39,6 +39,11 @@ environment (or `eas env:create --environment preview --name <name> --value <val
 | `EXPO_PUBLIC_TURNSTILE_ORIGIN`         | `https://staging.<domain>` (task 4.4)              | plaintext  |
 | `SENTRY_AUTH_TOKEN`                    | source-map upload token (task 1.13)                | secret     |
 
+Until Sentry is set up (task 1.13), also add `SENTRY_DISABLE_AUTO_UPLOAD` = `true`
+(plaintext): release builds upload their source maps to Sentry, and without
+`SENTRY_AUTH_TOKEN` the build fails at its last step (`Auth token is required for this
+request` in the "Run gradlew" phase). Remove it once the token is in place.
+
 `EXPO_PUBLIC_*` values are built into the app: only public values belong there, never a
 secret or service-role key. `APP_ENV=staging` comes from the profile itself.
 
