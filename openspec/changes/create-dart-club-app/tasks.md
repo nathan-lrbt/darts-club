@@ -19,7 +19,7 @@ Deferred until after the POC: game scoring (7), training (11), tournaments (12),
 
 Once the tasks above are done:
 
-- [ ] P.1 Configure an EAS `preview` profile pointing to staging and build an installable Android APK (plus an iOS build if the Apple Developer account exists); verify the app installs from the EAS link and signs in against staging
+- [x] P.1 Configure an EAS `preview` profile pointing to staging and build an installable Android APK (plus an iOS build if the Apple Developer account exists); verify the app installs from the EAS link and signs in against staging (verified 2026-12-06 with an Android APK: installs from the EAS link, signs in against staging with the new-device code; no iOS build, as there is no Apple Developer account yet)
 - [ ] P.2 Run the POC demo on staging:
   1. a new player signs up and verifies their device
   2. they check in by scanning the bar screen
