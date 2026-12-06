@@ -96,6 +96,10 @@ describe('proxy', () => {
     const forwarded = page.headers.get('x-middleware-request-content-security-policy');
     expect(forwarded).toBe(page.headers.get('content-security-policy'));
   });
+  it('sends signed-out visitors of the staging test-error route to the sign-in page', async () => {
+    const res = await proxy(request('/api/debug/error'));
+    expect(res.headers.get('location')).toContain('/login');
+  });
   it('leaves sessions alone on the bar display, staff tablets, the health check and the email page', async () => {
     for (const path of [
       '/display/checkin',

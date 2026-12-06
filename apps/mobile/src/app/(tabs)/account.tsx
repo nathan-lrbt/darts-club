@@ -12,6 +12,7 @@ import { t } from '@/lib/i18n';
 import { profileApi } from '@/lib/profile';
 import { rewardsApi } from '@/lib/rewards';
 import { useAuth } from '@/lib/session';
+import { sendTestErrors, testErrorsEnabled } from '@/lib/testError';
 
 export default function AccountScreen() {
   const router = useRouter();
@@ -20,6 +21,7 @@ export default function AccountScreen() {
   useFocusEffect(useCallback(() => setRefreshKey((k) => k + 1), []));
   const [message, setMessage] = useState<ErrorMessage | null>(null);
   const [busy, setBusy] = useState(false);
+  const [testSent, setTestSent] = useState(false);
 
   const everywhere = async () => {
     setBusy(true);
@@ -56,6 +58,15 @@ export default function AccountScreen() {
         onPress={() => void everywhere()}
         disabled={busy}
       />
+      {testErrorsEnabled() ? (
+        <>
+          <TextLink
+            label={t('debug.sendTestError')}
+            onPress={() => void sendTestErrors().then(() => setTestSent(true))}
+          />
+          {testSent ? <Text style={styles.note}>{t('debug.testErrorSent')}</Text> : null}
+        </>
+      ) : null}
     </ScrollView>
   );
 }
@@ -69,6 +80,7 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     backgroundColor: colors.ink,
   },
+  note: { color: colors.cream, textAlign: 'center' },
   title: {
     color: colors.gold,
     fontSize: typography.size.xl,

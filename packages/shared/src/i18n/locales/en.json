@@ -725,5 +725,9 @@
     "lost": "No access to your authenticator app any more? Ask the club to reset it.",
     "locked": "Too many wrong codes. Try again after {{time}}.",
     "loadError": "This could not be loaded. Check your connection."
+  },
+  "debug": {
+    "sendTestError": "Send a test error (staging)",
+    "testErrorSent": "Test error sent."
   }
 }

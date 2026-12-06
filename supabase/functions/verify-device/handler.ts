@@ -8,6 +8,8 @@
  * POST { action: 'reauth', captchaToken }    -> emails a code even if the session is
  *                                              verified (re-authentication, task 4.6)
  * POST { action: 'verify', code, label? }    -> checks it, returns a trust token
+ * POST { action: 'test_error' }              -> staging only: fails on purpose, to check
+ *                                              error tracking (task 1.13)
  *
  * The user and session come only from the verified JWT. Codes, attempts and trust
  * live in SQL (service-only functions); this layer adds CAPTCHA, per-IP limits and
@@ -35,6 +37,8 @@ export interface Deps {
   log(message: string, details?: Record<string, unknown>): void;
   /** Sends an unexpected error to error tracking (redacted; no-op without a DSN). */
   reportError(error: unknown): void;
+  /** Staging only: the `test_error` action raises an error on purpose. */
+  testErrors: boolean;
 }
 
 const MAX_BODY_BYTES = 2048;
@@ -95,6 +99,9 @@ export function createHandler(deps: Deps): (req: Request) => Promise<Response> {
 
       const body = await readBody(req);
       if (!body) return json(400, { error: 'bad_request' });
+      if (body.action === 'test_error' && deps.testErrors) {
+        throw new Error('Sentry test error from verify-device (test@example.test)');
+      }
 
       // An authenticator (aal2) already satisfies the second step; re-authentication
       // then uses the authenticator too, never an email code.

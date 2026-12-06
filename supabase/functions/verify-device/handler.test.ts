@@ -19,6 +19,7 @@ function fakeDeps(overrides: Partial<Deps> = {}, rpcResults: Record<string, unkn
     hashIp: async (ip) => `hash(${ip})`,
     log: (message) => void logs.push(message),
     reportError: (error) => void reported.push(error),
+    testErrors: false,
     ...overrides,
   };
   return { deps, calls, emails, logs, reported };
@@ -297,4 +298,21 @@ Deno.test('reauth: refused without CAPTCHA, and authenticator users use their ap
   const totp = fakeDeps({ getClaims: async () => ({ ...claims, aal: 'aal2' }) });
   const res = await call(totp.deps, post({ action: 'reauth', captchaToken: 'captcha-ok' }));
   assertEquals([res.status, res.body], [409, { error: 'use_authenticator' }]);
+});
+
+Deno.test('test_error fails on purpose on staging only, after the session check', async () => {
+  const staging = fakeDeps({ testErrors: true });
+  const res = await call(staging.deps, post({ action: 'test_error' }));
+  assertEquals([res.status, res.body], [500, { error: 'server_error' }]);
+  assertEquals((staging.reported[0] as Error).message.startsWith('Sentry test error'), true);
+
+  const anonymous = fakeDeps({ testErrors: true });
+  const denied = await call(anonymous.deps, post({ action: 'test_error' }, {}));
+  assertEquals(denied.status, 401);
+  assertEquals(anonymous.reported, []);
+
+  const production = fakeDeps();
+  const refused = await call(production.deps, post({ action: 'test_error' }));
+  assertEquals([refused.status, refused.body], [400, { error: 'bad_request' }]);
+  assertEquals(production.reported, []);
 });

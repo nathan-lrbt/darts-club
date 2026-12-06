@@ -2,6 +2,7 @@
 jest.mock('@sentry/react-native', () => ({
   init: jest.fn(),
   setUser: jest.fn(),
+  captureException: jest.fn(),
   wrap: (component: unknown) => component,
 }));
 

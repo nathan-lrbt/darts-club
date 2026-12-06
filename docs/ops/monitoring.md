@@ -65,3 +65,17 @@ deployed once with this code.
 `supabase/functions/_shared/redact.ts` is a copy of `packages/shared/src/logging/redact.ts`
 (the functions are deployed alone, so they cannot import the package). A test fails when the
 two differ: after changing the shared file, copy it again.
+
+## Test errors (staging only, task 1.13)
+
+Each app can fail on purpose on staging, to check that errors reach Sentry redacted. Every
+test message contains `test@example.test`, which must arrive as `[REDACTED]`.
+
+- **Back-office:** signed in as staff, open `https://staging.<domain>/api/debug/error`. The
+  page fails; the error reaches dartclub-admin. Anywhere other than staging it answers 404.
+- **App and functions:** in a staging build, Account → "Send a test error (staging)". It sends
+  one error from the app (dartclub-mobile) and makes `verify-device` fail on purpose
+  (dartclub-functions, which needs `APP_ENV=staging` in the function secrets).
+
+In each event check: environment `staging`, a release, readable stack frames (source maps,
+for the app), no user other than an ID, and no IP address, email or request body.
