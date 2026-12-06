@@ -29,12 +29,18 @@ coverage/
 ios/
 android/
 web-build/
+# App files from local EAS builds (`eas build --local`)
+*.apk
+*.aab
+*.ipa
 
 # Supabase local state
 supabase/.branches/
 supabase/.temp/
 
 # OS / editor
+# Crash dumps (e.g. from the Android emulator), several GB each
+core.[0-9]*
 .DS_Store
 Thumbs.db
 .idea/
