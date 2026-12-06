@@ -1,0 +1,21 @@
+{{ if eq .Data.language "en" }}
+<h2>Confirm your new email address</h2>
+<p>You asked to change the email address of your 1205 DART CLUB account:</p>
+<p>From: {{ .Email }}<br />To: {{ .NewEmail }}</p>
+<p>This email goes to both addresses: open the link in each of them to confirm.</p>
+<p><a href="{{ .ConfirmationURL }}">Confirm the change</a></p>
+<p>
+  You can close the page that opens afterwards. If you did not ask for this change, do not open the
+  link and change your password in the app.
+</p>
+{{ else }}
+<h2>Confirmez votre nouvelle adresse e-mail</h2>
+<p>Vous avez demandé à changer l'adresse e-mail de votre compte 1205 DART CLUB :</p>
+<p>Ancienne : {{ .Email }}<br />Nouvelle : {{ .NewEmail }}</p>
+<p>Cet e-mail est envoyé aux deux adresses : ouvrez le lien dans chacune pour confirmer.</p>
+<p><a href="{{ .ConfirmationURL }}">Confirmer le changement</a></p>
+<p>
+  Vous pouvez ensuite fermer la page qui s'ouvre. Si vous n'avez rien demandé, n'ouvrez pas le lien
+  et changez votre mot de passe dans l'app.
+</p>
+{{ end }}

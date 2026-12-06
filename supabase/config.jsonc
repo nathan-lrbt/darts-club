@@ -295,6 +295,11 @@
           "subject": "Réinitialisation du mot de passe / Password reset",
           "content_path": "./supabase/templates/recovery.html",
         },
+        // Sent to both addresses (double_confirm_changes); a link, as the app explains.
+        "email_change": {
+          "subject": "Changement d'adresse e-mail / Email change",
+          "content_path": "./supabase/templates/email_change.html",
+        },
       },
 
       // Uncomment to customize notification email template
