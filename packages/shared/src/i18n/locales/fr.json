@@ -725,5 +725,9 @@
     "lost": "Plus d'accès à votre application d'authentification ? Demandez au club de la réinitialiser.",
     "locked": "Trop de codes erronés. Réessayez après {{time}}.",
     "loadError": "Chargement impossible. Vérifiez votre connexion."
+  },
+  "debug": {
+    "sendTestError": "Envoyer une erreur de test (staging)",
+    "testErrorSent": "Erreur de test envoyée."
   }
 }

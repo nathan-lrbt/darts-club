@@ -104,6 +104,12 @@ Deno.test('log writes one JSON line to stderr', () => {
   assertEquals(lines, [JSON.stringify({ level: 'error', message: 'failed', error: 'x' })]);
 });
 
+Deno.test('test errors are allowed on staging only', () => {
+  assertEquals(createDeps(env({ ...baseEnv, APP_ENV: 'staging' })).testErrors, true);
+  assertEquals(createDeps(env({ ...baseEnv, APP_ENV: 'production' })).testErrors, false);
+  assertEquals(createDeps(env(baseEnv)).testErrors, false);
+});
+
 Deno.test('index serves the handler', async () => {
   const handlers: unknown[] = [];
   const s = stub(Deno, 'serve', ((handler: unknown) => {

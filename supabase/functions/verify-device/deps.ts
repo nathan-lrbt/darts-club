@@ -64,5 +64,6 @@ export function createDeps(env: Env, fetchImpl: typeof fetch = fetch): Deps {
       console.error(JSON.stringify({ level: 'error', message, ...details }));
     },
     reportError: createErrorReporter('verify-device', env),
+    testErrors: env.get('APP_ENV') === 'staging',
   };
 }

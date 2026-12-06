@@ -192,6 +192,27 @@ describe('tab navigation', () => {
     expect(screen.getByLabelText('Nouvelle adresse e-mail')).toBeTruthy();
   });
 
+  it('hides the test error outside staging builds', async () => {
+    await renderRouter(appDir, { initialUrl: '/account' });
+    await screen.findByRole('header', { name: 'Mon compte' });
+    expect(screen.queryByText('Envoyer une erreur de test (staging)')).toBeNull();
+  });
+
+  it('sends the test error from the account tab of a staging build', async () => {
+    const testError = jest.requireActual<typeof import('@/lib/testError')>('@/lib/testError');
+    const send = jest.spyOn(testError, 'sendTestErrors').mockResolvedValue();
+    const enabled = jest.spyOn(testError, 'testErrorsEnabled').mockReturnValue(true);
+    try {
+      await renderRouter(appDir, { initialUrl: '/account' });
+      await fireEvent.press(await screen.findByText('Envoyer une erreur de test (staging)'));
+      expect(send).toHaveBeenCalledTimes(1);
+      expect(await screen.findByText('Erreur de test envoyée.')).toBeTruthy();
+    } finally {
+      send.mockRestore();
+      enabled.mockRestore();
+    }
+  });
+
   it('opens the wallet from the Loyalty tab', async () => {
     await renderRouter(appDir, { initialUrl: '/loyalty' });
     await fireEvent.press(await screen.findByText('Mes récompenses'));
