@@ -596,6 +596,12 @@
         "generic": "That didn't work. Try again."
       },
       "keepBookings": "Don't block"
+    },
+    "emailConfirmed": {
+      "title": "Email address",
+      "done": "Confirmation link accepted.",
+      "both": "If you are changing your address, open the link in both emails (old and new address): the change happens after the second one.",
+      "back": "You can close this page and go back to the 1205 DART CLUB app."
     }
   },
   "language": {

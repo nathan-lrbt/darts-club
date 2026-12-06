@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { resources } from '@dartclub/shared/i18n';
 import { bo } from '@/lib/text';
 import { fakeSupabase, Redirect, redirectMock } from '@/test/fakes';
 
@@ -130,6 +131,19 @@ describe('sign-in pages', () => {
     state.access = { status: 'suspended' };
     render(await NoAccess());
     expect(screen.getByText(bo.noAccess.suspended)).toBeDefined();
+  });
+});
+
+describe('email-change landing page', () => {
+  it('confirms the link in French and English, without needing a session', async () => {
+    const { default: EmailConfirmedPage } = await import('./email-confirmed/page');
+    render(EmailConfirmedPage());
+    for (const lang of ['fr', 'en'] as const) {
+      const text = resources[lang].translation.backoffice.emailConfirmed;
+      expect(screen.getByText(text.done)).toBeDefined();
+      expect(screen.getByText(text.both)).toBeDefined();
+      expect(screen.getByText(text.back)).toBeDefined();
+    }
   });
 });
 

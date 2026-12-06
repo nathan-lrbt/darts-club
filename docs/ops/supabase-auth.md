@@ -67,7 +67,9 @@ production only.
 
 Authentication → **URL Configuration**:
 
-- Site URL: `https://<environment host>` (the back-office of that environment)
+- Site URL: `https://<environment host>/email-confirmed`: the page an email-change link
+  opens (in French and English, no sign-in). It is the only Auth email with a link; the
+  others send codes.
 - Redirect URLs: `https://staging.<domain>/**`, `https://<production host>/**`,
   `dartclub1205://**`, `http://127.0.0.1:3000/**`
 

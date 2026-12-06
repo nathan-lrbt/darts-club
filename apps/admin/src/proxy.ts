@@ -5,9 +5,10 @@ import { createNonce, headerSettings, securityHeaders } from '@/lib/security-hea
 
 /**
  * Pages without a staff session: the bar display (device key), staff tablets (device
- * cookie and PIN, checked by their own server code and the database) and the health check.
+ * cookie and PIN, checked by their own server code and the database), the health check and
+ * the page players land on after an email-change link (the Auth Site URL).
  */
-const PUBLIC_PREFIXES = ['/display', '/device', '/api/health'];
+const PUBLIC_PREFIXES = ['/display', '/device', '/api/health', '/email-confirmed'];
 const isPublic = (pathname: string) =>
   PUBLIC_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
