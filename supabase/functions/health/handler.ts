@@ -14,6 +14,8 @@ export interface Deps {
   ping(signal: AbortSignal): Promise<void>;
   version: string;
   log(message: string, details?: Record<string, unknown>): void;
+  /** Sends an unexpected error to error tracking (redacted; no-op without a DSN). */
+  reportError(error: unknown): void;
 }
 
 export const PING_TIMEOUT_MS = 5000;
@@ -43,6 +45,11 @@ export function createHandler(deps: Deps, timeoutMs = PING_TIMEOUT_MS) {
       deps.log('health check failed', {
         error: controller.signal.aborted ? 'timeout' : String(error),
       });
+      deps.reportError(
+        controller.signal.aborted
+          ? new Error('health check: database did not answer in time')
+          : error,
+      );
       return answer(503, req.method);
     } finally {
       clearTimeout(timer);
