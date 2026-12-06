@@ -67,6 +67,20 @@ internet ──443──▶ router ──▶ NPM (Let's Encrypt certificate, HTT
   - no custom headers: NPM already sends `X-Forwarded-For` and `X-Forwarded-Proto`, which
     Caddy trusts from private addresses, so the app sees the real client address (rate
     limits) and knows the request was HTTPS
+  - Advanced → custom Nginx configuration, for the larger headers of a signed-in session
+    (Supabase's session cookies, the security headers):
+
+    ```nginx
+    proxy_buffer_size 32k;
+    proxy_buffers 8 32k;
+    proxy_busy_buffers_size 64k;
+    large_client_header_buffers 4 32k;
+    ```
+
+    Without it, signing in to the back-office fails: NPM answers the sign-in with **502**
+    (`upstream sent too big header` in its error log) although Caddy and the app answered
+    200, and the page shows "This page couldn't load". The last line is for the requests
+    that carry those cookies back (otherwise 400 "Request Header Or Cookie Too Large").
 - **Caddy on the VM** serves plain HTTP only: `SITE_ADDRESS=http://staging.<domain>` in the
   env file (section 5). With `https` (or no scheme), Caddy would redirect NPM's plain-HTTP
   requests to HTTPS, which loops forever.
