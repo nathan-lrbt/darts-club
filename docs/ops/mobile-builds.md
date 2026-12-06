@@ -44,6 +44,11 @@ Until Sentry is set up (task 1.13), also add `SENTRY_DISABLE_AUTO_UPLOAD` = `tru
 `SENTRY_AUTH_TOKEN` the build fails at its last step (`Auth token is required for this
 request` in the "Run gradlew" phase). Remove it once the token is in place.
 
+Each variable must have **preview** ticked among its environments: one created for
+Development only is invisible to this profile, and the build then has no Supabase,
+Turnstile or Sentry settings (it fails at the Sentry upload). Check with
+`pnpm dlx eas-cli@latest env:list --environment preview --format short | sed 's/=.*//'`.
+
 `EXPO_PUBLIC_*` values are built into the app: only public values belong there, never a
 secret or service-role key. `APP_ENV=staging` comes from the profile itself.
 
