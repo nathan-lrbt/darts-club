@@ -72,7 +72,8 @@ admin, bar screen, staff tablet, rewards.
 Servers, DNS and HTTPS: [docs/ops/vps.md](docs/ops/vps.md). Deploys and rollback:
 [docs/ops/deploy.md](docs/ops/deploy.md). Health checks and alerts:
 [docs/ops/monitoring.md](docs/ops/monitoring.md). Bot protection (Turnstile):
-[docs/ops/turnstile.md](docs/ops/turnstile.md).
+[docs/ops/turnstile.md](docs/ops/turnstile.md). Auth settings of a hosted project (hooks, email, rules, URLs):
+[docs/ops/supabase-auth.md](docs/ops/supabase-auth.md).
 
 ## Configuration and secrets (names only)
 

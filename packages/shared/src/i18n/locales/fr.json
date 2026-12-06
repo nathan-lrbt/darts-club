@@ -596,6 +596,12 @@
         "generic": "L'opération a échoué. Réessayez."
       },
       "keepBookings": "Ne pas bloquer"
+    },
+    "emailConfirmed": {
+      "title": "Adresse e-mail",
+      "done": "Lien de confirmation accepté.",
+      "both": "Si vous changez votre adresse, ouvrez le lien dans les deux e-mails (ancienne et nouvelle adresse) : le changement se fait après le second.",
+      "back": "Vous pouvez fermer cette page et revenir dans l'app 1205 DART CLUB."
     }
   },
   "language": {

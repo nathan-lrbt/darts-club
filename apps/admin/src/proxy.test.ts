@@ -96,8 +96,14 @@ describe('proxy', () => {
     const forwarded = page.headers.get('x-middleware-request-content-security-policy');
     expect(forwarded).toBe(page.headers.get('content-security-policy'));
   });
-  it('leaves sessions alone on the bar display, staff tablets and the health check', async () => {
-    for (const path of ['/display/checkin', '/device', '/device/pair', '/api/health']) {
+  it('leaves sessions alone on the bar display, staff tablets, the health check and the email page', async () => {
+    for (const path of [
+      '/display/checkin',
+      '/device',
+      '/device/pair',
+      '/api/health',
+      '/email-confirmed',
+    ]) {
       const res = await proxy(request(path));
       expect(res.headers.get('location')).toBeNull();
       expect(res.headers.get('content-security-policy')).toContain("'nonce-");
