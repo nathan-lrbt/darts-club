@@ -3,12 +3,14 @@ import { createHandler, type Deps } from './handler.ts';
 
 function deps(ping: Deps['ping']) {
   const logs: { message: string; details?: Record<string, unknown> }[] = [];
+  const reported: unknown[] = [];
   const d: Deps = {
     ping,
     version: 'abc123',
     log: (message, details) => logs.push({ message, details }),
+    reportError: (error) => void reported.push(error),
   };
-  return { d, logs };
+  return { d, logs, reported };
 }
 const ok: Deps['ping'] = async () => {};
 
@@ -20,8 +22,9 @@ Deno.test('a reachable database answers 200 with only the status and the version
 });
 
 Deno.test('a failing database answers 503 without the error, and logs it', async () => {
-  const { d, logs } = deps(async () => {
-    throw new Error('connection refused to db.internal:5432');
+  const failure = new Error('connection refused to db.internal:5432');
+  const { d, logs, reported } = deps(async () => {
+    throw failure;
   });
   const res = await createHandler(d)(new Request('http://x/health'));
   assertEquals(res.status, 503);
@@ -34,10 +37,11 @@ Deno.test('a failing database answers 503 without the error, and logs it', async
       details: { error: 'Error: connection refused to db.internal:5432' },
     },
   ]);
+  assertEquals(reported, [failure]);
 });
 
 Deno.test('a database slower than the timeout answers 503 (timeout)', async () => {
-  const { d, logs } = deps(
+  const { d, logs, reported } = deps(
     (signal) =>
       new Promise((_, reject) =>
         signal.addEventListener('abort', () => reject(new Error('aborted'))),
@@ -46,6 +50,7 @@ Deno.test('a database slower than the timeout answers 503 (timeout)', async () =
   const res = await createHandler(d, 10)(new Request('http://x/health'));
   assertEquals(res.status, 503);
   assertEquals(logs[0]?.details, { error: 'timeout' });
+  assertEquals((reported[0] as Error).message, 'health check: database did not answer in time');
   await res.body?.cancel();
 });
 

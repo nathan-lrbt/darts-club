@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { createErrorReporter } from '../_shared/errors.ts';
 import type { Deps } from './handler.ts';
 
 type Env = { get(name: string): string | undefined };
@@ -20,5 +21,6 @@ export function createDeps(env: Env, fetchImpl: typeof fetch = fetch): Deps {
     log(message, details) {
       console.error(JSON.stringify({ level: 'error', message, ...details }));
     },
+    reportError: createErrorReporter('health', env),
   };
 }

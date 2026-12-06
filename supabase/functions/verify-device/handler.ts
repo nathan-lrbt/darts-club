@@ -33,6 +33,8 @@ export interface Deps {
   sendCodeEmail(to: string, code: string, language: Language): Promise<void>;
   hashIp(ip: string): Promise<string>;
   log(message: string, details?: Record<string, unknown>): void;
+  /** Sends an unexpected error to error tracking (redacted; no-op without a DSN). */
+  reportError(error: unknown): void;
 }
 
 const MAX_BODY_BYTES = 2048;
@@ -172,6 +174,7 @@ export function createHandler(deps: Deps): (req: Request) => Promise<Response> {
       deps.log('verify-device failed', {
         error: error instanceof Error ? error.message : String(error),
       });
+      deps.reportError(error);
       return json(500, { error: 'server_error' });
     }
   };

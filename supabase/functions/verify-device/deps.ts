@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { createErrorReporter } from '../_shared/errors.ts';
 import { createCaptchaVerifier } from './captcha.ts';
 import { createMailer } from './email.ts';
 import type { Claims, Deps } from './handler.ts';
@@ -62,5 +63,6 @@ export function createDeps(env: Env, fetchImpl: typeof fetch = fetch): Deps {
     log(message, details) {
       console.error(JSON.stringify({ level: 'error', message, ...details }));
     },
+    reportError: createErrorReporter('verify-device', env),
   };
 }

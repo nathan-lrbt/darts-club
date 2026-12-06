@@ -44,3 +44,24 @@ Use a free external monitor (UptimeRobot or Better Stack), on an account with MF
   `docker start supabase_db_darts-club`.
 
 Record the check in the pull request or issue that tracks task 15.7.
+
+## Error tracking for the Edge Functions
+
+`health` and `verify-device` send unexpected errors to the **dartclub-functions** Sentry
+project (`supabase/functions/_shared/errors.ts`), after the same redaction as the apps: no
+user, IP address, request, headers or body, and emails, tokens and codes are scrubbed from
+messages. Without `SENTRY_DSN` nothing is sent (local stack). Set once per Supabase project
+(Edge Functions → Secrets, or the CLI):
+
+| Secret        | Value                                               |
+| ------------- | --------------------------------------------------- |
+| `SENTRY_DSN`  | the dartclub-functions DSN                          |
+| `APP_ENV`     | `staging` or `production` (the Sentry environment)  |
+| `APP_VERSION` | optional: the release, as for `health` (else `dev`) |
+
+Secrets apply on the next invocation; no redeploy is needed for them, but the functions must be
+deployed once with this code.
+
+`supabase/functions/_shared/redact.ts` is a copy of `packages/shared/src/logging/redact.ts`
+(the functions are deployed alone, so they cannot import the package). A test fails when the
+two differ: after changing the shared file, copy it again.

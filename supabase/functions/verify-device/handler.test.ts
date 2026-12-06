@@ -7,6 +7,7 @@ function fakeDeps(overrides: Partial<Deps> = {}, rpcResults: Record<string, unkn
   const calls: { fn: string; args: Record<string, unknown> }[] = [];
   const emails: unknown[][] = [];
   const logs: string[] = [];
+  const reported: unknown[] = [];
   const deps: Deps = {
     getClaims: async (jwt) => (jwt === 'good' ? claims : null),
     rpc: async (fn, args) => {
@@ -17,9 +18,10 @@ function fakeDeps(overrides: Partial<Deps> = {}, rpcResults: Record<string, unkn
     sendCodeEmail: async (...args) => void emails.push(args),
     hashIp: async (ip) => `hash(${ip})`,
     log: (message) => void logs.push(message),
+    reportError: (error) => void reported.push(error),
     ...overrides,
   };
-  return { deps, calls, emails, logs };
+  return { deps, calls, emails, logs, reported };
 }
 
 function post(body: unknown, headers: Record<string, string> = { authorization: 'Bearer good' }) {
@@ -243,12 +245,14 @@ Deno.test('verify: wrong codes report attempts left; lockout is 429', async () =
 });
 
 Deno.test('unexpected failures return a generic error and are logged', async () => {
-  const { deps, logs } = fakeDeps({
-    rpc: () => Promise.reject(new Error('db down')),
+  const failure = new Error('db down');
+  const { deps, logs, reported } = fakeDeps({
+    rpc: () => Promise.reject(failure),
   });
   const res = await call(deps, post({ action: 'trust', token: 'x' }));
   assertEquals([res.status, res.body], [500, { error: 'server_error' }]);
   assertEquals(logs, ['verify-device failed']);
+  assertEquals(reported, [failure]);
 
   const other = fakeDeps({ rpc: () => Promise.reject('plain') });
   assertEquals((await call(other.deps, post({ action: 'trust' }))).status, 500);
