@@ -24,7 +24,7 @@
     "functions:test": "cd supabase/functions && deno lint && deno check */*.ts && deno task test && cd ../.. && tsx scripts/check-lcov.ts supabase/functions/coverage/raw/lcov.info 80"
   },
   "devDependencies": {
-    "@eslint/js": "^9.39.5",
+    "@eslint/js": "^10.0.1",
     "@types/node": "^24.19.4",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.16.0",
