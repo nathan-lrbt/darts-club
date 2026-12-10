@@ -21,7 +21,7 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "i18next": "^27.2.10"
+    "i18next": "^27.2.11"
   },
   "devDependencies": {
     "@types/node": "^24.19.4",
