@@ -19,7 +19,7 @@
     "expo-router": "~58.0.34",
     "expo-secure-store": "~58.0.3",
     "expo-status-bar": "~58.0.5",
-    "i18next": "^27.2.10",
+    "i18next": "^27.2.12",
     "react": "19.3.0",
     "react-native": "0.88.1",
     "react-native-qrcode-svg": "^6.3.57",
@@ -31,7 +31,7 @@
   "devDependencies": {
     "@testing-library/react-native": "^14.1.1",
     "@types/jest": "30.0.0",
-    "@types/node": "^24.19.4",
+    "@types/node": "^24.19.5",
     "@types/react": "~19.3.0",
     "expo-doctor": "1.20.6",
     "jest": "~30.5.2",
